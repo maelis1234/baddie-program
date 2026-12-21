@@ -55,3 +55,14 @@ export async function importData(database: BaddieDB, backup: unknown): Promise<v
 export function backupFileName(date = new Date()): string {
   return `baddie-program-sauvegarde-${date.toISOString().slice(0, 10)}.json`
 }
+
+/** Efface toutes les données de l'appli (séances, réglages, mesures, Kore). */
+export async function clearAllData(database: BaddieDB): Promise<void> {
+  await database.transaction(
+    'rw',
+    TABLE_NAMES.map((name) => database.table(name)),
+    async () => {
+      await Promise.all(TABLE_NAMES.map((name) => database.table(name).clear()))
+    },
+  )
+}
