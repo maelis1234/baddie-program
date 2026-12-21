@@ -7,7 +7,7 @@ import {
   logSet,
   removeSet,
   saveMachineSetting,
-  saveWorkoutNote,
+  saveWorkoutEffort,
   swapExercise,
   undoLastSet,
   updateSet,
@@ -118,7 +118,7 @@ describe('corriger une séance', () => {
     ])
   })
 
-  it('remplace un exercice, enchaîne sur la suite et garde une note', async () => {
+  it('remplace un exercice, enchaîne sur la suite et note l’effort', async () => {
     const id = await startWorkout(2)
     await swapExercise((await getActiveWorkout())!, 'hack-squat', 'squat-goblet')
     let w = (await getActiveWorkout())!
@@ -128,7 +128,9 @@ describe('corriger une séance', () => {
       w = (await getActiveWorkout())!
     }
     expect(w.currentExerciseId).toBe('leg-press')
-    await saveWorkoutNote(id, '  genou ok  ')
-    expect((await db.workouts.get(id))?.note).toBe('genou ok')
+    await saveWorkoutEffort(id, 4)
+    expect((await db.workouts.get(id))?.effort).toBe(4)
+    await saveWorkoutEffort(id, undefined)
+    expect((await db.workouts.get(id))?.effort).toBeUndefined()
   })
 })

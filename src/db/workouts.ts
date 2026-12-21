@@ -166,6 +166,7 @@ export async function swapExercise(
   })
 }
 
-export async function saveWorkoutNote(id: number, note: string) {
-  await db.workouts.update(id, { note: note.trim() || undefined })
+/** Note d'effort de la séance (1 à 5). Toucher la même note l'enlève. */
+export async function saveWorkoutEffort(id: number, effort: number | undefined) {
+  await db.workouts.update(id, { effort })
 }

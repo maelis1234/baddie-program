@@ -18,8 +18,8 @@ export interface Workout {
   cardioMinutes?: number
   /** Exercices remplacés pendant la séance : identifiant du programme → remplaçant. */
   swaps?: Record<string, string>
-  /** Note libre sur la séance (« genou un peu sensible », « super forme »…). */
-  note?: string
+  /** Effort ressenti sur la séance, de 1 (très facile) à 5 (très dur). */
+  effort?: number
   /** Chrono cardio : temps déjà écoulé et heure de reprise (si en marche). */
   cardioElapsedMs?: number
   cardioResumedAt?: number

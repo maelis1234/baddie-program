@@ -5,7 +5,7 @@ import { workoutSession } from '../data/alternatives'
 import { findRecords, formatDuration, formatKg } from '../lib/workout'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
-import { SessionNote } from '../components/workout/SessionNote'
+import { EffortPicker } from '../components/workout/EffortPicker'
 
 const route = getRouteApi('/fin')
 
@@ -89,7 +89,7 @@ export function FinPage() {
         </Card>
       )}
 
-      <SessionNote workout={workout} startOpen />
+      <EffortPicker workout={workout} />
 
       <Link to="/" className={primaryButton}>
         Retour à l’accueil 🏠
