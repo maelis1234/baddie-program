@@ -4,6 +4,7 @@ import { HomePage } from './routes/HomePage'
 import { SeancePage } from './routes/SeancePage'
 import { ReglagesPage } from './routes/ReglagesPage'
 import { ComingSoonPage } from './routes/ComingSoonPage'
+import type { SessionId } from './data/types'
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -18,7 +19,15 @@ const rootRoute = createRootRoute({
 
 const routes = [
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/seance', component: SeancePage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/seance',
+    validateSearch: (search: Record<string, unknown>): { s?: SessionId } => {
+      const s = Number(search.s)
+      return s === 1 || s === 2 || s === 3 || s === 4 ? { s } : {}
+    },
+    component: SeancePage,
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: '/reglages', component: ReglagesPage }),
   createRoute({
     getParentRoute: () => rootRoute,

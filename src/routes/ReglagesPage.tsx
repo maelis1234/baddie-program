@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { backupFileName, exportData, importData } from '../db/backup'
-import { uniqueExercises } from '../data/program'
+import { exercisesByZone } from '../data/program'
 import { downloadJson } from '../lib/storage'
 import { useTheme, type ThemePreference } from '../lib/theme'
 import { Card, SecondaryButton } from '../components/ui'
@@ -42,26 +42,37 @@ export function ReglagesPage() {
         <p className="mt-1 text-xs">Siège, dossier, charge : tout est là pour chaque exo</p>
       </header>
 
-      <ul className="flex flex-col gap-2">
-        {uniqueExercises().map((ex) => {
-          const s = byId.get(ex.id)
-          return (
-            <li
-              key={ex.id}
-              className="border-line bg-surface flex items-center justify-between gap-3 rounded-[14px] border-2 px-3 py-2.5 text-xs"
-            >
-              <div>
-                <strong className="text-sm">{ex.name}</strong>
-                <br />
-                {s?.settings || 'Pas encore de réglage'}
-              </div>
-              <strong className="shrink-0 text-base">
-                {s?.currentWeightKg !== undefined ? `${s.currentWeightKg} kg` : '—'}
-              </strong>
-            </li>
-          )
-        })}
-      </ul>
+      {exercisesByZone().map((group) => (
+        <section
+          key={group.zone}
+          aria-labelledby={`zone-${group.zone}`}
+          className="flex flex-col gap-2"
+        >
+          <h2 id={`zone-${group.zone}`} className="text-base">
+            {group.zone} {group.emoji}
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {group.exercises.map((ex) => {
+              const s = byId.get(ex.id)
+              return (
+                <li
+                  key={ex.id}
+                  className="border-line bg-surface flex items-center justify-between gap-3 rounded-[14px] border-2 px-3 py-2.5 text-xs"
+                >
+                  <div>
+                    <strong className="text-sm">{ex.name}</strong>
+                    <br />
+                    {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
+                  </div>
+                  <strong className="shrink-0 text-base">
+                    {s?.currentWeightKg !== undefined ? `${s.currentWeightKg} kg` : '—'}
+                  </strong>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg">Apparence</h2>

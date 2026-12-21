@@ -49,7 +49,7 @@ export function HomePage() {
         <p className="text-[13px]">
           {next.exercises.length} exercices · {totalSets(next)} séries · ~1h25 avec cardio
         </p>
-        <Link to="/seance" className={`${primaryButton} mt-1.5`}>
+        <Link to="/seance" search={{ s: next.id }} className={`${primaryButton} mt-1.5`}>
           C’est parti 💪
         </Link>
       </Card>
@@ -70,8 +70,10 @@ export function HomePage() {
             const isNext = s.id === next.id
             const isDone = doneThisWeek.has(s.id)
             return (
-              <div
+              <Link
                 key={s.id}
+                to="/seance"
+                search={{ s: s.id }}
                 className={`border-line rounded-xl border-2 p-2.5 text-xs ${
                   isNext ? 'bg-lilac text-on-accent' : 'bg-surface'
                 } ${isDone ? 'opacity-75' : ''}`}
@@ -81,7 +83,7 @@ export function HomePage() {
                 </strong>
                 <br />
                 {s.shortTitle}
-              </div>
+              </Link>
             )
           })}
           <button

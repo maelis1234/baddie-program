@@ -1,4 +1,57 @@
-import type { CardioBlock, SessionId, SessionTemplate } from './types'
+import type { CardioBlock, SessionId, SessionTemplate, Zone } from './types'
+
+/** Ordre d'affichage des zones du corps. */
+export const ZONES: Zone[] = [
+  'Dos',
+  'Épaules',
+  'Poitrine',
+  'Bras',
+  'Fessiers',
+  'Quadriceps',
+  'Ischios',
+  'Intérieur des cuisses',
+  'Abdos',
+]
+
+export const ZONE_EMOJI: Record<Zone, string> = {
+  Dos: '🦋',
+  Épaules: '💪',
+  Poitrine: '✨',
+  Bras: '💅',
+  Fessiers: '🍑',
+  Quadriceps: '🦵',
+  Ischios: '🦵',
+  'Intérieur des cuisses': '🦵',
+  Abdos: '🔥',
+}
+
+/** Zone principale travaillée par chaque exercice. */
+export const EXERCISE_ZONE: Record<string, Zone> = {
+  'tirage-vertical': 'Dos',
+  'rowing-un-bras': 'Dos',
+  'rowing-penche': 'Dos',
+  'developpe-epaules': 'Épaules',
+  'elevations-laterales': 'Épaules',
+  oiseau: 'Épaules',
+  'developpe-couche': 'Poitrine',
+  'developpe-incline': 'Poitrine',
+  ecarte: 'Poitrine',
+  'pompes-banc': 'Poitrine',
+  'curl-biceps': 'Bras',
+  'kickback-triceps': 'Bras',
+  'extension-triceps': 'Bras',
+  'hip-thrust': 'Fessiers',
+  'leg-press-pieds-hauts': 'Fessiers',
+  'kickback-fessier': 'Fessiers',
+  abducteur: 'Fessiers',
+  'hack-squat': 'Quadriceps',
+  'leg-press': 'Quadriceps',
+  'leg-extension': 'Quadriceps',
+  'souleve-jambes-tendues': 'Ischios',
+  'leg-curl': 'Ischios',
+  'hip-adductor': 'Intérieur des cuisses',
+  'crunch-machine': 'Abdos',
+}
 
 const CARDIO_HAUT: CardioBlock[] = [
   { machine: 'stepper', minutes: 15, label: 'Stepper (escaliers)' },
@@ -232,4 +285,14 @@ export function uniqueExercises() {
     }
   }
   return [...seen.values()]
+}
+
+/** Exercices regroupés par zone du corps, dans l'ordre de ZONES. */
+export function exercisesByZone() {
+  const all = uniqueExercises()
+  return ZONES.map((zone) => ({
+    zone,
+    emoji: ZONE_EMOJI[zone],
+    exercises: all.filter((e) => EXERCISE_ZONE[e.id] === zone),
+  })).filter((group) => group.exercises.length > 0)
 }

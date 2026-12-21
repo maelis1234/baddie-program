@@ -1,5 +1,16 @@
 export type SessionId = 1 | 2 | 3 | 4
 
+export type Zone =
+  | 'Dos'
+  | 'Épaules'
+  | 'Poitrine'
+  | 'Bras'
+  | 'Fessiers'
+  | 'Quadriceps'
+  | 'Ischios'
+  | 'Intérieur des cuisses'
+  | 'Abdos'
+
 export interface Exercise {
   /** Identifiant stable, utilisé pour l'historique et les réglages machine. */
   id: string

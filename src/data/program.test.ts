@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { PROGRAM, getSession, totalSets, uniqueExercises } from './program'
+import {
+  EXERCISE_ZONE,
+  PROGRAM,
+  exercisesByZone,
+  getSession,
+  totalSets,
+  uniqueExercises,
+} from './program'
 
 describe('programme', () => {
   it('contient les 4 séances dans l’ordre', () => {
@@ -26,6 +33,15 @@ describe('programme', () => {
 
   it('compte les séries d’une séance', () => {
     expect(totalSets(getSession(2))).toBe(19)
+  })
+
+  it('associe une zone du corps à chaque exercice', () => {
+    for (const ex of uniqueExercises()) {
+      expect(EXERCISE_ZONE[ex.id], ex.id).toBeDefined()
+    }
+    const grouped = exercisesByZone().flatMap((g) => g.exercises)
+    expect(grouped).toHaveLength(uniqueExercises().length)
+    expect(exercisesByZone()[0]?.zone).toBe('Dos')
   })
 
   it('liste le hip thrust une seule fois, pour les séances 2 et 4', () => {
