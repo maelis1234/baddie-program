@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="96" fill="#fbcfe8"/>
-  <g stroke="#000" stroke-width="14">
-    <rect x="96" y="236" width="320" height="40" rx="20" fill="#fff"/>
-    <rect x="120" y="156" width="76" height="200" rx="26" fill="#ec4899"/>
-    <rect x="316" y="156" width="76" height="200" rx="26" fill="#ec4899"/>
+  <ellipse cx="256" cy="198" rx="66" ry="88" fill="none" stroke="#000" stroke-width="28"/>
+  <rect x="128" y="196" width="256" height="228" rx="112" fill="#ec4899" stroke="#000" stroke-width="14"/>
+  <rect x="172" y="250" width="24" height="80" rx="12" fill="#f9a8d4"/>
+  <g stroke="#000" stroke-width="12">
+    <rect x="160" y="78" width="96" height="72" rx="34" fill="#f9a8d4"/>
+    <rect x="256" y="78" width="96" height="72" rx="34" fill="#f9a8d4"/>
+    <rect x="234" y="92" width="44" height="44" rx="14" fill="#ec4899"/>
   </g>
 </svg>
