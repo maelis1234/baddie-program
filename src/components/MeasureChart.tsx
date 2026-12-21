@@ -10,15 +10,17 @@ export function MeasureChart({
   points,
   unit,
   label,
+  emptyText = 'Le graphique apparaîtra à partir de ta 2e mesure ✨',
 }: {
   points: { date: number; value: number }[]
   unit: string
   label: string
+  emptyText?: string
 }) {
   const [active, setActive] = useState(points.length - 1)
 
   if (points.length < 2) {
-    return <p className="text-xs">Le graphique apparaîtra à partir de ta 2e mesure ✨</p>
+    return <p className="text-xs">{emptyText}</p>
   }
 
   const values = points.map((p) => p.value)
