@@ -136,8 +136,8 @@ export function ReglagesPage() {
           </section>
         ))}
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg">Apparence</h2>
+      <Card className="flex flex-col gap-2 p-3!">
+        <h2 className="text-sm">Apparence 🎨</h2>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Thème">
           {THEMES.map((t) => (
             <button
@@ -146,7 +146,7 @@ export function ReglagesPage() {
               role="radio"
               aria-checked={preference === t.value}
               onClick={() => setPreference(t.value)}
-              className={`border-line rounded-button border-2 px-2 py-2 text-xs font-bold ${
+              className={`border-line rounded-button border-2 px-2 py-1.5 text-xs font-bold ${
                 preference === t.value ? 'bg-primary text-on-accent' : 'bg-surface'
               }`}
             >
@@ -156,16 +156,19 @@ export function ReglagesPage() {
         </div>
       </Card>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg">Mes données 💾</h2>
-        <p className="text-xs leading-relaxed">
-          Tes données restent sur ton téléphone. Exporte une sauvegarde de temps en temps pour ne
-          rien perdre.
+      <Card className="flex flex-col gap-2 p-3!">
+        <h2 className="text-sm">Mes données 💾</h2>
+        <p className="text-[11px]">
+          Elles restent sur ton téléphone : fais une sauvegarde de temps en temps.
         </p>
-        <SecondaryButton onClick={onExport}>Exporter mes données</SecondaryButton>
-        <SecondaryButton onClick={() => fileInput.current?.click()}>
-          Importer une sauvegarde
-        </SecondaryButton>
+        <div className="grid grid-cols-2 gap-2">
+          <SecondaryButton className="py-1.5! text-xs!" onClick={onExport}>
+            Exporter
+          </SecondaryButton>
+          <SecondaryButton className="py-1.5! text-xs!" onClick={() => fileInput.current?.click()}>
+            Importer
+          </SecondaryButton>
+        </div>
         <input
           ref={fileInput}
           type="file"

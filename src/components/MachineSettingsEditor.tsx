@@ -73,9 +73,7 @@ export function MachineSettingsEditor({
           placeholder="Ex. : machine du fond, près des miroirs"
         />
       </label>
-      <PrimaryButton type="submit" className="py-2.5! text-base!">
-        Enregistrer 💾
-      </PrimaryButton>
+      <PrimaryButton type="submit">Enregistrer 💾</PrimaryButton>
     </form>
   )
 }
