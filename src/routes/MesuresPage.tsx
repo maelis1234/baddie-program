@@ -5,7 +5,6 @@ import { db } from '../db/db'
 import { deleteMeasurement } from '../db/workouts'
 import {
   METRICS,
-  daysUntilNext,
   formatDate,
   formatNumber,
   latestWithDelta,
@@ -32,7 +31,6 @@ export function MesuresPage() {
   if (!list) return <DumbbellLoader />
   const sorted = sortByDateDesc(list)
   const last = sorted[0]
-  const days = daysUntilNext(last?.date)
 
   return (
     <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
@@ -44,16 +42,6 @@ export function MesuresPage() {
             : 'Toutes les 2 semaines, pour suivre ton évolution'}
         </p>
       </header>
-
-      {days !== undefined && (
-        <p className="border-line bg-surface rounded-card border-2 px-3 py-2 text-xs font-bold">
-          📅{' '}
-          {days > 0
-            ? `Prochaine mesure dans ${days} jour${days > 1 ? 's' : ''}`
-            : 'C’est le moment de te mesurer ✨'}{' '}
-          · toutes les 2 semaines
-        </p>
-      )}
 
       {last ? (
         <div className="grid grid-cols-2 gap-2.5">
