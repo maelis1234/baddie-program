@@ -152,3 +152,17 @@ export async function toggleCardio(workout: Workout) {
       : { cardioResumedAt: now },
   )
 }
+
+/** Enregistre les réglages machine d'un exercice (texte libre, charge, note). */
+export async function saveMachineSetting(
+  exerciseId: string,
+  values: { settings: string; currentWeightKg?: number; note?: string },
+) {
+  await db.machineSettings.put({
+    exerciseId,
+    settings: values.settings.trim(),
+    currentWeightKg: values.currentWeightKg,
+    note: values.note?.trim() || undefined,
+    updatedAt: Date.now(),
+  })
+}

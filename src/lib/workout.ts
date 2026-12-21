@@ -1,10 +1,8 @@
 import type { Exercise, SessionTemplate } from '../data/types'
 import type { SetLog } from '../db/db'
 
-/** Pas de réglage de la charge : 1 kg pour les haltères, 2,5 kg pour les machines. */
-export function weightStep(exercise: Exercise): number {
-  return /halt[eè]re/i.test(exercise.name) ? 1 : 2.5
-}
+/** Pas de réglage de la charge, pour tous les exercices. */
+export const WEIGHT_STEP_KG = 1
 
 /** Nombre de séries déjà faites pour chaque exercice. */
 export function countSets(sets: SetLog[]): Map<string, number> {
@@ -65,7 +63,7 @@ export function suggestSet(
     return { weightKg: previousInWorkout.weightKg, reps: previousInWorkout.reps }
   }
   const lastWeight = last[0]?.weightKg ?? savedWeight ?? 0
-  const weightKg = shouldIncrease(exercise, last) ? lastWeight + weightStep(exercise) : lastWeight
+  const weightKg = shouldIncrease(exercise, last) ? lastWeight + WEIGHT_STEP_KG : lastWeight
   return { weightKg, reps: exercise.repsMax }
 }
 

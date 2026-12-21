@@ -10,7 +10,6 @@ import {
   nextIncompleteExercise,
   suggestSet,
   testFeedback,
-  weightStep,
 } from './workout'
 
 const set = (p: Partial<SetLog>): SetLog => ({
@@ -24,13 +23,6 @@ const set = (p: Partial<SetLog>): SetLog => ({
 })
 
 const hackSquat = getSession(2).exercises[0]!
-
-describe('weightStep', () => {
-  it('monte de 1 kg pour les haltères et 2,5 kg pour les machines', () => {
-    expect(weightStep(getSession(1).exercises[3]!)).toBe(1)
-    expect(weightStep(hackSquat)).toBe(2.5)
-  })
-})
 
 describe('nextIncompleteExercise', () => {
   it('passe au suivant puis revient aux exercices sautés', () => {
@@ -57,8 +49,8 @@ describe('suggestSet', () => {
     expect(suggestSet(hackSquat, now, last)).toEqual({ weightKg: 42.5, reps: 9 })
   })
 
-  it('propose +2,5 kg quand tout le haut de la fourchette est atteint', () => {
-    expect(suggestSet(hackSquat, [], last)).toEqual({ weightKg: 42.5, reps: 10 })
+  it('propose +1 kg quand tout le haut de la fourchette est atteint', () => {
+    expect(suggestSet(hackSquat, [], last)).toEqual({ weightKg: 41, reps: 10 })
   })
 
   it('garde la charge si une série était en dessous', () => {

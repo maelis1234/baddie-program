@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
-import { cancelWorkout, finishWorkout, getActiveWorkout, logSet, startWorkout } from './workouts'
+import {
+  cancelWorkout,
+  finishWorkout,
+  getActiveWorkout,
+  logSet,
+  saveMachineSetting,
+  startWorkout,
+} from './workouts'
 
 beforeEach(async () => {
   await Promise.all(db.tables.map((t) => t.clear()))
@@ -54,5 +61,20 @@ describe('séance en cours', () => {
     await cancelWorkout(id)
     expect(await db.sets.count()).toBe(0)
     expect(await db.workouts.count()).toBe(0)
+  })
+})
+
+describe('réglages machine', () => {
+  it('enregistre les réglages et ignore une note vide', async () => {
+    await saveMachineSetting('leg-press', {
+      settings: ' Dossier 3 ',
+      currentWeightKg: 80,
+      note: '  ',
+    })
+    expect(await db.machineSettings.get('leg-press')).toMatchObject({
+      settings: 'Dossier 3',
+      currentWeightKg: 80,
+      note: undefined,
+    })
   })
 })

@@ -6,6 +6,9 @@ import { exercisesByZone } from '../data/program'
 import { downloadJson } from '../lib/storage'
 import { useTheme, type ThemePreference } from '../lib/theme'
 import { Card, SecondaryButton } from '../components/ui'
+import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
+import { formatKg } from '../lib/workout'
+import type { SessionId } from '../data/types'
 
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Auto' },
@@ -18,6 +21,9 @@ export function ReglagesPage() {
   const { preference, setPreference } = useTheme()
   const fileInput = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<string>()
+  const [filter, setFilter] = useState<SessionId>()
+  const [openId, setOpenId] = useState<string>()
+  const [savedId, setSavedId] = useState<string>()
 
   const byId = new Map(settings?.map((s) => [s.exerciseId, s]))
 
@@ -42,40 +48,96 @@ export function ReglagesPage() {
         <p className="mt-1 text-xs">Siège, dossier, charge : tout est là pour chaque exo</p>
       </header>
 
-      {exercisesByZone().map((group) => (
-        <section
-          key={group.zone}
-          aria-labelledby={`zone-${group.zone}`}
-          className="flex flex-col gap-2"
-        >
-          <h2 id={`zone-${group.zone}`} className="text-base">
-            {group.zone} {group.emoji}
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {group.exercises.map((ex) => {
-              const s = byId.get(ex.id)
-              return (
-                <li
-                  key={ex.id}
-                  className="border-line bg-surface rounded-card flex items-center justify-between gap-3 border-2 px-3 py-2.5 text-xs"
-                >
-                  <div>
-                    <strong className="text-sm">{ex.name}</strong>
-                    <br />
-                    {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
-                  </div>
-                  <strong className="shrink-0 text-base">
-                    {s?.currentWeightKg !== undefined ? `${s.currentWeightKg} kg` : '—'}
-                  </strong>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
+      <nav aria-label="Filtrer par séance" className="flex flex-wrap gap-2">
+        {([undefined, 1, 2, 3, 4] as const).map((s) => {
+          const active = filter === s
+          return (
+            <button
+              key={s ?? 'tous'}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(s)}
+              className={`border-line rounded-full border-2 px-3 py-1 text-xs font-bold ${
+                active ? 'bg-primary text-on-accent font-black' : 'bg-surface'
+              }`}
+            >
+              {s ? `S${s}` : 'Tous'}
+            </button>
+          )
+        })}
+      </nav>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg">Apparence</h2>
+      {exercisesByZone()
+        .map((g) => ({
+          ...g,
+          exercises: g.exercises.filter((e) => !filter || e.sessions.includes(filter)),
+        }))
+        .filter((g) => g.exercises.length > 0)
+        .map((group) => (
+          <section
+            key={group.zone}
+            aria-labelledby={`zone-${group.zone}`}
+            className="flex flex-col gap-2"
+          >
+            <h2 id={`zone-${group.zone}`} className="text-base">
+              {group.zone} {group.emoji}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {group.exercises.map((ex) => {
+                const s = byId.get(ex.id)
+                const open = openId === ex.id
+                return (
+                  <li key={ex.id} className="border-line bg-surface rounded-card border-2 text-xs">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => {
+                        setOpenId(open ? undefined : ex.id)
+                        setSavedId(undefined)
+                      }}
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+                    >
+                      <span>
+                        <strong className="text-sm">{ex.name}</strong>
+                        <br />
+                        {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
+                        {s?.note ? <span className="block opacity-70">📝 {s.note}</span> : null}
+                        {savedId === ex.id && (
+                          <span role="status" className="block font-black">
+                            Enregistré ✨
+                          </span>
+                        )}
+                      </span>
+                      <strong className="shrink-0 text-sm">
+                        {ex.bodyweight
+                          ? 'PDC'
+                          : s?.currentWeightKg !== undefined
+                            ? formatKg(s.currentWeightKg)
+                            : '—'}{' '}
+                        {open ? '✕' : '✏️'}
+                      </strong>
+                    </button>
+                    {open && (
+                      <div className="border-line border-t-2 p-3">
+                        <MachineSettingsEditor
+                          exercise={ex}
+                          setting={s}
+                          onSaved={() => {
+                            setOpenId(undefined)
+                            setSavedId(ex.id)
+                          }}
+                        />
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+
+      <Card className="flex flex-col gap-2 p-3!">
+        <h2 className="text-sm">Apparence 🎨</h2>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Thème">
           {THEMES.map((t) => (
             <button
@@ -84,7 +146,7 @@ export function ReglagesPage() {
               role="radio"
               aria-checked={preference === t.value}
               onClick={() => setPreference(t.value)}
-              className={`border-line rounded-button border-2 px-2 py-2 text-xs font-bold ${
+              className={`border-line rounded-button border-2 px-2 py-1.5 text-xs font-bold ${
                 preference === t.value ? 'bg-primary text-on-accent' : 'bg-surface'
               }`}
             >
@@ -94,16 +156,19 @@ export function ReglagesPage() {
         </div>
       </Card>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg">Mes données 💾</h2>
-        <p className="text-xs leading-relaxed">
-          Tes données restent sur ton téléphone. Exporte une sauvegarde de temps en temps pour ne
-          rien perdre.
+      <Card className="flex flex-col gap-2 p-3!">
+        <h2 className="text-sm">Mes données 💾</h2>
+        <p className="text-[11px]">
+          Elles restent sur ton téléphone : fais une sauvegarde de temps en temps.
         </p>
-        <SecondaryButton onClick={onExport}>Exporter mes données</SecondaryButton>
-        <SecondaryButton onClick={() => fileInput.current?.click()}>
-          Importer une sauvegarde
-        </SecondaryButton>
+        <div className="grid grid-cols-2 gap-2">
+          <SecondaryButton className="py-1.5! text-xs!" onClick={onExport}>
+            Exporter
+          </SecondaryButton>
+          <SecondaryButton className="py-1.5! text-xs!" onClick={() => fileInput.current?.click()}>
+            Importer
+          </SecondaryButton>
+        </div>
         <input
           ref={fileInput}
           type="file"
