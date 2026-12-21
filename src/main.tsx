@@ -2,11 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { router } from './router'
-import { applyTheme } from './lib/theme'
+import { applySkin } from './lib/skin'
 import { requestPersistentStorage } from './lib/storage'
 import './styles.css'
 
-applyTheme()
+applySkin()
 void requestPersistentStorage()
 
 const root = document.getElementById('root')
