@@ -9,6 +9,20 @@
   --ink: #000000;
   --line: #000000;
   --shadow: #000000;
+  /* Valeurs du style « actuel » ; les autres styles les remplacent plus bas. */
+  --app-primary: #ec4899;
+  --app-primary-soft: #f472b6;
+  --app-primary-light: #f9a8d4;
+  --app-lilac: #ddd6fe;
+  --app-on-accent: #1f1420;
+  --app-font-sans: 'Geist Mono', ui-monospace, monospace;
+  --app-font-display: 'Outfit', ui-sans-serif, sans-serif;
+  --app-display-weight: 800;
+  --app-display-style: normal;
+  --app-radius-card: 6px;
+  --app-radius-button: 8px;
+  --app-shadow-lg: 6px 6px 0 var(--shadow);
+  --app-shadow-sm: 4px 4px 0 var(--shadow);
 }
 
 [data-theme='dark'] {
@@ -21,25 +35,25 @@
 
 @theme inline {
   /* Arrondis : cartes et boutons. */
-  --radius-card: 6px;
-  --radius-button: 8px;
+  --radius-card: var(--app-radius-card);
+  --radius-button: var(--app-radius-button);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-line: var(--line);
   --color-shadow: var(--shadow);
-  --color-primary: #ec4899;
-  --color-primary-soft: #f472b6;
-  --color-primary-light: #f9a8d4;
-  --color-lilac: #ddd6fe;
-  /* Texte posé sur le rose ou le lilas : toujours foncé, dans les deux modes */
-  --color-on-accent: #1f1420;
+  --color-primary: var(--app-primary);
+  --color-primary-soft: var(--app-primary-soft);
+  --color-primary-light: var(--app-primary-light);
+  --color-lilac: var(--app-lilac);
+  /* Texte posé sur les couleurs d'accent */
+  --color-on-accent: var(--app-on-accent);
 
-  --font-sans: 'Geist Mono', ui-monospace, monospace;
-  --font-display: 'Outfit', ui-sans-serif, sans-serif;
+  --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
 
-  --shadow-brutal: 6px 6px 0 var(--shadow);
-  --shadow-brutal-sm: 4px 4px 0 var(--shadow);
+  --shadow-brutal: var(--app-shadow-lg);
+  --shadow-brutal-sm: var(--app-shadow-sm);
 }
 
 @layer base {
@@ -56,7 +70,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: var(--app-display-weight);
+    font-style: var(--app-display-style);
   }
 }
 
@@ -102,4 +117,83 @@
   .animate-twinkle {
     animation: none;
   }
+}
+
+/* ---------- Styles au choix (Réglages > Style) ----------
+   Ils sont clairs uniquement : ils passent après le mode sombre et le remplacent. */
+
+/* Carnet de salle : papier quadrillé, encre bleue, surligneur rose, écriture à la main */
+[data-skin='carnet'] {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --ink: #1f2a44;
+  --line: #1f3a93;
+  --shadow: transparent;
+  --app-primary: #ff7cbf;
+  --app-primary-soft: #ff9fd0;
+  --app-primary-light: #ffd0e8;
+  --app-lilac: #dbe4ff;
+  --app-on-accent: #1f2a44;
+  --app-font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, sans-serif;
+  --app-font-display: 'Caveat Brush', cursive;
+  --app-display-weight: 400;
+  --app-radius-card: 3px;
+  --app-radius-button: 3px;
+  --app-shadow-lg: none;
+  --app-shadow-sm: none;
+}
+[data-skin='carnet'] .bg-bg {
+  background-image:
+    linear-gradient(#dfe5ef 1px, transparent 1px),
+    linear-gradient(90deg, #dfe5ef 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+[data-skin='carnet'] .font-display,
+[data-skin='carnet'] :is(h1, h2, h3) {
+  font-weight: 400;
+  color: #1f3a93;
+}
+[data-skin='carnet'] .bg-primary :is(h1, h2, h3, .font-display) {
+  color: inherit;
+}
+
+/* Magazine : rose poudré, bordeaux, grands chiffres italiques, filets fins */
+[data-skin='magazine'] {
+  --bg: #f8dbe5;
+  --surface: #fff4f7;
+  --ink: #3b0a24;
+  --line: #3b0a24;
+  --shadow: transparent;
+  --app-primary: #3b0a24;
+  --app-primary-soft: #c2185b;
+  --app-primary-light: #e7a3bf;
+  --app-lilac: #f3c4d6;
+  --app-on-accent: #3b0a24;
+  --app-font-sans: 'Hanken Grotesk', ui-sans-serif, sans-serif;
+  --app-font-display: 'Bodoni Moda', 'Didot', serif;
+  --app-display-weight: 800;
+  --app-display-style: italic;
+  --app-radius-card: 0px;
+  --app-radius-button: 0px;
+  --app-shadow-lg: none;
+  --app-shadow-sm: none;
+}
+[data-skin='magazine'] .font-display {
+  font-style: italic;
+}
+/* Le bordeaux plein porte un texte clair */
+[data-skin='magazine'] .bg-primary {
+  color: #fff4f7;
+}
+[data-skin='magazine'] :is(.border-2, .border-\[3px\], .border-4) {
+  border-width: 1px;
+}
+[data-skin='magazine'] :is(.border-b-4) {
+  border-bottom-width: 1px;
+}
+[data-skin='magazine'] :is(.border-t-4) {
+  border-top-width: 1px;
+}
+[data-skin='magazine'] :is(.border-r-\[3px\]) {
+  border-right-width: 0;
 }
