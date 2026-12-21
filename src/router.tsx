@@ -5,6 +5,8 @@ import { SeancePage } from './routes/SeancePage'
 import { ReglagesPage } from './routes/ReglagesPage'
 import { ComingSoonPage } from './routes/ComingSoonPage'
 import { FinPage } from './routes/FinPage'
+import { MesuresPage } from './routes/MesuresPage'
+import { NouvelleMesurePage } from './routes/NouvelleMesurePage'
 import type { SessionId } from './data/types'
 
 const rootRoute = createRootRoute({
@@ -39,15 +41,11 @@ const routes = [
     component: FinPage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/reglages', component: ReglagesPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/mesures', component: MesuresPage }),
   createRoute({
     getParentRoute: () => rootRoute,
-    path: '/mesures',
-    component: () => (
-      <ComingSoonPage
-        title="Mes mensurations 📏"
-        text="Bientôt ici : tes mesures toutes les 2 semaines et leur évolution 💖"
-      />
-    ),
+    path: '/mesures/nouvelle',
+    component: NouvelleMesurePage,
   }),
   createRoute({
     getParentRoute: () => rootRoute,

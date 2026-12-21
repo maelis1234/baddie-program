@@ -1,4 +1,4 @@
-import { db, type SetLog, type Workout } from './db'
+import { db, type Measurement, type SetLog, type Workout } from './db'
 import type { SessionId } from '../data/types'
 import { getSession } from '../data/program'
 import { countSets, nextIncompleteExercise } from '../lib/workout'
@@ -107,4 +107,12 @@ export async function saveMachineSetting(
     note: values.note?.trim() || undefined,
     updatedAt: Date.now(),
   })
+}
+
+export async function addMeasurement(m: Omit<Measurement, 'id'>) {
+  await db.measurements.add(m)
+}
+
+export async function deleteMeasurement(id: number) {
+  await db.measurements.delete(id)
 }
