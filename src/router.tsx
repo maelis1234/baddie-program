@@ -3,9 +3,9 @@ import { BottomNav } from './components/BottomNav'
 import { HomePage } from './routes/HomePage'
 import { SeancePage } from './routes/SeancePage'
 import { ReglagesPage } from './routes/ReglagesPage'
-import { ComingSoonPage } from './routes/ComingSoonPage'
 import { FinPage } from './routes/FinPage'
 import { MesuresPage } from './routes/MesuresPage'
+import { ProgresPage } from './routes/ProgresPage'
 import { NouvelleMesurePage } from './routes/NouvelleMesurePage'
 import type { SessionId } from './data/types'
 
@@ -47,16 +47,7 @@ const routes = [
     path: '/mesures/nouvelle',
     component: NouvelleMesurePage,
   }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/progres',
-    component: () => (
-      <ComingSoonPage
-        title="Mes progrès 📈"
-        text="Bientôt ici : tes records et le graphique de chaque exercice 🔥"
-      />
-    ),
-  }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/progres', component: ProgresPage }),
 ]
 
 export const router = createRouter({ routeTree: rootRoute.addChildren(routes) })
