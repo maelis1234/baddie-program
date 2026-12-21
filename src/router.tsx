@@ -6,6 +6,7 @@ import { ReglagesPage } from './routes/ReglagesPage'
 import { FinPage } from './routes/FinPage'
 import { MesuresPage } from './routes/MesuresPage'
 import { ProgresPage } from './routes/ProgresPage'
+import { HistoriquePage } from './routes/HistoriquePage'
 import { NouvelleMesurePage } from './routes/NouvelleMesurePage'
 import type { SessionId } from './data/types'
 
@@ -48,6 +49,11 @@ const routes = [
     component: NouvelleMesurePage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/progres', component: ProgresPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/progres/historique',
+    component: HistoriquePage,
+  }),
 ]
 
 export const router = createRouter({ routeTree: rootRoute.addChildren(routes) })
