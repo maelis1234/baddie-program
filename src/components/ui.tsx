@@ -19,10 +19,10 @@ export function Card({
 }
 
 export const primaryButton =
-  'block w-full rounded-2xl border-[3px] border-line bg-primary px-4 py-3.5 text-center text-lg font-black text-on-accent shadow-brutal-sm transition active:translate-x-1 active:translate-y-1 active:shadow-none'
+  'block w-full rounded-card border-[3px] border-line bg-primary px-4 py-3.5 text-center text-lg font-black text-on-accent shadow-brutal-sm transition active:translate-x-1 active:translate-y-1 active:shadow-none'
 
 export const secondaryButton =
-  'block w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-center font-bold transition active:translate-x-0.5 active:translate-y-0.5'
+  'block w-full rounded-card border-2 border-line bg-surface px-4 py-3 text-center font-bold transition active:translate-x-0.5 active:translate-y-0.5'
 
 export function PrimaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`${primaryButton} ${props.className ?? ''}`} />
@@ -69,7 +69,7 @@ export function Pill({ children, active = false }: { children: ReactNode; active
 
 export function Tip({ children }: { children: ReactNode }) {
   return (
-    <p className="border-line bg-lilac text-on-accent rounded-xl border-2 px-3 py-2 text-xs font-bold">
+    <p className="border-line bg-lilac text-on-accent rounded-card border-2 px-3 py-2 text-xs font-bold">
       {children}
     </p>
   )
