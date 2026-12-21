@@ -35,7 +35,7 @@ export function HomePage() {
       <header className="border-line flex items-center justify-between border-b-4 pb-3">
         <h1 className="text-xl">Baddie Program 💅</h1>
         <span className="border-line bg-surface rounded-full border-2 px-2 py-1 text-xs font-bold">
-          S{week} / 12
+          Semaine {week}/12
         </span>
       </header>
 
