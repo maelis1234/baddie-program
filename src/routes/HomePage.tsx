@@ -90,7 +90,7 @@ export function HomePage() {
           >
             <strong className="text-sm">+ Kore 🧘‍♀️ {koreThisWeek > 0 ? '✅' : ''}</strong>
             <br />
-            Ajoute ton cours ✨
+            Tu l’as ✨
           </button>
         </div>
       </section>
