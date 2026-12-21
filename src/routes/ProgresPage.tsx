@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { PROGRAM, uniqueExercises } from '../data/program'
-import { countThisWeek, programWeek } from '../lib/schedule'
+import { programWeek } from '../lib/schedule'
 import { formatNumber, formatShortDate } from '../lib/measures'
 import { bestPerWorkout, formatMinutes, latestRecords, totalGain, unitOf } from '../lib/progress'
 import { Card, primaryButton, secondaryButton } from '../components/ui'
@@ -33,24 +33,10 @@ export function ProgresPage() {
   const withHistory = EXERCISES.filter((e) => sets.some((s) => s.exerciseId === e.id))
   const cardio = done.reduce((n, w) => n + (w.cardioMinutes ?? 0), 0)
   const week = programWeek(data.workouts[0]?.startedAt)
-  const seancesThisWeek = countThisWeek(done.map((w) => w.startedAt))
-  const koreThisWeek = countThisWeek(data.kore.map((k) => k.date))
-
-  const recap = (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-sm">Récap de la semaine 🗓️</h2>
-      <div className="flex flex-wrap gap-2">
-        <span className="border-line bg-surface rounded-full border-2 px-3 py-1 text-xs font-black">
-          {seancesThisWeek} séance{seancesThisWeek > 1 ? 's' : ''} sur 4 💪
-        </span>
-        <span className="border-line bg-surface rounded-full border-2 px-3 py-1 text-xs font-black">
-          {koreThisWeek} cours Kore 🧘‍♀️
-        </span>
-      </div>
-      <Link to="/progres/historique" className={secondaryButton}>
-        Voir l’historique des séances 📅
-      </Link>
-    </section>
+  const historyLink = (
+    <Link to="/progres/historique" className={secondaryButton}>
+      Voir l’historique des séances 📅
+    </Link>
   )
 
   const header = (
@@ -67,7 +53,7 @@ export function ProgresPage() {
     return (
       <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
         {header}
-        {recap}
+        {historyLink}
         <Card hero>
           <p className="text-sm">
             Tes progrès apparaîtront ici après ta première séance : charges, records et cardio 🔥
@@ -94,7 +80,21 @@ export function ProgresPage() {
     <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
       {header}
 
-      {recap}
+      {historyLink}
+
+      <h2 className="-mb-2 text-sm">Depuis le début ✨</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          [String(done.length), done.length > 1 ? 'séances' : 'séance'],
+          [formatMinutes(cardio), 'de cardio'],
+          [String(data.kore.length), 'cours Kore'],
+        ].map(([value, label]) => (
+          <Card key={label} className="flex flex-col items-center px-2 py-3 text-center">
+            <span className="font-display text-xl font-black">{value}</span>
+            <span className="text-[11px] font-bold">{label}</span>
+          </Card>
+        ))}
+      </div>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm">Mes exercices 💪</h2>
@@ -156,20 +156,6 @@ export function ProgresPage() {
           </div>
         ))}
       </section>
-
-      <h2 className="-mb-2 text-sm">Depuis le début ✨</h2>
-      <div className="grid grid-cols-3 gap-2">
-        {[
-          [String(done.length), done.length > 1 ? 'séances' : 'séance'],
-          [formatMinutes(cardio), 'de cardio'],
-          [String(data.kore.length), 'cours Kore'],
-        ].map(([value, label]) => (
-          <Card key={label} className="flex flex-col items-center px-2 py-3 text-center">
-            <span className="font-display text-xl font-black">{value}</span>
-            <span className="text-[11px] font-bold">{label}</span>
-          </Card>
-        ))}
-      </div>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm">Records récents 🏆</h2>
