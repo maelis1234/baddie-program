@@ -48,7 +48,7 @@ export function CardioStep({ workout }: { workout: Workout }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <header>
         <p className="text-xs font-bold">
           Après Séance {session.id} {session.emoji}
@@ -77,8 +77,11 @@ export function CardioStep({ workout }: { workout: Workout }) {
         ))}
       </div>
 
-      <Card hero className="flex flex-col items-center gap-1 py-6">
-        <p className="font-display text-5xl font-black" role="timer">
+      <Card hero className="flex flex-1 flex-col items-center justify-center gap-1 py-8">
+        <p
+          className="font-display text-[clamp(72px,27vw,124px)] leading-none font-black"
+          role="timer"
+        >
           {allDone ? 'Fini ✨' : formatClock(remaining)}
         </p>
         <p className="text-xs font-bold">
