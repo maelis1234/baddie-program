@@ -1,5 +1,5 @@
 import type { SetLog, Workout } from '../db/db'
-import { getSession } from '../data/program'
+import { workoutSession } from '../data/alternatives'
 import type { Exercise } from '../data/types'
 import { startOfWeek } from './schedule'
 import { formatKg, formatSetResult } from './workout'
@@ -57,7 +57,7 @@ export function groupByWeek(
 
 /** Les séries d'une séance, rangées dans l'ordre des exercices du programme. */
 export function setsByExercise(workout: Workout, sets: SetLog[]) {
-  const session = getSession(workout.sessionId)
+  const session = workoutSession(workout)
   return session.exercises
     .map((exercise) => ({
       exercise,

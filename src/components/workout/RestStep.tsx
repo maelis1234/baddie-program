@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Workout } from '../../db/db'
 import type { Exercise } from '../../data/types'
-import { updateWorkout } from '../../db/workouts'
+import { undoLastSet, updateWorkout } from '../../db/workouts'
 import { useFrameNow, vibrate } from '../../lib/hooks'
 import { SET_DONE_MESSAGES, pickRandom } from '../../lib/messages'
 import { formatClock } from '../../lib/workout'
@@ -83,6 +83,13 @@ export function RestStep({
           Passer ⏭️
         </SecondaryButton>
       </div>
+      <button
+        type="button"
+        onClick={() => void undoLastSet(workout)}
+        className="self-center text-sm font-bold underline underline-offset-2"
+      >
+        ↩️ Annuler la série
+      </button>
     </div>
   )
 }

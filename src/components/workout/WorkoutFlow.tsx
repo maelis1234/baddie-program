@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Workout } from '../../db/db'
-import { getSession } from '../../data/program'
+import { workoutSession } from '../../data/alternatives'
 import { cancelWorkout } from '../../db/workouts'
 import { useNow, useWakeLock } from '../../lib/hooks'
 import {
@@ -15,13 +15,14 @@ import { DumbbellLoader } from '../DumbbellLoader'
 import { CardioStep } from './CardioStep'
 import { ExerciseStep } from './ExerciseStep'
 import { RestStep } from './RestStep'
+import { SessionNote } from './SessionNote'
 import { WarmupStep } from './WarmupStep'
 
 /** Déroulé de la séance en cours : échauffement → exercices (+ récup) → cardio. */
 export function WorkoutFlow({ workout }: { workout: Workout }) {
   useWakeLock(true)
   const now = useNow(1000)
-  const session = getSession(workout.sessionId)
+  const session = workoutSession(workout)
   const data = useLiveQuery(async () => {
     const sets = await db.sets
       .where('workoutId')
@@ -31,7 +32,7 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
     const history = await db.sets.where('exerciseId').anyOf(ids).toArray()
     const settings = await db.machineSettings.bulkGet(ids)
     return { sets, history, settings }
-  }, [workout.id, session])
+  }, [workout.id, workout.swaps])
 
   if (!data) return <DumbbellLoader />
 
@@ -84,6 +85,7 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
   return (
     <div className="flex flex-1 flex-col gap-4 px-5 pt-6 pb-6">
       {screen}
+      {workout.phase !== 'warmup' && <SessionNote workout={workout} />}
       <CancelButton workoutId={workout.id as number} />
     </div>
   )

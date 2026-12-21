@@ -1,6 +1,7 @@
 import { db, type Measurement, type SetLog, type Workout } from './db'
 import type { SessionId } from '../data/types'
 import { getSession } from '../data/program'
+import { workoutSession } from '../data/alternatives'
 import { countSets, nextIncompleteExercise } from '../lib/workout'
 
 /** La séance commencée et pas encore terminée, s'il y en a une. */
@@ -46,7 +47,7 @@ export async function logSet(
     await db.sets.add({ ...set, workoutId, setIndex, doneAt: now })
 
     const counts = countSets([...done, { ...set, workoutId, setIndex, doneAt: now }])
-    const session = getSession(workout.sessionId)
+    const session = workoutSession(workout)
     const next = nextIncompleteExercise(session, counts, set.exerciseId)
     if (!next) {
       await db.workouts.update(workoutId, { phase: 'cardio', restUntil: undefined })
@@ -115,4 +116,56 @@ export async function addMeasurement(m: Omit<Measurement, 'id'>) {
 
 export async function deleteMeasurement(id: number) {
   await db.measurements.delete(id)
+}
+
+/** Annule la dernière série de la séance : on revient sur son exercice, sans récup. */
+export async function undoLastSet(workout: Workout) {
+  const workoutId = workout.id as number
+  await db.transaction('rw', db.workouts, db.sets, async () => {
+    const sets = await db.sets.where('workoutId').equals(workoutId).sortBy('doneAt')
+    const last = sets.at(-1)
+    if (!last) return
+    await db.sets.delete(last.id as number)
+    await db.workouts.update(workoutId, {
+      currentExerciseId: last.exerciseId,
+      restUntil: undefined,
+      phase: 'exercises',
+    })
+  })
+}
+
+/** Corrige une série déjà faite. */
+export async function updateSet(id: number, changes: { weightKg: number; reps: number }) {
+  await db.sets.update(id, changes)
+}
+
+/** Supprime une série et renumérote celles du même exercice. */
+export async function removeSet(set: SetLog) {
+  await db.transaction('rw', db.sets, async () => {
+    await db.sets.delete(set.id as number)
+    const rest = await db.sets.where('workoutId').equals(set.workoutId).toArray()
+    const same = rest
+      .filter((s) => s.exerciseId === set.exerciseId)
+      .sort((a, b) => a.setIndex - b.setIndex)
+    await Promise.all(same.map((s, i) => db.sets.update(s.id as number, { setIndex: i })))
+  })
+}
+
+/** Remplace un exercice de la séance (ou revient à l'original avec altId undefined). */
+export async function swapExercise(
+  workout: Workout,
+  originalId: string,
+  altId: string | undefined,
+) {
+  const swaps = { ...(workout.swaps ?? {}) }
+  if (altId) swaps[originalId] = altId
+  else delete swaps[originalId]
+  await db.workouts.update(workout.id as number, {
+    swaps,
+    currentExerciseId: altId ?? originalId,
+  })
+}
+
+export async function saveWorkoutNote(id: number, note: string) {
+  await db.workouts.update(id, { note: note.trim() || undefined })
 }

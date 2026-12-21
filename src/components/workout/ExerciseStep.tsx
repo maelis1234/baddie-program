@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { MachineSetting, SetLog, Workout } from '../../db/db'
 import type { Exercise } from '../../data/types'
+import { alternativesFor, originalOf, workoutSession } from '../../data/alternatives'
 import { getSession } from '../../data/program'
-import { logSet, updateWorkout } from '../../db/workouts'
+import { logSet, removeSet, swapExercise, updateSet, updateWorkout } from '../../db/workouts'
 import {
   formatSetResult,
   isExerciseDone,
@@ -14,7 +15,7 @@ import {
 import { Stepper } from '../Stepper'
 import { MachineSettingsEditor } from '../MachineSettingsEditor'
 import { HoldTimer } from '../HoldTimer'
-import { Card, PrimaryButton, Tip } from '../ui'
+import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
 
 function repsLabelFor(exercise: Exercise) {
   const unit = exercise.timed ? 'Secondes' : 'Répétitions'
@@ -44,7 +45,7 @@ export function ExerciseStep({
   last: SetLog[]
   setting?: MachineSetting
 }) {
-  const session = getSession(workout.sessionId)
+  const session = workoutSession(workout)
   const done = sets.filter((s) => s.exerciseId === exercise.id)
   const totalSets = session.exercises.reduce((n, e) => n + e.sets, 0)
   const doneSets = session.exercises.reduce(
@@ -106,8 +107,23 @@ export function ExerciseStep({
   )
 }
 
-function ExerciseHeader({ exercise, setting }: { exercise: Exercise; setting?: MachineSetting }) {
+function ExerciseHeader({
+  workout,
+  exercise,
+  setting,
+  doneCount,
+}: {
+  workout: Workout
+  exercise: Exercise
+  setting?: MachineSetting
+  doneCount: number
+}) {
   const [editing, setEditing] = useState(false)
+  const [swapping, setSwapping] = useState(false)
+  const originalId = originalOf(workout, exercise.id)
+  const swapped = originalId !== exercise.id
+  const original = getSession(workout.sessionId).exercises.find((e) => e.id === originalId)
+  const options = alternativesFor(originalId)
   return (
     <div>
       <h2 className="text-lg leading-tight">{exercise.name}</h2>
@@ -125,6 +141,58 @@ function ExerciseHeader({ exercise, setting }: { exercise: Exercise; setting?: M
         >
           🎛️ {setting?.settings || 'Noter mes réglages'} {editing ? '✕' : '✏️'}
         </button>
+      )}
+      {options.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={swapping}
+          onClick={() => setSwapping(!swapping)}
+          className="border-line bg-bg mt-2 ml-2 inline-block rounded-full border-2 px-2.5 py-0.5 text-left text-[11px] font-bold"
+        >
+          🔄 {swapped ? 'Remplacé' : 'Machine prise ?'} {swapping ? '✕' : ''}
+        </button>
+      )}
+      {swapping && (
+        <div className="border-line rounded-card mt-3 flex flex-col gap-2 border-2 p-3 text-xs">
+          {doneCount > 0 ? (
+            <p>
+              Tu as déjà fait {doneCount} série{doneCount > 1 ? 's' : ''} sur cet exercice :
+              termine-le, ou annule ces séries pour le remplacer.
+            </p>
+          ) : (
+            <>
+              <p className="font-bold">Remplace {swapped ? original?.name : exercise.name} par :</p>
+              {options
+                .filter((o) => o.id !== exercise.id)
+                .map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => {
+                      void swapExercise(workout, originalId, o.id)
+                      setSwapping(false)
+                    }}
+                    className="border-line bg-surface rounded-button border-2 px-3 py-2 text-left font-bold"
+                  >
+                    {o.name}
+                  </button>
+                ))}
+              {swapped && original && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void swapExercise(workout, originalId, undefined)
+                    setSwapping(false)
+                  }}
+                  className="self-start font-bold underline underline-offset-2"
+                >
+                  Revenir à {original.name}
+                </button>
+              )}
+              <p className="opacity-80">Sa progression est suivie à part dans Progrès.</p>
+            </>
+          )}
+        </div>
       )}
       {editing && (
         <div className="border-line rounded-card mt-3 border-2 p-3">
@@ -186,6 +254,7 @@ function SetForm({
   const [weightKg, setWeight] = useState(initial.weightKg)
   const [reps, setReps] = useState(initial.reps)
   const [holding, setHolding] = useState(false)
+  const [editingIndex, setEditingIndex] = useState<number>()
   const finished = done.length >= exercise.sets
   const lastLine = last[0]
     ? `La dernière fois : ${last.map((s) => formatSetResult(exercise, s)).join(' · ')}`
@@ -193,7 +262,12 @@ function SetForm({
 
   return (
     <Card hero className="flex flex-1 flex-col gap-4">
-      <ExerciseHeader exercise={exercise} setting={setting} />
+      <ExerciseHeader
+        workout={workout}
+        exercise={exercise}
+        setting={setting}
+        doneCount={done.length}
+      />
 
       {lastLine && !holding && (
         <Tip>
@@ -206,15 +280,45 @@ function SetForm({
         {Array.from({ length: exercise.sets }, (_, i) => {
           const s = done[i]
           const current = i === done.length
+          if (s && editingIndex === i) {
+            return (
+              <li key={i} className="py-2.5">
+                <SetEditor
+                  exercise={exercise}
+                  set={s}
+                  index={i}
+                  onClose={() => setEditingIndex(undefined)}
+                />
+              </li>
+            )
+          }
+          if (s) {
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => setEditingIndex(i)}
+                  aria-label={`Série ${i + 1} : ${formatSetResult(exercise, s)}. Corriger`}
+                  className="flex w-full justify-between py-2.5 text-left"
+                >
+                  <span>Série {i + 1}</span>
+                  <span>
+                    {formatSetResult(exercise, s)} ✅{' '}
+                    <span aria-hidden className="text-xs">
+                      ✏️
+                    </span>
+                  </span>
+                </button>
+              </li>
+            )
+          }
           return (
             <li key={i} className={`flex justify-between py-2.5 ${current ? 'font-black' : ''}`}>
               <span>
                 Série {i + 1}
                 {current ? ' ←' : ''}
               </span>
-              <span className={s ? '' : 'opacity-60'}>
-                {s ? `${formatSetResult(exercise, s)} ✅` : current ? 'en cours' : 'à faire'}
-              </span>
+              <span className="opacity-60">{current ? 'en cours' : 'à faire'}</span>
             </li>
           )
         })}
@@ -265,5 +369,67 @@ function SetForm({
         </>
       )}
     </Card>
+  )
+}
+
+/** Corriger ou supprimer une série déjà validée. */
+function SetEditor({
+  exercise,
+  set,
+  index,
+  onClose,
+}: {
+  exercise: Exercise
+  set: SetLog
+  index: number
+  onClose: () => void
+}) {
+  const [weightKg, setWeight] = useState(set.weightKg)
+  const [reps, setReps] = useState(set.reps)
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm font-black">Corriger la série {index + 1} ✏️</p>
+      <div className={`grid ${exercise.bodyweight ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
+        {!exercise.bodyweight && (
+          <Stepper
+            label="Charge (kg)"
+            value={weightKg}
+            step={WEIGHT_STEP_KG}
+            onChange={setWeight}
+          />
+        )}
+        <Stepper
+          label={repsLabelFor(exercise)}
+          value={reps}
+          step={exercise.timed ? 5 : 1}
+          min={1}
+          onChange={setReps}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <SecondaryButton className="py-1.5! text-xs!" onClick={onClose}>
+          Annuler
+        </SecondaryButton>
+        <PrimaryButton
+          className="py-1.5! text-xs!"
+          onClick={async () => {
+            await updateSet(set.id as number, { weightKg, reps })
+            onClose()
+          }}
+        >
+          Enregistrer
+        </PrimaryButton>
+      </div>
+      <button
+        type="button"
+        onClick={async () => {
+          await removeSet(set)
+          onClose()
+        }}
+        className="self-start text-xs font-bold underline underline-offset-2"
+      >
+        Supprimer cette série 🗑️
+      </button>
+    </div>
   )
 }

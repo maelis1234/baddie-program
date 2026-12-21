@@ -1,10 +1,11 @@
 import { Link, getRouteApi } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { getSession } from '../data/program'
+import { workoutSession } from '../data/alternatives'
 import { findRecords, formatDuration, formatKg } from '../lib/workout'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { SessionNote } from '../components/workout/SessionNote'
 
 const route = getRouteApi('/fin')
 
@@ -42,7 +43,7 @@ export function FinPage() {
     )
   }
 
-  const session = getSession(workout.sessionId)
+  const session = workoutSession(workout)
   const nameOf = (id: string) => session.exercises.find((e) => e.id === id)?.name ?? id
   const records = findRecords(sets, previous)
   return (
@@ -87,6 +88,8 @@ export function FinPage() {
           </ul>
         </Card>
       )}
+
+      <SessionNote workout={workout} startOpen />
 
       <Link to="/" className={primaryButton}>
         Retour à l’accueil 🏠

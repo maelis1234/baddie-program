@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { PROGRAM, uniqueExercises } from './program'
+import { allAlternatives, alternativesFor, originalOf, workoutSession } from './alternatives'
+
+describe('remplacements', () => {
+  it('chaque exercice du programme a au moins un remplacement', () => {
+    for (const e of uniqueExercises()) expect(alternativesFor(e.id).length, e.id).toBeGreaterThan(0)
+  })
+
+  it('les identifiants des remplacements ne reprennent pas ceux du programme', () => {
+    const programIds = new Set(uniqueExercises().map((e) => e.id))
+    const ids = allAlternatives().map((a) => a.id)
+    expect(ids.filter((id) => programIds.has(id))).toEqual([])
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('reprend les séries et la récup de l’exercice remplacé', () => {
+    const hack = PROGRAM[1]!.exercises[0]!
+    const goblet = alternativesFor('hack-squat').find((a) => a.id === 'squat-goblet')!
+    expect(goblet).toMatchObject({ sets: hack.sets, repsMin: hack.repsMin, restSec: hack.restSec })
+  })
+
+  it('applique les remplacements à la séance', () => {
+    const w = { sessionId: 2 as const, swaps: { 'hack-squat': 'squat-goblet' } }
+    expect(workoutSession(w).exercises[0]?.id).toBe('squat-goblet')
+    expect(originalOf(w, 'squat-goblet')).toBe('hack-squat')
+    expect(originalOf(w, 'leg-press')).toBe('leg-press')
+  })
+})

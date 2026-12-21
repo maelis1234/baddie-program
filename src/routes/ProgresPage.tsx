@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { PROGRAM, uniqueExercises } from '../data/program'
+import { allAlternatives } from '../data/alternatives'
 import { programWeek } from '../lib/schedule'
 import { formatNumber, formatShortDate } from '../lib/measures'
 import { bestPerWorkout, formatMinutes, latestRecords, totalGain, unitOf } from '../lib/progress'
@@ -11,7 +12,15 @@ import { DumbbellLoader } from '../components/DumbbellLoader'
 import { MeasureChart } from '../components/MeasureChart'
 import { Sparkline } from '../components/Sparkline'
 
-const EXERCISES = uniqueExercises()
+const PROGRAM_EXERCISES = uniqueExercises()
+// Les remplacements sont suivis à part, rangés sous la séance de l'exercice remplacé.
+const EXERCISES = [
+  ...PROGRAM_EXERCISES,
+  ...allAlternatives().map((a) => ({
+    ...a,
+    sessions: PROGRAM_EXERCISES.find((e) => e.id === a.replaces[0])?.sessions ?? [],
+  })),
+]
 
 export function ProgresPage() {
   const data = useLiveQuery(async () => {

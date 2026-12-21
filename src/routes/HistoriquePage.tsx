@@ -98,6 +98,9 @@ export function HistoriquePage() {
                       {entry.workout.cardioMinutes
                         ? ` · cardio ${entry.workout.cardioMinutes} min`
                         : ''}
+                      {entry.workout.note && (
+                        <span className="mt-1 block italic">📝 {entry.workout.note}</span>
+                      )}
                     </span>
                     <span aria-hidden className="text-sm font-black">
                       {open ? '✕' : '›'}
