@@ -363,7 +363,7 @@ function TestCard({
             <button
               key={r.value}
               type="button"
-              className="border-line bg-surface rounded-card active:bg-primary border-2 py-3 text-sm font-black"
+              className="border-line bg-surface rounded-button active:bg-primary border-2 py-3 text-sm font-black"
               onClick={() =>
                 logTestSet(workout, {
                   exerciseId: exercise.id,

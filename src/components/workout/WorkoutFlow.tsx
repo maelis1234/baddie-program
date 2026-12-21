@@ -105,14 +105,14 @@ function CancelButton({ workoutId }: { workoutId: number }) {
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="border-line rounded-card border-2 py-2 font-bold"
+          className="border-line rounded-button border-2 py-2 font-bold"
         >
           Non, je continue
         </button>
         <button
           type="button"
           onClick={() => cancelWorkout(workoutId)}
-          className="border-line rounded-card bg-primary text-on-accent border-2 py-2 font-black"
+          className="border-line rounded-button bg-primary text-on-accent border-2 py-2 font-black"
         >
           Oui, abandonner
         </button>

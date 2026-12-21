@@ -73,9 +73,6 @@ export function RestStep({
           Passer ⏭️
         </SecondaryButton>
       </div>
-      <p className="text-center text-[11px]">
-        📳 Ton téléphone vibre à la fin du repos (sur Android)
-      </p>
     </div>
   )
 }

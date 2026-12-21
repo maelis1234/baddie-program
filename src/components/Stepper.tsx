@@ -14,7 +14,7 @@ export function Stepper({
   onChange: (value: number) => void
 }) {
   const btn =
-    'border-line bg-surface flex size-9 items-center justify-center rounded-card border-2 text-xl font-black active:bg-primary-light disabled:opacity-40'
+    'border-line bg-surface flex size-9 items-center justify-center rounded-button border-2 text-xl font-black active:bg-primary-light disabled:opacity-40'
   return (
     <div className="flex flex-col items-center gap-1.5">
       <span className="text-[11px] font-bold">{label}</span>
