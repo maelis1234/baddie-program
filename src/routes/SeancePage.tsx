@@ -3,8 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { PROGRAM, getSession } from '../data/program'
 import { nextSessionId } from '../lib/schedule'
-import { Card, Tip } from '../components/ui'
+import { useState } from 'react'
+import { Card, PrimaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { WorkoutFlow } from '../components/workout/WorkoutFlow'
+import { getActiveWorkout, startWorkout } from '../db/workouts'
 
 function reps(min: number, max: number) {
   return min === max ? `${min}` : `${min}–${max}`
@@ -14,15 +17,20 @@ const route = getRouteApi('/seance')
 
 export function SeancePage() {
   const { s: chosen } = route.useSearch()
+  const [testChoice, setTestChoice] = useState<boolean>()
   const last = useLiveQuery(async () => {
     const done = await db.workouts
       .orderBy('startedAt')
       .filter((w) => !!w.endedAt)
       .last()
-    return { sessionId: done?.sessionId }
+    const count = await db.workouts.filter((w) => !!w.endedAt).count()
+    return { sessionId: done?.sessionId, count, active: await getActiveWorkout() }
   })
 
   if (!last) return <DumbbellLoader />
+  if (last.active) return <WorkoutFlow workout={last.active} />
+  // Par défaut, les 4 premières séances sont en semaine test.
+  const isTest = testChoice ?? last.count < 4
   const suggested = nextSessionId(last.sessionId)
   const session = getSession(chosen ?? suggested)
 
@@ -50,9 +58,24 @@ export function SeancePage() {
         <h1 className="text-xl">{session.title}</h1>
       </header>
 
-      <Tip>
-        🎀 Le suivi série par série (charges, minuteur de repos) arrive dans la prochaine étape.
-      </Tip>
+      <label className="border-line bg-surface rounded-card flex cursor-pointer items-center gap-3 border-2 px-3 py-2.5 text-sm">
+        <input
+          type="checkbox"
+          className="accent-primary size-5"
+          checked={isTest}
+          onChange={(e) => setTestChoice(e.target.checked)}
+        />
+        <span>
+          <span className="font-black">Semaine test 🔎</span>
+          <span className="block text-xs">
+            Pour trouver tes charges de départ, essai par essai.
+          </span>
+        </span>
+      </label>
+
+      <PrimaryButton onClick={() => startWorkout(session.id, isTest)}>
+        Commencer la séance 💪
+      </PrimaryButton>
 
       <Card hero>
         <ol className="divide-line flex flex-col divide-y-2">

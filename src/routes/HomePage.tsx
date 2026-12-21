@@ -7,28 +7,25 @@ import { Card, ProgressBar, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
 const WEEKLY_SESSIONS = 4
-const WEEKLY_KORE = 2
 
 export function HomePage() {
   const data = useLiveQuery(async () => {
     const workouts = await db.workouts.orderBy('startedAt').toArray()
     const kore = await db.kore.toArray()
-    return { workouts, kore }
+    return { workouts, kore, active: workouts.find((w) => !w.endedAt) }
   })
 
   if (!data) return <DumbbellLoader />
 
   const done = data.workouts.filter((w) => w.endedAt)
   const last = done.at(-1)
-  const next = getSession(nextSessionId(last?.sessionId))
+  const next = getSession(data.active?.sessionId ?? nextSessionId(last?.sessionId))
   const weekStart = startOfWeek(new Date()).getTime()
   const doneThisWeek = new Set(done.filter((w) => w.startedAt >= weekStart).map((w) => w.sessionId))
   const sessionsThisWeek = countThisWeek(done.map((w) => w.startedAt))
   const koreThisWeek = countThisWeek(data.kore.map((k) => k.date))
   const week = programWeek(data.workouts[0]?.startedAt)
-  const progress =
-    (Math.min(sessionsThisWeek, WEEKLY_SESSIONS) + Math.min(koreThisWeek, WEEKLY_KORE)) /
-    (WEEKLY_SESSIONS + WEEKLY_KORE)
+  const progress = Math.min(sessionsThisWeek, WEEKLY_SESSIONS) / WEEKLY_SESSIONS
 
   return (
     <div className="flex flex-col gap-5 px-5 pt-6 pb-6">
@@ -50,7 +47,7 @@ export function HomePage() {
           {next.exercises.length} exercices · {totalSets(next)} séries · ~1h25 avec cardio
         </p>
         <Link to="/seance" search={{ s: next.id }} className={`${primaryButton} mt-1.5`}>
-          C’est parti 💪
+          {data.active ? 'Reprendre ma séance ▶️' : 'C’est parti 💪'}
         </Link>
       </Card>
 
@@ -58,8 +55,8 @@ export function HomePage() {
         <p className="text-[13px] font-black">Cette semaine 🔥</p>
         <ProgressBar value={progress} label="Progression de la semaine" />
         <p className="text-xs">
-          {Math.min(sessionsThisWeek, WEEKLY_SESSIONS)} séances sur {WEEKLY_SESSIONS} · Kore{' '}
-          {Math.min(koreThisWeek, WEEKLY_KORE)} sur {WEEKLY_KORE}
+          {Math.min(sessionsThisWeek, WEEKLY_SESSIONS)} séance{sessionsThisWeek > 1 ? 's' : ''} sur{' '}
+          {WEEKLY_SESSIONS}
         </p>
       </section>
 
@@ -74,7 +71,7 @@ export function HomePage() {
                 key={s.id}
                 to="/seance"
                 search={{ s: s.id }}
-                className={`border-line rounded-xl border-2 p-2.5 text-xs ${
+                className={`border-line rounded-card border-2 p-2.5 text-xs ${
                   isNext ? 'bg-lilac text-on-accent' : 'bg-surface'
                 } ${isDone ? 'opacity-75' : ''}`}
               >
@@ -89,11 +86,11 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => db.kore.add({ date: Date.now() })}
-            className="border-line rounded-xl border-2 border-dashed p-2.5 text-left text-xs"
+            className="border-line rounded-card border-2 border-dashed p-2.5 text-left text-xs"
           >
-            <strong className="text-sm">+ Kore 🧘‍♀️</strong>
+            <strong className="text-sm">+ Kore 🧘‍♀️ {koreThisWeek > 0 ? '✅' : ''}</strong>
             <br />
-            J’ai fait mon Lagree
+            Tu l’as ✨
           </button>
         </div>
       </section>

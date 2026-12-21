@@ -57,7 +57,7 @@ export function ReglagesPage() {
               return (
                 <li
                   key={ex.id}
-                  className="border-line bg-surface flex items-center justify-between gap-3 rounded-[14px] border-2 px-3 py-2.5 text-xs"
+                  className="border-line bg-surface rounded-card flex items-center justify-between gap-3 border-2 px-3 py-2.5 text-xs"
                 >
                   <div>
                     <strong className="text-sm">{ex.name}</strong>
@@ -84,7 +84,7 @@ export function ReglagesPage() {
               role="radio"
               aria-checked={preference === t.value}
               onClick={() => setPreference(t.value)}
-              className={`border-line rounded-xl border-2 px-2 py-2 text-xs font-bold ${
+              className={`border-line rounded-button border-2 px-2 py-2 text-xs font-bold ${
                 preference === t.value ? 'bg-primary text-on-accent' : 'bg-surface'
               }`}
             >

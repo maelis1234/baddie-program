@@ -8,7 +8,26 @@ export interface Workout {
   endedAt?: number
   /** Séance de la semaine test (recherche des charges de départ). */
   isTest?: boolean
+  /** Démarrage du chrono d'échauffement (lancé à la main). */
+  warmupStartedAt?: number
+  /** Étape en cours, pour reprendre la séance si l'appli est fermée. */
+  phase?: WorkoutPhase
+  /** Exercice affiché (identifiant). */
+  currentExerciseId?: string
+  /** Fin du repos en cours (timestamp), si un repos est lancé. */
+  restUntil?: number
+  /** Minutes de cardio réalisées. */
+  cardioMinutes?: number
+  /** Chrono cardio : temps déjà écoulé et heure de reprise (si en marche). */
+  cardioElapsedMs?: number
+  cardioResumedAt?: number
+  /** Semaine test : exercices dont la charge de départ est trouvée. */
+  testKept?: string[]
+  /** Semaine test : série qui attend la décision « garder » ou « autre essai ». */
+  pendingTestSetId?: number
 }
+
+export type WorkoutPhase = 'warmup' | 'exercises' | 'cardio' | 'done'
 
 export interface SetLog {
   id?: number
@@ -18,6 +37,8 @@ export interface SetLog {
   weightKg: number
   reps: number
   doneAt: number
+  /** Semaine test : répétitions qu'il restait en réserve (0, 2 ou 3+). */
+  reserve?: number
 }
 
 export interface MachineSetting {
