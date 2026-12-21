@@ -6,7 +6,7 @@ import { uniqueExercises } from '../data/program'
 import { programWeek } from '../lib/schedule'
 import { formatNumber, formatShortDate } from '../lib/measures'
 import { bestPerWorkout, formatMinutes, latestRecords, totalGain, unitOf } from '../lib/progress'
-import { Card, primaryButton } from '../components/ui'
+import { Card, primaryButton, secondaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { MeasureChart } from '../components/MeasureChart'
 
@@ -125,6 +125,10 @@ export function ProgresPage() {
           </Card>
         ))}
       </div>
+
+      <Link to="/progres/historique" className={secondaryButton}>
+        Voir l’historique des séances 📅
+      </Link>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm">Records récents 🏆</h2>
