@@ -10,6 +10,25 @@ export function useNow(intervalMs = 250): number {
   return now
 }
 
+/**
+ * L'heure actuelle, rafraîchie à chaque image (60 fois par seconde) :
+ * pour des jauges qui avancent en continu, sans à-coups.
+ */
+export function useFrameNow(active = true): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!active) return
+    let id = 0
+    const tick = () => {
+      setNow(Date.now())
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [active])
+  return now
+}
+
 /** Garde l'écran allumé pendant la séance, quand le navigateur le permet. */
 export function useWakeLock(active: boolean) {
   useEffect(() => {

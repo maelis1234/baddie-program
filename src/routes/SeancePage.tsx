@@ -63,7 +63,7 @@ export function SeancePage() {
               <span className="shrink-0 text-xs">
                 {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
                 {ex.timed ? ' s' : ''}
-                {ex.perSide ? ' /côté' : ''} · {ex.restSec}s
+                {ex.perSide ? ' /côté' : ''} · récup {ex.restSec} s
               </span>
             </li>
           ))}

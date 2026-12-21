@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNow, vibrate } from '../lib/hooks'
+import { useFrameNow, vibrate } from '../lib/hooks'
 import { formatClock } from '../lib/workout'
 import { PrimaryButton } from './ui'
 
@@ -14,8 +14,9 @@ export function HoldTimer({
   onRunningChange?: (running: boolean) => void
 }) {
   const [startedAt, setStartedAt] = useState<number>()
-  const now = useNow(200)
-  const elapsed = startedAt ? Math.floor((now - startedAt) / 1000) : 0
+  const now = useFrameNow(!!startedAt)
+  const exact = startedAt ? Math.max(0, (now - startedAt) / 1000) : 0
+  const elapsed = Math.floor(exact)
   const reached = elapsed >= target
 
   if (!startedAt) {
@@ -53,7 +54,7 @@ export function HoldTimer({
       >
         <div
           className="bg-primary-soft h-full"
-          style={{ width: `${Math.min(100, (elapsed / target) * 100)}%` }}
+          style={{ width: `${Math.min(100, (exact / target) * 100)}%` }}
         />
       </div>
       <p className="text-base font-black">

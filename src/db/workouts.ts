@@ -24,7 +24,7 @@ export async function updateWorkout(id: number, changes: Partial<Workout>) {
   await db.workouts.update(id, changes)
 }
 
-/** Enregistre une série, puis lance le repos ou passe à l'exercice / l'étape suivante. */
+/** Enregistre une série, puis lance la récup ou passe à l'exercice / l'étape suivante. */
 export async function logSet(
   workout: Workout,
   set: Omit<SetLog, 'id' | 'workoutId' | 'setIndex' | 'doneAt'>,
