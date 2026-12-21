@@ -87,11 +87,23 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => db.kore.add({ date: Date.now() })}
-            className="border-line rounded-card border-2 border-dashed p-2.5 text-left text-xs"
+            aria-label={
+              koreThisWeek > 0
+                ? `Kore : ${koreThisWeek} cours cette semaine. Ajouter un cours`
+                : 'Kore : noter mon cours de Lagree'
+            }
+            className={`border-line rounded-card relative border-2 p-2.5 text-left text-xs ${
+              koreThisWeek > 0 ? 'bg-primary-light text-on-accent' : 'border-dashed'
+            }`}
           >
-            <strong className="text-sm">+ Kore 🧘‍♀️ {koreThisWeek > 0 ? '✅' : ''}</strong>
+            <strong className="text-sm">{koreThisWeek > 0 ? 'Kore 🧘‍♀️ ✅' : '+ Kore 🧘‍♀️'}</strong>
             <br />
-            Tu l’as ✨
+            {koreThisWeek > 0 ? 'Fait cette semaine' : 'Tu l’as ✨'}
+            {koreThisWeek > 1 && (
+              <span className="border-line bg-primary text-on-accent absolute -top-2.5 -right-2.5 rounded-full border-2 px-2 py-0.5 text-xs font-black">
+                ×{koreThisWeek}
+              </span>
+            )}
           </button>
         </div>
       </section>
