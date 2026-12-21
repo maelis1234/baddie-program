@@ -4,7 +4,7 @@ import { getSession } from '../../data/program'
 import { updateWorkout } from '../../db/workouts'
 import { useNow } from '../../lib/hooks'
 import { formatClock } from '../../lib/workout'
-import { Card, PrimaryButton, Tip } from '../ui'
+import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
 
 const WARMUP_SEC = 5 * 60
 
@@ -26,7 +26,8 @@ export function WarmupStep({ workout }: { workout: Workout }) {
   const items = session.cardio.length === 1 ? LEGS : UPPER
   const [checked, setChecked] = useState<Set<number>>(new Set())
   const now = useNow(500)
-  const remaining = WARMUP_SEC - (now - workout.startedAt) / 1000
+  const started = workout.warmupStartedAt
+  const remaining = started ? WARMUP_SEC - (now - started) / 1000 : WARMUP_SEC
   const start = () => updateWorkout(workout.id as number, { phase: 'exercises' })
 
   return (
@@ -45,6 +46,14 @@ export function WarmupStep({ workout }: { workout: Workout }) {
         <p className="text-xs font-bold">
           {remaining > 0 ? 'cardio tout doux' : 'tu es bien chaude'}
         </p>
+        {!started && (
+          <SecondaryButton
+            className="mt-3 w-auto! px-6"
+            onClick={() => updateWorkout(workout.id as number, { warmupStartedAt: Date.now() })}
+          >
+            Lancer le chrono ▶️
+          </SecondaryButton>
+        )}
       </Card>
 
       <Card>

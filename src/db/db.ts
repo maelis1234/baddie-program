@@ -8,6 +8,8 @@ export interface Workout {
   endedAt?: number
   /** Séance de la semaine test (recherche des charges de départ). */
   isTest?: boolean
+  /** Démarrage du chrono d'échauffement (lancé à la main). */
+  warmupStartedAt?: number
   /** Étape en cours, pour reprendre la séance si l'appli est fermée. */
   phase?: WorkoutPhase
   /** Exercice affiché (identifiant). */
