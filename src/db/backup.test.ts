@@ -54,3 +54,14 @@ describe('sauvegarde', () => {
     )
   })
 })
+
+describe('tout effacer', () => {
+  it('vide toutes les tables', async () => {
+    const { db } = await import('./db')
+    const { clearAllData } = await import('./backup')
+    await db.kore.add({ date: 1 })
+    await db.measurements.add({ date: 1, waistCm: 70 })
+    await clearAllData(db)
+    for (const t of db.tables) expect(await t.count()).toBe(0)
+  })
+})

@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { backupFileName, exportData, importData } from '../db/backup'
+import { backupFileName, clearAllData, exportData, importData } from '../db/backup'
 import { exercisesByZone } from '../data/program'
 import { downloadJson } from '../lib/storage'
 import { useTheme, type ThemePreference } from '../lib/theme'
 import { SKINS, useSkin } from '../lib/skin'
-import { Card, SecondaryButton } from '../components/ui'
+import { Card, PrimaryButton, SecondaryButton } from '../components/ui'
+import { applyUpdate, buildLabel, checkForUpdate, useUpdateAvailable } from '../lib/pwa'
 import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
 import { formatKg } from '../lib/workout'
 import type { SessionId } from '../data/types'
@@ -26,6 +27,9 @@ export function ReglagesPage() {
   const [filter, setFilter] = useState<SessionId>()
   const [openId, setOpenId] = useState<string>()
   const [savedId, setSavedId] = useState<string>()
+  const [confirmWipe, setConfirmWipe] = useState(false)
+  const [updateStatus, setUpdateStatus] = useState<string>()
+  const updateAvailable = useUpdateAvailable()
 
   const byId = new Map(settings?.map((s) => [s.exerciseId, s]))
 
@@ -43,8 +47,28 @@ export function ReglagesPage() {
     }
   }
 
+  async function onWipe() {
+    await clearAllData(db)
+    setConfirmWipe(false)
+    setStatus('Tout est effacé, tu repars de zéro ✨')
+  }
+
+  async function onCheckUpdate() {
+    setUpdateStatus('Recherche d’une nouvelle version…')
+    const found = await checkForUpdate()
+    setUpdateStatus(found ? undefined : 'Tu as déjà la dernière version ✨')
+  }
+
   return (
     <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
+      {updateAvailable && (
+        <Card hero className="flex flex-col gap-2">
+          <p className="text-sm font-black">Une nouvelle version de l’appli est prête ✨</p>
+          <p className="text-xs">Tes séances et tes réglages sont conservés.</p>
+          <PrimaryButton onClick={() => void applyUpdate()}>Mettre à jour maintenant</PrimaryButton>
+        </Card>
+      )}
+
       <header className="border-line border-b-4 pb-3">
         <h1 className="text-xl">Mes réglages 🎛️</h1>
         <p className="mt-1 text-xs">Siège, dossier, charge : tout est là pour chaque exo</p>
@@ -206,9 +230,59 @@ export function ReglagesPage() {
             e.target.value = ''
           }}
         />
+        {confirmWipe ? (
+          <div className="border-line rounded-button flex flex-col gap-2 border-2 p-2.5 text-xs">
+            <p className="font-bold">
+              Effacer toutes tes séances, charges, réglages machines, mesures et cours Kore ?
+              Exporte d’abord si tu veux les garder.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <SecondaryButton className="py-1.5! text-xs!" onClick={() => setConfirmWipe(false)}>
+                Annuler
+              </SecondaryButton>
+              <button
+                type="button"
+                onClick={() => void onWipe()}
+                className="border-line rounded-button border-2 bg-red-600 py-1.5 text-xs font-black text-white"
+              >
+                Oui, tout effacer
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmWipe(true)
+              setStatus(undefined)
+            }}
+            className="self-start text-xs font-bold underline underline-offset-2"
+          >
+            Tout effacer 🗑️
+          </button>
+        )}
         {status && (
           <p role="status" className="text-xs font-bold">
             {status}
+          </p>
+        )}
+      </Card>
+
+      <Card className="flex flex-col gap-2 p-3!">
+        <h2 className="text-sm">Appli 📲</h2>
+        <p className="text-[11px]">Version du {buildLabel()}</p>
+        {updateAvailable ? (
+          <PrimaryButton className="py-1.5! text-xs!" onClick={() => void applyUpdate()}>
+            Mettre à jour maintenant ✨
+          </PrimaryButton>
+        ) : (
+          <SecondaryButton className="py-1.5! text-xs!" onClick={() => void onCheckUpdate()}>
+            Vérifier les mises à jour
+          </SecondaryButton>
+        )}
+        {updateStatus && (
+          <p role="status" className="text-xs font-bold">
+            {updateStatus}
           </p>
         )}
       </Card>

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useUpdateAvailable } from '../lib/pwa'
 
 const TABS = [
   { to: '/', emoji: '🏠', label: 'Accueil' },
@@ -9,6 +10,7 @@ const TABS = [
 ] as const
 
 export function BottomNav() {
+  const updateAvailable = useUpdateAvailable()
   return (
     <nav
       aria-label="Navigation principale"
@@ -19,13 +21,24 @@ export function BottomNav() {
           key={tab.to}
           to={tab.to}
           activeOptions={{ exact: tab.to === '/' }}
-          className={`flex flex-col items-center gap-0.5 py-3 text-[10px] font-bold ${
+          aria-label={
+            tab.to === '/reglages' && updateAvailable
+              ? `${tab.label}, mise à jour disponible`
+              : undefined
+          }
+          className={`relative flex flex-col items-center gap-0.5 py-3 text-[10px] font-bold ${
             i < TABS.length - 1 ? 'border-line border-r-[3px]' : ''
           }`}
           activeProps={{ className: 'bg-primary font-black text-on-accent' }}
         >
           <span aria-hidden>{tab.emoji}</span>
           {tab.label}
+          {tab.to === '/reglages' && updateAvailable && (
+            <span
+              aria-hidden
+              className="border-line bg-primary absolute top-1.5 right-[calc(50%-18px)] size-3 rounded-full border-2"
+            />
+          )}
         </Link>
       ))}
     </nav>
