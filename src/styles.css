@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Couleurs qui changent entre le mode clair et le mode sombre mauve */
+:root {
+  --bg: #fbcfe8;
+  --surface: #ffffff;
+  --ink: #000000;
+  --line: #000000;
+  --shadow: #000000;
+}
+
+[data-theme='dark'] {
+  --bg: #3a2b3d;
+  --surface: #4b3b4e;
+  --ink: #f6e9f3;
+  --line: #9b7398;
+  --shadow: #281c2a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-shadow: var(--shadow);
+  --color-primary: #ec4899;
+  --color-primary-soft: #f472b6;
+  --color-primary-light: #f9a8d4;
+  --color-lilac: #ddd6fe;
+  /* Texte posé sur le rose ou le lilas : toujours foncé, dans les deux modes */
+  --color-on-accent: #1f1420;
+
+  --font-sans: 'Geist Mono', ui-monospace, monospace;
+  --font-display: 'Outfit', ui-sans-serif, sans-serif;
+
+  --shadow-brutal: 6px 6px 0 var(--shadow);
+  --shadow-brutal-sm: 4px 4px 0 var(--shadow);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes lift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(8deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+}
+
+@utility animate-lift {
+  animation: lift 1.2s ease-in-out infinite;
+}
+
+@utility animate-twinkle {
+  animation: twinkle 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lift,
+  .animate-twinkle {
+    animation: none;
+  }
+}

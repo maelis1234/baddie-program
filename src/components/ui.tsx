@@ -1,0 +1,76 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+
+export function Card({
+  children,
+  hero = false,
+  className = '',
+}: {
+  children: ReactNode
+  /** Carte principale de l'écran : bordure épaisse + ombre décalée. */
+  hero?: boolean
+  className?: string
+}) {
+  const style = hero ? 'border-[3px] shadow-brutal' : 'border-2'
+  return (
+    <section className={`border-line bg-surface rounded-[18px] p-4 ${style} ${className}`}>
+      {children}
+    </section>
+  )
+}
+
+export const primaryButton =
+  'block w-full rounded-2xl border-[3px] border-line bg-primary px-4 py-3.5 text-center text-lg font-black text-on-accent shadow-brutal-sm transition active:translate-x-1 active:translate-y-1 active:shadow-none'
+
+export const secondaryButton =
+  'block w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-center font-bold transition active:translate-x-0.5 active:translate-y-0.5'
+
+export function PrimaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" {...props} className={`${primaryButton} ${props.className ?? ''}`} />
+}
+
+export function SecondaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" {...props} className={`${secondaryButton} ${props.className ?? ''}`} />
+  )
+}
+
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
+  const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
+  return (
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-label={label}
+      className="border-line bg-surface h-8 overflow-hidden rounded-full border-2"
+    >
+      <div
+        className="bg-primary-soft text-on-accent flex h-full items-center justify-end pr-2 text-xs font-black"
+        style={{ width: `${pct}%` }}
+      >
+        {pct >= 15 ? `${pct}%` : ''}
+      </div>
+    </div>
+  )
+}
+
+export function Pill({ children, active = false }: { children: ReactNode; active?: boolean }) {
+  return (
+    <span
+      className={`border-line inline-flex items-center rounded-full border-2 px-2.5 py-1 text-[11px] font-bold ${
+        active ? 'bg-primary text-on-accent font-black' : 'bg-surface'
+      }`}
+    >
+      {children}
+    </span>
+  )
+}
+
+export function Tip({ children }: { children: ReactNode }) {
+  return (
+    <p className="border-line bg-lilac text-on-accent rounded-xl border-2 px-3 py-2 text-xs font-bold">
+      {children}
+    </p>
+  )
+}
