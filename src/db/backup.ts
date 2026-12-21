@@ -1,0 +1,57 @@
+import { TABLE_NAMES, type BaddieDB, type TableName } from './db'
+
+export const BACKUP_VERSION = 1
+
+export interface Backup {
+  app: 'baddie-program'
+  version: number
+  exportedAt: string
+  tables: Record<TableName, unknown[]>
+}
+
+export async function exportData(database: BaddieDB): Promise<Backup> {
+  const tables = {} as Record<TableName, unknown[]>
+  for (const name of TABLE_NAMES) {
+    tables[name] = await database.table(name).toArray()
+  }
+  return {
+    app: 'baddie-program',
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    tables,
+  }
+}
+
+export function isBackup(value: unknown): value is Backup {
+  if (typeof value !== 'object' || value === null) return false
+  const v = value as Partial<Backup>
+  return (
+    v.app === 'baddie-program' &&
+    typeof v.version === 'number' &&
+    typeof v.tables === 'object' &&
+    v.tables !== null &&
+    TABLE_NAMES.every((name) => Array.isArray((v.tables as Record<string, unknown>)[name]))
+  )
+}
+
+/** Remplace toutes les données par celles de la sauvegarde. */
+export async function importData(database: BaddieDB, backup: unknown): Promise<void> {
+  if (!isBackup(backup)) {
+    throw new Error("Ce fichier n'est pas une sauvegarde Baddie Program.")
+  }
+  if (backup.version > BACKUP_VERSION) {
+    throw new Error('Cette sauvegarde vient d’une version plus récente de l’appli.')
+  }
+  const tables = TABLE_NAMES.map((name) => database.table(name))
+  await database.transaction('rw', tables, async () => {
+    for (const name of TABLE_NAMES) {
+      const table = database.table(name)
+      await table.clear()
+      await table.bulkPut(backup.tables[name])
+    }
+  })
+}
+
+export function backupFileName(date = new Date()): string {
+  return `baddie-program-sauvegarde-${date.toISOString().slice(0, 10)}.json`
+}

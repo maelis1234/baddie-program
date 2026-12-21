@@ -1,0 +1,44 @@
+export type SessionId = 1 | 2 | 3 | 4
+
+export type Zone =
+  | 'Dos'
+  | 'Épaules'
+  | 'Poitrine'
+  | 'Bras'
+  | 'Fessiers'
+  | 'Quadriceps'
+  | 'Ischios'
+  | 'Intérieur des cuisses'
+  | 'Abdos'
+
+export interface Exercise {
+  /** Identifiant stable, utilisé pour l'historique et les réglages machine. */
+  id: string
+  name: string
+  sets: number
+  repsMin: number
+  repsMax: number
+  restSec: number
+  /** Répétitions comptées par bras ou par jambe. */
+  perSide?: boolean
+  /** Charge volontairement légère (bras : tonifier sans prendre de volume). */
+  light?: boolean
+  /** Exercice fait au poids du corps (pas de charge à saisir). */
+  bodyweight?: boolean
+  tip?: string
+}
+
+export interface CardioBlock {
+  machine: 'stepper' | 'tapis'
+  minutes: number
+  label: string
+}
+
+export interface SessionTemplate {
+  id: SessionId
+  title: string
+  shortTitle: string
+  emoji: string
+  exercises: Exercise[]
+  cardio: CardioBlock[]
+}

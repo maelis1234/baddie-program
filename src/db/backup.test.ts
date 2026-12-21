@@ -1,0 +1,56 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { BaddieDB } from './db'
+import { exportData, importData, isBackup } from './backup'
+
+let counter = 0
+const databases: BaddieDB[] = []
+
+function freshDb() {
+  const database = new BaddieDB(`test-${counter++}`)
+  databases.push(database)
+  return database
+}
+
+afterEach(async () => {
+  for (const database of databases.splice(0)) await database.delete()
+})
+
+describe('sauvegarde', () => {
+  it('exporte puis restaure toutes les données', async () => {
+    const source = freshDb()
+    const workoutId = await source.workouts.add({ sessionId: 2, startedAt: 1, endedAt: 2 })
+    await source.sets.add({
+      workoutId: workoutId as number,
+      exerciseId: 'hack-squat',
+      setIndex: 0,
+      weightKg: 42.5,
+      reps: 10,
+      doneAt: 2,
+    })
+    await source.machineSettings.put({
+      exerciseId: 'hack-squat',
+      settings: 'Siège 4',
+      currentWeightKg: 42.5,
+      updatedAt: 2,
+    })
+    await source.kore.add({ date: 3 })
+
+    const backup = await exportData(source)
+    expect(isBackup(JSON.parse(JSON.stringify(backup)))).toBe(true)
+
+    const target = freshDb()
+    await target.measurements.add({ date: 99, waistCm: 70 })
+    await importData(target, JSON.parse(JSON.stringify(backup)))
+
+    expect(await target.sets.toArray()).toEqual(await source.sets.toArray())
+    expect(await target.machineSettings.get('hack-squat')).toMatchObject({ settings: 'Siège 4' })
+    expect(await target.measurements.count()).toBe(0)
+    expect(await target.kore.count()).toBe(1)
+  })
+
+  it('refuse un fichier qui n’est pas une sauvegarde', async () => {
+    await expect(importData(freshDb(), { hello: 'world' })).rejects.toThrow(
+      "Ce fichier n'est pas une sauvegarde Baddie Program.",
+    )
+  })
+})
