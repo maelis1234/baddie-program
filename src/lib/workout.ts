@@ -94,31 +94,6 @@ export function findRecords(
   return records.sort((a, b) => b.gainKg - a.gainKg)
 }
 
-export type Reserve = 0 | 2 | 3
-/** Semaine test : conseil selon les répétitions qu'il restait en réserve. */
-export function testFeedback(reserve: Reserve, timed = false): { ok: boolean; message: string } {
-  if (reserve === 0)
-    return {
-      ok: false,
-      message: timed
-        ? 'Un peu long : vise quelques secondes de moins.'
-        : 'Un peu lourd : baisse d’un cran pour la prochaine série.',
-    }
-  if (reserve === 3)
-    return {
-      ok: false,
-      message: timed
-        ? 'Trop facile : tiens plus longtemps au prochain essai.'
-        : 'Trop léger : monte d’un cran pour la prochaine série.',
-    }
-  return {
-    ok: true,
-    message: timed
-      ? 'Parfait, c’est ton temps de départ 🎯'
-      : 'Parfait, c’est ta charge de départ 🎯',
-  }
-}
-
 export function formatKg(kg: number): string {
   return `${kg.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg`
 }

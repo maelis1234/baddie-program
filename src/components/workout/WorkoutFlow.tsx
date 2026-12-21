@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Workout } from '../../db/db'
 import { getSession } from '../../data/program'
-import { cancelWorkout, progressCounts } from '../../db/workouts'
+import { cancelWorkout } from '../../db/workouts'
 import { useNow, useWakeLock } from '../../lib/hooks'
 import {
   formatSetResult,
+  countSets,
   lastPerformance,
   nextIncompleteExercise,
   suggestSet,
@@ -34,7 +35,7 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
 
   if (!data) return <DumbbellLoader />
 
-  const counts = progressCounts(workout, data.sets)
+  const counts = countSets(data.sets)
   const exercise =
     session.exercises.find((e) => e.id === workout.currentExerciseId) ??
     nextIncompleteExercise(session, counts) ??
@@ -60,12 +61,10 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
       lastFor(exercise.id),
       settingFor(exercise.id)?.currentWeightKg,
     )
-    const nextSet = workout.isTest ? done.length + 1 : Math.min(done.length + 1, exercise.sets)
-    const suggestion = workout.isTest
-      ? 'Essai suivant 🔎'
-      : `${formatSetResult(exercise, next)}${
-          nextSet === exercise.sets ? ' · dernière série, tu gères 🔥' : ''
-        }`
+    const nextSet = Math.min(done.length + 1, exercise.sets)
+    const suggestion = `${formatSetResult(exercise, next)}${
+      nextSet === exercise.sets ? ' · dernière série, tu gères 🔥' : ''
+    }`
     screen = (
       <RestStep workout={workout} next={exercise} nextSetNumber={nextSet} suggestion={suggestion} />
     )

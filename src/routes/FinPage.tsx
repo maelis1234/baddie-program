@@ -2,7 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { getSession } from '../data/program'
-import { findRecords, formatDuration, formatKg, formatSetResult } from '../lib/workout'
+import { findRecords, formatDuration, formatKg } from '../lib/workout'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
@@ -44,15 +44,7 @@ export function FinPage() {
 
   const session = getSession(workout.sessionId)
   const nameOf = (id: string) => session.exercises.find((e) => e.id === id)?.name ?? id
-  const records = workout.isTest ? [] : findRecords(sets, previous)
-  const kept = workout.testKept ?? []
-  const keptLabel = (id: string) => {
-    const ex = session.exercises.find((e) => e.id === id)
-    const set = sets.filter((s) => s.exerciseId === id).at(-1)
-    if (!ex || !set) return '—'
-    return ex.bodyweight ? formatSetResult(ex, set) : formatKg(set.weightKg)
-  }
-
+  const records = findRecords(sets, previous)
   return (
     <div className="flex flex-col gap-4 px-5 pt-8 pb-6">
       <div className="flex flex-col items-center gap-2 text-center">
@@ -68,7 +60,7 @@ export function FinPage() {
       <div className="grid grid-cols-3 gap-2">
         {[
           [formatDuration(workout.endedAt - workout.startedAt), 'durée'],
-          [String(sets.length), workout.isTest ? 'essais' : 'séries'],
+          [String(sets.length), 'séries'],
           [`${workout.cardioMinutes ?? 0}'`, 'cardio'],
         ].map(([value, label]) => (
           <Card key={label} className="flex flex-col items-center px-2 py-3">
@@ -77,20 +69,6 @@ export function FinPage() {
           </Card>
         ))}
       </div>
-
-      {workout.isTest && kept.length > 0 && (
-        <Card hero>
-          <p className="text-[13px] font-black">Tes charges de départ 🎯</p>
-          <ul className="divide-line mt-2 flex flex-col divide-y-2 text-sm">
-            {kept.map((id) => (
-              <li key={id} className="flex justify-between py-1.5">
-                <span>{nameOf(id)}</span>
-                <span className="font-black">{keptLabel(id)}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
 
       {records.length > 0 && (
         <Card hero>

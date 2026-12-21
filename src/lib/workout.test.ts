@@ -10,7 +10,6 @@ import {
   lastPerformance,
   nextIncompleteExercise,
   suggestSet,
-  testFeedback,
 } from './workout'
 
 const set = (p: Partial<SetLog>): SetLog => ({
@@ -91,11 +90,6 @@ describe('formats', () => {
     expect(formatDuration(42 * 60000)).toBe('42 min')
     expect(formatClock(90)).toBe('1:30')
     expect(formatClock(-3)).toBe('0:00')
-  })
-
-  it('donne un conseil en semaine test', () => {
-    expect(testFeedback(2).ok).toBe(true)
-    expect(testFeedback(0).ok).toBe(false)
   })
 })
 
