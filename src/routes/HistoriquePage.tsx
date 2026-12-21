@@ -12,6 +12,7 @@ import {
   summarizeSets,
 } from '../lib/history'
 import { formatDuration } from '../lib/workout'
+import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
@@ -94,10 +95,16 @@ export function HistoriquePage() {
                       <strong className="block text-sm">
                         Séance {session.id} {session.emoji} {session.title}
                       </strong>
-                      {formatDuration(duration)} · {entry.sets.length} séries
+                      {formatDuration(duration)} · {entry.sets.length} série
+                      {entry.sets.length > 1 ? 's' : ''}
                       {entry.workout.cardioMinutes
                         ? ` · cardio ${entry.workout.cardioMinutes} min`
                         : ''}
+                      {entry.workout.effort && (
+                        <span className="mt-1 block font-bold">
+                          {effortLabel(entry.workout.effort)}
+                        </span>
+                      )}
                     </span>
                     <span aria-hidden className="text-sm font-black">
                       {open ? '✕' : '›'}

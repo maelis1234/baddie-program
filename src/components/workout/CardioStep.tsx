@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { Workout } from '../../db/db'
 import { getSession } from '../../data/program'
-import { cardioElapsed, finishWorkout, toggleCardio } from '../../db/workouts'
+import { cardioElapsed, finishWorkout, toggleCardio, undoLastSet } from '../../db/workouts'
 import { useFrameNow, vibrate } from '../../lib/hooks'
 import { formatClock } from '../../lib/workout'
 import { useEffect, useRef } from 'react'
@@ -107,6 +107,15 @@ export function CardioStep({ workout }: { workout: Workout }) {
           </PrimaryButton>
           <SecondaryButton onClick={finish}>Terminer ✅</SecondaryButton>
         </div>
+      )}
+      {elapsedSec === 0 && (
+        <button
+          type="button"
+          onClick={() => void undoLastSet(workout)}
+          className="self-center text-xs font-bold underline underline-offset-2"
+        >
+          ↩️ Annuler la dernière série
+        </button>
       )}
     </div>
   )

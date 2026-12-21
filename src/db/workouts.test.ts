@@ -5,7 +5,12 @@ import {
   finishWorkout,
   getActiveWorkout,
   logSet,
+  removeSet,
   saveMachineSetting,
+  saveWorkoutEffort,
+  swapExercise,
+  undoLastSet,
+  updateSet,
   startWorkout,
 } from './workouts'
 
@@ -76,5 +81,56 @@ describe('réglages machine', () => {
       currentWeightKg: 80,
       note: undefined,
     })
+  })
+})
+
+describe('corriger une séance', () => {
+  it('annule la dernière série et revient sur son exercice, sans récup', async () => {
+    const id = await startWorkout(1)
+    await logSet(
+      (await getActiveWorkout())!,
+      { exerciseId: 'tirage-vertical', weightKg: 25, reps: 10 },
+      90,
+    )
+    await undoLastSet((await getActiveWorkout())!)
+    const w = (await getActiveWorkout())!
+    expect(await db.sets.where('workoutId').equals(id).count()).toBe(0)
+    expect(w).toMatchObject({ currentExerciseId: 'tirage-vertical', phase: 'exercises' })
+    expect(w.restUntil).toBeUndefined()
+  })
+
+  it('corrige une série et renumérote après une suppression', async () => {
+    const id = await startWorkout(1)
+    for (const reps of [10, 9, 8]) {
+      await logSet(
+        (await getActiveWorkout())!,
+        { exerciseId: 'tirage-vertical', weightKg: 25, reps },
+        90,
+      )
+    }
+    const sets = await db.sets.where('workoutId').equals(id).sortBy('setIndex')
+    await updateSet(sets[1]!.id!, { weightKg: 27.5, reps: 10 })
+    await removeSet(sets[0]!)
+    const after = await db.sets.where('workoutId').equals(id).sortBy('setIndex')
+    expect(after.map((s) => [s.setIndex, s.weightKg, s.reps])).toEqual([
+      [0, 27.5, 10],
+      [1, 25, 8],
+    ])
+  })
+
+  it('remplace un exercice, enchaîne sur la suite et note l’effort', async () => {
+    const id = await startWorkout(2)
+    await swapExercise((await getActiveWorkout())!, 'hack-squat', 'squat-goblet')
+    let w = (await getActiveWorkout())!
+    expect(w.currentExerciseId).toBe('squat-goblet')
+    for (let i = 0; i < 4; i++) {
+      await logSet(w, { exerciseId: 'squat-goblet', weightKg: 12, reps: 10 }, 120)
+      w = (await getActiveWorkout())!
+    }
+    expect(w.currentExerciseId).toBe('leg-press')
+    await saveWorkoutEffort(id, 4)
+    expect((await db.workouts.get(id))?.effort).toBe(4)
+    await saveWorkoutEffort(id, undefined)
+    expect((await db.workouts.get(id))?.effort).toBeUndefined()
   })
 })
