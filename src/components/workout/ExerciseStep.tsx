@@ -14,6 +14,7 @@ import {
   type Reserve,
 } from '../../lib/workout'
 import { Stepper } from '../Stepper'
+import { MachineSettingsEditor } from '../MachineSettingsEditor'
 import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
 
 function shortName(name: string) {
@@ -123,6 +124,7 @@ export function ExerciseStep({
 }
 
 function ExerciseHeader({ exercise, setting }: { exercise: Exercise; setting?: MachineSetting }) {
+  const [editing, setEditing] = useState(false)
   return (
     <div>
       <h2 className="text-lg leading-tight">{exercise.name}</h2>
@@ -131,10 +133,25 @@ function ExerciseHeader({ exercise, setting }: { exercise: Exercise; setting?: M
         {exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}
         {exercise.light ? ' · léger 🪶' : ''}
       </p>
-      {setting?.settings && (
-        <p className="border-line bg-bg mt-2 inline-block rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold">
-          🎛️ {setting.settings}
-        </p>
+      {!exercise.bodyweight && (
+        <button
+          type="button"
+          aria-expanded={editing}
+          onClick={() => setEditing(!editing)}
+          className="border-line bg-bg mt-2 inline-block rounded-full border-2 px-2.5 py-0.5 text-left text-[11px] font-bold"
+        >
+          🎛️ {setting?.settings || 'Noter mes réglages'} {editing ? '✕' : '✏️'}
+        </button>
+      )}
+      {editing && (
+        <div className="border-line rounded-card mt-3 border-2 p-3">
+          <MachineSettingsEditor
+            exercise={exercise}
+            setting={setting}
+            showWeight={false}
+            onSaved={() => setEditing(false)}
+          />
+        </div>
       )}
     </div>
   )

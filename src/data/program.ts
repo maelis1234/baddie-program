@@ -1,4 +1,4 @@
-import type { CardioBlock, SessionId, SessionTemplate, Zone } from './types'
+import type { CardioBlock, Exercise, SessionId, SessionTemplate, Zone } from './types'
 
 /** Ordre d'affichage des zones du corps. */
 export const ZONES: Zone[] = [
@@ -276,12 +276,12 @@ export function totalSets(session: SessionTemplate): number {
 
 /** Tous les exercices du programme, sans doublon (hip thrust apparaît dans 2 séances). */
 export function uniqueExercises() {
-  const seen = new Map<string, { id: string; name: string; sessions: SessionId[] }>()
+  const seen = new Map<string, Exercise & { sessions: SessionId[] }>()
   for (const session of PROGRAM) {
     for (const ex of session.exercises) {
       const entry = seen.get(ex.id)
       if (entry) entry.sessions.push(session.id)
-      else seen.set(ex.id, { id: ex.id, name: ex.name, sessions: [session.id] })
+      else seen.set(ex.id, { ...ex, sessions: [session.id] })
     }
   }
   return [...seen.values()]
