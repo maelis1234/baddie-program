@@ -2,20 +2,24 @@ import { useState } from 'react'
 import type { MachineSetting, SetLog, Workout } from '../../db/db'
 import type { Exercise } from '../../data/types'
 import { getSession } from '../../data/program'
-import { decideTestSet, logSet, logTestSet, updateWorkout } from '../../db/workouts'
+import { logSet, updateWorkout } from '../../db/workouts'
 import {
-  formatKg,
+  formatSetResult,
   isExerciseDone,
   repsLabel,
   shouldIncrease,
   suggestSet,
-  testFeedback,
   WEIGHT_STEP_KG,
-  type Reserve,
 } from '../../lib/workout'
 import { Stepper } from '../Stepper'
 import { MachineSettingsEditor } from '../MachineSettingsEditor'
-import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
+import { HoldTimer } from '../HoldTimer'
+import { Card, PrimaryButton, Tip } from '../ui'
+
+function repsLabelFor(exercise: Exercise) {
+  const unit = exercise.timed ? 'Secondes' : 'Répétitions'
+  return exercise.perSide ? `${unit} / côté` : unit
+}
 
 function shortName(name: string) {
   return name
@@ -42,7 +46,6 @@ export function ExerciseStep({
 }) {
   const session = getSession(workout.sessionId)
   const done = sets.filter((s) => s.exerciseId === exercise.id)
-  const pending = sets.find((s) => s.id === workout.pendingTestSetId)
   const totalSets = session.exercises.reduce((n, e) => n + e.sets, 0)
   const doneSets = session.exercises.reduce(
     (n, e) => n + Math.min(e.sets, counts.get(e.id) ?? 0),
@@ -55,14 +58,11 @@ export function ExerciseStep({
       <header>
         <p className="text-xs font-bold">
           Séance {session.id} {session.emoji}
-          {workout.isTest ? ' · semaine test 🔎' : ''}
         </p>
         <h1 className="text-xl">{session.title}</h1>
         <p className="mt-0.5 text-xs">
-          {workout.isTest
-            ? `${workout.testKept?.length ?? 0} charges trouvées sur ${session.exercises.length}`
-            : `${doneSets} séries sur ${totalSets}`}{' '}
-          · exercice {index + 1} sur {session.exercises.length}
+          {doneSets} série{doneSets > 1 ? 's' : ''} sur {totalSets} · exercice {index + 1} sur{' '}
+          {session.exercises.length}
         </p>
       </header>
 
@@ -94,24 +94,7 @@ export function ExerciseStep({
         })}
       </nav>
 
-      {workout.isTest ? (
-        <TestCard
-          key={`${exercise.id}-${done.length}-${pending?.id ?? ''}`}
-          workout={workout}
-          exercise={exercise}
-          done={done}
-          pending={pending}
-          setting={setting}
-        />
-      ) : (
-        <NormalCard
-          workout={workout}
-          exercise={exercise}
-          done={done}
-          last={last}
-          setting={setting}
-        />
-      )}
+      <NormalCard workout={workout} exercise={exercise} done={done} last={last} setting={setting} />
 
       {exercise.tip && (
         <Card>
@@ -204,7 +187,7 @@ function SetForm({
   const [reps, setReps] = useState(initial.reps)
   const finished = done.length >= exercise.sets
   const lastLine = last[0]
-    ? `La dernière fois : ${last.map((s) => (exercise.bodyweight ? `${s.reps}` : `${formatKg(s.weightKg)} × ${s.reps}`)).join(' · ')}`
+    ? `La dernière fois : ${last.map((s) => formatSetResult(exercise, s)).join(' · ')}`
     : undefined
 
   return (
@@ -229,11 +212,7 @@ function SetForm({
                 {current ? ' ←' : ''}
               </span>
               <span className={s ? '' : 'opacity-60'}>
-                {s
-                  ? `${exercise.bodyweight ? '' : `${formatKg(s.weightKg)} × `}${s.reps} ✅`
-                  : current
-                    ? 'en cours'
-                    : 'à faire'}
+                {s ? `${formatSetResult(exercise, s)} ✅` : current ? 'en cours' : 'à faire'}
               </span>
             </li>
           )
@@ -254,13 +233,14 @@ function SetForm({
               />
             )}
             <Stepper
-              label={exercise.perSide ? 'Répétitions / côté' : 'Répétitions'}
+              label={repsLabelFor(exercise)}
               value={reps}
-              step={1}
+              step={exercise.timed ? 5 : 1}
               min={1}
               onChange={setReps}
             />
           </div>
+          {exercise.timed && <HoldTimer target={exercise.repsMin} onStop={setReps} />}
           <PrimaryButton
             onClick={() =>
               logSet(
@@ -274,127 +254,6 @@ function SetForm({
           </PrimaryButton>
         </>
       )}
-    </Card>
-  )
-}
-
-const RESERVES: { value: Reserve; label: string }[] = [
-  { value: 0, label: '0' },
-  { value: 2, label: '1 ou 2' },
-  { value: 3, label: '3 ou +' },
-]
-
-function TestCard({
-  workout,
-  exercise,
-  done,
-  pending,
-  setting,
-}: {
-  workout: Workout
-  exercise: Exercise
-  done: SetLog[]
-  pending?: SetLog
-  setting?: MachineSetting
-}) {
-  const kept = workout.testKept?.includes(exercise.id)
-  const previous = done.at(-1)
-  let start = previous?.weightKg ?? setting?.currentWeightKg ?? 0
-  if (previous?.reserve === 0) start = Math.max(0, start - WEIGHT_STEP_KG)
-  if (previous?.reserve === 3) start += WEIGHT_STEP_KG
-  const [weightKg, setWeight] = useState(start)
-  const [reps, setReps] = useState(exercise.repsMax)
-
-  if (kept) {
-    const keptSet = done.at(-1)
-    return (
-      <Card hero className="flex flex-col gap-3">
-        <ExerciseHeader exercise={exercise} setting={setting} />
-        <p className="text-center text-sm font-black">
-          🎯 Charge de départ : {keptSet ? formatKg(keptSet.weightKg) : '—'}
-        </p>
-      </Card>
-    )
-  }
-
-  if (pending && pending.exerciseId === exercise.id) {
-    const feedback = testFeedback((pending.reserve ?? 2) as Reserve)
-    const keep = () => decideTestSet(workout, pending, true, exercise.restSec)
-    const retry = () => decideTestSet(workout, pending, false, exercise.restSec)
-    return (
-      <Card hero className="flex flex-col gap-3">
-        <ExerciseHeader exercise={exercise} setting={setting} />
-        <p className="text-center text-sm">
-          Essai : {exercise.bodyweight ? '' : `${formatKg(pending.weightKg)} × `}
-          {pending.reps}
-        </p>
-        <Tip>
-          {feedback.ok ? '🎯 ' : '🤔 '}
-          {feedback.message}
-        </Tip>
-        {feedback.ok ? (
-          <>
-            <PrimaryButton onClick={keep}>
-              Garder {exercise.bodyweight ? 'ça' : formatKg(pending.weightKg)} ✓
-            </PrimaryButton>
-            <SecondaryButton onClick={retry}>Faire un autre essai</SecondaryButton>
-          </>
-        ) : (
-          <>
-            <PrimaryButton onClick={retry}>Faire un autre essai</PrimaryButton>
-            <SecondaryButton onClick={keep}>Garder quand même</SecondaryButton>
-          </>
-        )}
-      </Card>
-    )
-  }
-
-  return (
-    <Card hero className="flex flex-col gap-4">
-      <ExerciseHeader exercise={exercise} setting={setting} />
-      <Tip>🔎 Semaine test : on cherche ta charge de départ. Essai {done.length + 1}</Tip>
-      <p className="text-center text-xs font-bold">
-        Objectif :{' '}
-        {exercise.repsMin === exercise.repsMax
-          ? exercise.repsMax
-          : `${exercise.repsMin} à ${exercise.repsMax}`}{' '}
-        répétitions propres
-      </p>
-      <div className={`grid ${exercise.bodyweight ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
-        {!exercise.bodyweight && (
-          <Stepper
-            label="Charge (kg)"
-            value={weightKg}
-            step={WEIGHT_STEP_KG}
-            onChange={setWeight}
-          />
-        )}
-        <Stepper label="Répétitions" value={reps} step={1} min={1} onChange={setReps} />
-      </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-center text-[13px] font-black">
-          Combien de répétitions en plus tu aurais pu faire ?
-        </legend>
-        <div className="grid grid-cols-3 gap-2">
-          {RESERVES.map((r) => (
-            <button
-              key={r.value}
-              type="button"
-              className="border-line bg-surface rounded-button active:bg-primary border-2 py-3 text-sm font-black"
-              onClick={() =>
-                logTestSet(workout, {
-                  exerciseId: exercise.id,
-                  weightKg: exercise.bodyweight ? 0 : weightKg,
-                  reps,
-                  reserve: r.value,
-                })
-              }
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
     </Card>
   )
 }

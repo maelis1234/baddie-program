@@ -6,10 +6,10 @@ import {
   findRecords,
   formatClock,
   formatDuration,
+  formatSetResult,
   lastPerformance,
   nextIncompleteExercise,
   suggestSet,
-  testFeedback,
 } from './workout'
 
 const set = (p: Partial<SetLog>): SetLog => ({
@@ -91,9 +91,19 @@ describe('formats', () => {
     expect(formatClock(90)).toBe('1:30')
     expect(formatClock(-3)).toBe('0:00')
   })
+})
 
-  it('donne un conseil en semaine test', () => {
-    expect(testFeedback(2).ok).toBe(true)
-    expect(testFeedback(0).ok).toBe(false)
+describe('gainage', () => {
+  const planche = getSession(1).exercises.find((e) => e.id === 'planche')!
+
+  it('est dans les séances 1 et 3, tenu en secondes', () => {
+    expect(getSession(3).exercises.map((e) => e.id)).toContain('gainage-lateral')
+    expect(planche.timed).toBe(true)
+  })
+
+  it('affiche les séries en secondes et repart du dernier temps', () => {
+    expect(formatSetResult(planche, { weightKg: 0, reps: 40 })).toBe('40 s')
+    expect(suggestSet(planche, [], []).reps).toBe(30)
+    expect(suggestSet(planche, [], [set({ exerciseId: 'planche', reps: 40 })]).reps).toBe(40)
   })
 })

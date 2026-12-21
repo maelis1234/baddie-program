@@ -51,6 +51,8 @@ export const EXERCISE_ZONE: Record<string, Zone> = {
   'leg-curl': 'Ischios',
   'hip-adductor': 'Intérieur des cuisses',
   'crunch-machine': 'Abdos',
+  planche: 'Abdos',
+  'gainage-lateral': 'Abdos',
 }
 
 const CARDIO_HAUT: CardioBlock[] = [
@@ -58,11 +60,38 @@ const CARDIO_HAUT: CardioBlock[] = [
   { machine: 'tapis', minutes: 15, label: 'Tapis incliné' },
 ]
 
+const GAINAGE: SessionTemplate['exercises'] = [
+  {
+    id: 'planche',
+    name: 'Planche sur les avant-bras',
+    sets: 3,
+    repsMin: 30,
+    repsMax: 30,
+    restSec: 45,
+    bodyweight: true,
+    timed: true,
+    tip: 'Coudes sous les épaules, corps bien aligné, fesses et abdos serrés. Respire normalement.',
+  },
+  {
+    id: 'gainage-lateral',
+    name: 'Gainage latéral',
+    sets: 3,
+    repsMin: 30,
+    repsMax: 30,
+    restSec: 45,
+    perSide: true,
+    bodyweight: true,
+    timed: true,
+    tip: 'Coude sous l’épaule, hanches hautes. Pose le genou du bas si c’est trop dur.',
+  },
+]
+
 const CARDIO_JAMBES: CardioBlock[] = [{ machine: 'tapis', minutes: 30, label: 'Tapis incliné' }]
 
 export const PROGRAM: SessionTemplate[] = [
   {
     id: 1,
+    duration: '1h30',
     title: 'Dos & épaules',
     shortTitle: 'Dos & épaules',
     emoji: '💪',
@@ -120,10 +149,12 @@ export const PROGRAM: SessionTemplate[] = [
         restSec: 60,
         light: true,
       },
+      ...GAINAGE,
     ],
   },
   {
     id: 2,
+    duration: '1h25',
     title: 'Jambes : quadriceps',
     shortTitle: 'Quadriceps',
     emoji: '🦵',
@@ -161,6 +192,7 @@ export const PROGRAM: SessionTemplate[] = [
   },
   {
     id: 3,
+    duration: '1h25',
     title: 'Poitrine & triceps',
     shortTitle: 'Poitrine & triceps',
     emoji: '✨',
@@ -216,10 +248,12 @@ export const PROGRAM: SessionTemplate[] = [
         restSec: 60,
         light: true,
       },
+      ...GAINAGE,
     ],
   },
   {
     id: 4,
+    duration: '1h25',
     title: 'Jambes : fessiers & ischios',
     shortTitle: 'Fessiers & ischios',
     emoji: '🍑',
