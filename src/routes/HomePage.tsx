@@ -7,7 +7,6 @@ import { Card, ProgressBar, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
 const WEEKLY_SESSIONS = 4
-const WEEKLY_KORE = 2
 
 export function HomePage() {
   const data = useLiveQuery(async () => {
@@ -26,9 +25,7 @@ export function HomePage() {
   const sessionsThisWeek = countThisWeek(done.map((w) => w.startedAt))
   const koreThisWeek = countThisWeek(data.kore.map((k) => k.date))
   const week = programWeek(data.workouts[0]?.startedAt)
-  const progress =
-    (Math.min(sessionsThisWeek, WEEKLY_SESSIONS) + Math.min(koreThisWeek, WEEKLY_KORE)) /
-    (WEEKLY_SESSIONS + WEEKLY_KORE)
+  const progress = Math.min(sessionsThisWeek, WEEKLY_SESSIONS) / WEEKLY_SESSIONS
 
   return (
     <div className="flex flex-col gap-5 px-5 pt-6 pb-6">
@@ -59,7 +56,7 @@ export function HomePage() {
         <ProgressBar value={progress} label="Progression de la semaine" />
         <p className="text-xs">
           {Math.min(sessionsThisWeek, WEEKLY_SESSIONS)} séance{sessionsThisWeek > 1 ? 's' : ''} sur{' '}
-          {WEEKLY_SESSIONS} · Kore {Math.min(koreThisWeek, WEEKLY_KORE)} sur {WEEKLY_KORE}
+          {WEEKLY_SESSIONS}
         </p>
       </section>
 
@@ -91,9 +88,9 @@ export function HomePage() {
             onClick={() => db.kore.add({ date: Date.now() })}
             className="border-line rounded-card border-2 border-dashed p-2.5 text-left text-xs"
           >
-            <strong className="text-sm">+ Kore 🧘‍♀️</strong>
+            <strong className="text-sm">+ Kore 🧘‍♀️ {koreThisWeek > 0 ? '✅' : ''}</strong>
             <br />
-            J’ai fait mon Lagree
+            Ajoute ton cours ✨
           </button>
         </div>
       </section>
