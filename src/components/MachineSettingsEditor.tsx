@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import type { MachineSetting } from '../db/db'
 import type { Exercise } from '../data/types'
 import { saveMachineSetting } from '../db/workouts'
-import { weightStep } from '../lib/workout'
+import { WEIGHT_STEP_KG } from '../lib/workout'
 import { Stepper } from './Stepper'
 import { PrimaryButton } from './ui'
 
@@ -59,7 +59,7 @@ export function MachineSettingsEditor({
         <Stepper
           label="Charge actuelle (kg)"
           value={weight}
-          step={weightStep(exercise)}
+          step={WEIGHT_STEP_KG}
           onChange={setWeight}
         />
       )}
@@ -73,7 +73,9 @@ export function MachineSettingsEditor({
           placeholder="Ex. : machine du fond, près des miroirs"
         />
       </label>
-      <PrimaryButton type="submit">Enregistrer 💾</PrimaryButton>
+      <PrimaryButton type="submit" className="py-1.5! text-sm!">
+        Enregistrer 💾
+      </PrimaryButton>
     </form>
   )
 }

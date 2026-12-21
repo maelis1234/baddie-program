@@ -10,7 +10,7 @@ import {
   shouldIncrease,
   suggestSet,
   testFeedback,
-  weightStep,
+  WEIGHT_STEP_KG,
   type Reserve,
 } from '../../lib/workout'
 import { Stepper } from '../Stepper'
@@ -249,7 +249,7 @@ function SetForm({
               <Stepper
                 label="Charge (kg)"
                 value={weightKg}
-                step={weightStep(exercise)}
+                step={WEIGHT_STEP_KG}
                 onChange={setWeight}
               />
             )}
@@ -300,8 +300,8 @@ function TestCard({
   const kept = workout.testKept?.includes(exercise.id)
   const previous = done.at(-1)
   let start = previous?.weightKg ?? setting?.currentWeightKg ?? 0
-  if (previous?.reserve === 0) start = Math.max(0, start - weightStep(exercise))
-  if (previous?.reserve === 3) start += weightStep(exercise)
+  if (previous?.reserve === 0) start = Math.max(0, start - WEIGHT_STEP_KG)
+  if (previous?.reserve === 3) start += WEIGHT_STEP_KG
   const [weightKg, setWeight] = useState(start)
   const [reps, setReps] = useState(exercise.repsMax)
 
@@ -365,7 +365,7 @@ function TestCard({
           <Stepper
             label="Charge (kg)"
             value={weightKg}
-            step={weightStep(exercise)}
+            step={WEIGHT_STEP_KG}
             onChange={setWeight}
           />
         )}
