@@ -17,7 +17,7 @@ import { ExerciseStep } from './ExerciseStep'
 import { RestStep } from './RestStep'
 import { WarmupStep } from './WarmupStep'
 
-/** Déroulé de la séance en cours : échauffement → exercices (+ repos) → cardio. */
+/** Déroulé de la séance en cours : échauffement → exercices (+ récup) → cardio. */
 export function WorkoutFlow({ workout }: { workout: Workout }) {
   useWakeLock(true)
   const now = useNow(1000)

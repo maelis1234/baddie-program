@@ -34,8 +34,18 @@ export function SecondaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) 
   )
 }
 
-export function ProgressBar({ value, label }: { value: number; label?: string }) {
-  const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
+export function ProgressBar({
+  value,
+  label,
+  smooth = false,
+}: {
+  value: number
+  label?: string
+  /** Largeur exacte (pas d'arrondi au pourcent) pour une jauge qui avance en continu. */
+  smooth?: boolean
+}) {
+  const exact = Math.min(1, Math.max(0, value)) * 100
+  const pct = Math.round(exact)
   return (
     <div
       role="progressbar"
@@ -47,7 +57,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
     >
       <div
         className="bg-primary-soft text-on-accent flex h-full items-center justify-end pr-2 text-xs font-black"
-        style={{ width: `${pct}%` }}
+        style={{ width: `${smooth ? exact : pct}%` }}
       >
         {pct >= 15 ? `${pct}%` : ''}
       </div>

@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import type { Workout } from '../../db/db'
 import { getSession } from '../../data/program'
 import { cardioElapsed, finishWorkout, toggleCardio } from '../../db/workouts'
-import { useNow, vibrate } from '../../lib/hooks'
+import { useFrameNow, vibrate } from '../../lib/hooks'
 import { formatClock } from '../../lib/workout'
 import { useEffect, useRef } from 'react'
 import { Card, PrimaryButton, ProgressBar, SecondaryButton, Tip } from '../ui'
@@ -14,8 +14,8 @@ const TIPS = {
 
 export function CardioStep({ workout }: { workout: Workout }) {
   const session = getSession(workout.sessionId)
-  const now = useNow(500)
   const navigate = useNavigate()
+  const now = useFrameNow(!!workout.cardioResumedAt)
   const elapsedSec = cardioElapsed(workout, now) / 1000
   const totalMin = session.cardio.reduce((n, b) => n + b.minutes, 0)
   const running = !!workout.cardioResumedAt
@@ -93,7 +93,7 @@ export function CardioStep({ workout }: { workout: Workout }) {
 
       {!allDone && <Tip>💡 {TIPS[block.machine]}</Tip>}
 
-      <ProgressBar value={elapsedSec / (totalMin * 60)} label="Cardio réalisé" />
+      <ProgressBar smooth value={elapsedSec / (totalMin * 60)} label="Cardio réalisé" />
       <p className="-mt-2 text-center text-xs">
         Total : {Math.floor(elapsedSec / 60)} min sur {totalMin} 🔥
       </p>

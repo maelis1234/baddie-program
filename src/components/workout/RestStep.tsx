@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Workout } from '../../db/db'
 import type { Exercise } from '../../data/types'
 import { updateWorkout } from '../../db/workouts'
-import { useNow, vibrate } from '../../lib/hooks'
+import { useFrameNow, vibrate } from '../../lib/hooks'
 import { SET_DONE_MESSAGES, pickRandom } from '../../lib/messages'
 import { formatClock } from '../../lib/workout'
 import { Card, SecondaryButton } from '../ui'
@@ -19,7 +19,7 @@ export function RestStep({
   suggestion: string
 }) {
   const [message] = useState(() => pickRandom(SET_DONE_MESSAGES))
-  const now = useNow(250)
+  const now = useFrameNow()
   const restUntil = workout.restUntil ?? now
   const remaining = (restUntil - now) / 1000
   const ended = useRef(false)
@@ -41,7 +41,7 @@ export function RestStep({
       <p className="text-center text-xl font-black">{message}</p>
 
       <Card hero className="flex flex-1 flex-col items-center justify-center gap-4 py-6">
-        <p className="text-sm font-bold tracking-widest uppercase">Repos 💤</p>
+        <p className="text-sm font-bold tracking-widest uppercase">Récup 💤</p>
         <div
           className="relative flex aspect-square w-[min(76vw,320px)] items-center justify-center rounded-full"
           style={{

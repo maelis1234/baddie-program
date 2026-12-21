@@ -12,7 +12,7 @@ export interface Workout {
   phase?: WorkoutPhase
   /** Exercice affiché (identifiant). */
   currentExerciseId?: string
-  /** Fin du repos en cours (timestamp), si un repos est lancé. */
+  /** Fin de la récup en cours (timestamp), si une récup est lancée. */
   restUntil?: number
   /** Minutes de cardio réalisées. */
   cardioMinutes?: number

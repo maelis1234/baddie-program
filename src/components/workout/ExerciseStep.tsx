@@ -112,7 +112,7 @@ function ExerciseHeader({ exercise, setting }: { exercise: Exercise; setting?: M
     <div>
       <h2 className="text-lg leading-tight">{exercise.name}</h2>
       <p className="mt-0.5 text-xs">
-        {repsLabel(exercise)} · repos{' '}
+        {repsLabel(exercise)} · récup{' '}
         {exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}
         {exercise.light ? ' · léger 🪶' : ''}
       </p>
