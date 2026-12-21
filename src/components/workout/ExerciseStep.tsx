@@ -5,6 +5,7 @@ import { getSession } from '../../data/program'
 import { decideTestSet, logSet, logTestSet, updateWorkout } from '../../db/workouts'
 import {
   formatKg,
+  formatSetResult,
   isExerciseDone,
   repsLabel,
   shouldIncrease,
@@ -15,7 +16,13 @@ import {
 } from '../../lib/workout'
 import { Stepper } from '../Stepper'
 import { MachineSettingsEditor } from '../MachineSettingsEditor'
+import { HoldTimer } from '../HoldTimer'
 import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
+
+function repsLabelFor(exercise: Exercise) {
+  const unit = exercise.timed ? 'Secondes' : 'Répétitions'
+  return exercise.perSide ? `${unit} / côté` : unit
+}
 
 function shortName(name: string) {
   return name
@@ -204,7 +211,7 @@ function SetForm({
   const [reps, setReps] = useState(initial.reps)
   const finished = done.length >= exercise.sets
   const lastLine = last[0]
-    ? `La dernière fois : ${last.map((s) => (exercise.bodyweight ? `${s.reps}` : `${formatKg(s.weightKg)} × ${s.reps}`)).join(' · ')}`
+    ? `La dernière fois : ${last.map((s) => formatSetResult(exercise, s)).join(' · ')}`
     : undefined
 
   return (
@@ -229,11 +236,7 @@ function SetForm({
                 {current ? ' ←' : ''}
               </span>
               <span className={s ? '' : 'opacity-60'}>
-                {s
-                  ? `${exercise.bodyweight ? '' : `${formatKg(s.weightKg)} × `}${s.reps} ✅`
-                  : current
-                    ? 'en cours'
-                    : 'à faire'}
+                {s ? `${formatSetResult(exercise, s)} ✅` : current ? 'en cours' : 'à faire'}
               </span>
             </li>
           )
@@ -254,13 +257,14 @@ function SetForm({
               />
             )}
             <Stepper
-              label={exercise.perSide ? 'Répétitions / côté' : 'Répétitions'}
+              label={repsLabelFor(exercise)}
               value={reps}
-              step={1}
+              step={exercise.timed ? 5 : 1}
               min={1}
               onChange={setReps}
             />
           </div>
+          {exercise.timed && <HoldTimer target={exercise.repsMin} onStop={setReps} />}
           <PrimaryButton
             onClick={() =>
               logSet(
@@ -278,10 +282,10 @@ function SetForm({
   )
 }
 
-const RESERVES: { value: Reserve; label: string }[] = [
-  { value: 0, label: '0' },
-  { value: 2, label: '1 ou 2' },
-  { value: 3, label: '3 ou +' },
+const RESERVES: { value: Reserve; label: string; timedLabel: string }[] = [
+  { value: 0, label: '0', timedLabel: '0' },
+  { value: 2, label: '1 ou 2', timedLabel: '5 à 10 s' },
+  { value: 3, label: '3 ou +', timedLabel: '15 s ou +' },
 ]
 
 function TestCard({
@@ -303,7 +307,10 @@ function TestCard({
   if (previous?.reserve === 0) start = Math.max(0, start - WEIGHT_STEP_KG)
   if (previous?.reserve === 3) start += WEIGHT_STEP_KG
   const [weightKg, setWeight] = useState(start)
-  const [reps, setReps] = useState(exercise.repsMax)
+  let startReps = exercise.timed ? (previous?.reps ?? exercise.repsMin) : exercise.repsMax
+  if (exercise.timed && previous?.reserve === 0) startReps = Math.max(5, startReps - 5)
+  if (exercise.timed && previous?.reserve === 3) startReps += 5
+  const [reps, setReps] = useState(startReps)
 
   if (kept) {
     const keptSet = done.at(-1)
@@ -311,23 +318,27 @@ function TestCard({
       <Card hero className="flex flex-col gap-3">
         <ExerciseHeader exercise={exercise} setting={setting} />
         <p className="text-center text-sm font-black">
-          🎯 Charge de départ : {keptSet ? formatKg(keptSet.weightKg) : '—'}
+          🎯{' '}
+          {!keptSet
+            ? 'Trouvé'
+            : exercise.timed
+              ? `Temps de départ : ${keptSet.reps} s`
+              : exercise.bodyweight
+                ? `Départ : ${keptSet.reps} répétitions`
+                : `Charge de départ : ${formatKg(keptSet.weightKg)}`}
         </p>
       </Card>
     )
   }
 
   if (pending && pending.exerciseId === exercise.id) {
-    const feedback = testFeedback((pending.reserve ?? 2) as Reserve)
+    const feedback = testFeedback((pending.reserve ?? 2) as Reserve, exercise.timed)
     const keep = () => decideTestSet(workout, pending, true, exercise.restSec)
     const retry = () => decideTestSet(workout, pending, false, exercise.restSec)
     return (
       <Card hero className="flex flex-col gap-3">
         <ExerciseHeader exercise={exercise} setting={setting} />
-        <p className="text-center text-sm">
-          Essai : {exercise.bodyweight ? '' : `${formatKg(pending.weightKg)} × `}
-          {pending.reps}
-        </p>
+        <p className="text-center text-sm">Essai : {formatSetResult(exercise, pending)}</p>
         <Tip>
           {feedback.ok ? '🎯 ' : '🤔 '}
           {feedback.message}
@@ -335,7 +346,13 @@ function TestCard({
         {feedback.ok ? (
           <>
             <PrimaryButton onClick={keep}>
-              Garder {exercise.bodyweight ? 'ça' : formatKg(pending.weightKg)} ✓
+              Garder{' '}
+              {exercise.timed
+                ? `${pending.reps} s`
+                : exercise.bodyweight
+                  ? 'ça'
+                  : formatKg(pending.weightKg)}{' '}
+              ✓
             </PrimaryButton>
             <SecondaryButton onClick={retry}>Faire un autre essai</SecondaryButton>
           </>
@@ -352,13 +369,16 @@ function TestCard({
   return (
     <Card hero className="flex flex-col gap-4">
       <ExerciseHeader exercise={exercise} setting={setting} />
-      <Tip>🔎 Semaine test : on cherche ta charge de départ. Essai {done.length + 1}</Tip>
+      <Tip>
+        🔎 Semaine test : on cherche {exercise.timed ? 'ton temps' : 'ta charge'} de départ. Essai{' '}
+        {done.length + 1}
+      </Tip>
       <p className="text-center text-xs font-bold">
         Objectif :{' '}
         {exercise.repsMin === exercise.repsMax
           ? exercise.repsMax
           : `${exercise.repsMin} à ${exercise.repsMax}`}{' '}
-        répétitions propres
+        {exercise.timed ? 'secondes tenues proprement' : 'répétitions propres'}
       </p>
       <div className={`grid ${exercise.bodyweight ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
         {!exercise.bodyweight && (
@@ -369,11 +389,20 @@ function TestCard({
             onChange={setWeight}
           />
         )}
-        <Stepper label="Répétitions" value={reps} step={1} min={1} onChange={setReps} />
+        <Stepper
+          label={repsLabelFor(exercise)}
+          value={reps}
+          step={exercise.timed ? 5 : 1}
+          min={1}
+          onChange={setReps}
+        />
       </div>
+      {exercise.timed && <HoldTimer target={exercise.repsMin} onStop={setReps} />}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-center text-[13px] font-black">
-          Combien de répétitions en plus tu aurais pu faire ?
+          {exercise.timed
+            ? 'Combien de secondes en plus tu aurais pu tenir ?'
+            : 'Combien de répétitions en plus tu aurais pu faire ?'}
         </legend>
         <div className="grid grid-cols-3 gap-2">
           {RESERVES.map((r) => (
@@ -390,7 +419,7 @@ function TestCard({
                 })
               }
             >
-              {r.label}
+              {exercise.timed ? r.timedLabel : r.label}
             </button>
           ))}
         </div>

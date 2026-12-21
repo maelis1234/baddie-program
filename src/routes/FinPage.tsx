@@ -2,7 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { getSession } from '../data/program'
-import { findRecords, formatDuration, formatKg } from '../lib/workout'
+import { findRecords, formatDuration, formatKg, formatSetResult } from '../lib/workout'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
@@ -46,7 +46,12 @@ export function FinPage() {
   const nameOf = (id: string) => session.exercises.find((e) => e.id === id)?.name ?? id
   const records = workout.isTest ? [] : findRecords(sets, previous)
   const kept = workout.testKept ?? []
-  const keptWeight = (id: string) => sets.filter((s) => s.exerciseId === id).at(-1)?.weightKg ?? 0
+  const keptLabel = (id: string) => {
+    const ex = session.exercises.find((e) => e.id === id)
+    const set = sets.filter((s) => s.exerciseId === id).at(-1)
+    if (!ex || !set) return '—'
+    return ex.bodyweight ? formatSetResult(ex, set) : formatKg(set.weightKg)
+  }
 
   return (
     <div className="flex flex-col gap-4 px-5 pt-8 pb-6">
@@ -80,11 +85,7 @@ export function FinPage() {
             {kept.map((id) => (
               <li key={id} className="flex justify-between py-1.5">
                 <span>{nameOf(id)}</span>
-                <span className="font-black">
-                  {session.exercises.find((e) => e.id === id)?.bodyweight
-                    ? 'poids du corps'
-                    : formatKg(keptWeight(id))}
-                </span>
+                <span className="font-black">{keptLabel(id)}</span>
               </li>
             ))}
           </ul>

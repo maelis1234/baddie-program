@@ -25,6 +25,8 @@ export interface Exercise {
   light?: boolean
   /** Exercice fait au poids du corps (pas de charge à saisir). */
   bodyweight?: boolean
+  /** Exercice tenu en secondes (gainage) : repsMin / repsMax sont des secondes. */
+  timed?: boolean
   tip?: string
 }
 
@@ -39,6 +41,8 @@ export interface SessionTemplate {
   title: string
   shortTitle: string
   emoji: string
+  /** Durée totale indicative, cardio compris. */
+  duration: string
   exercises: Exercise[]
   cardio: CardioBlock[]
 }

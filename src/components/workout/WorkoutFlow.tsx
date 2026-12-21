@@ -4,7 +4,12 @@ import { db, type Workout } from '../../db/db'
 import { getSession } from '../../data/program'
 import { cancelWorkout, progressCounts } from '../../db/workouts'
 import { useNow, useWakeLock } from '../../lib/hooks'
-import { formatKg, lastPerformance, nextIncompleteExercise, suggestSet } from '../../lib/workout'
+import {
+  formatSetResult,
+  lastPerformance,
+  nextIncompleteExercise,
+  suggestSet,
+} from '../../lib/workout'
 import { DumbbellLoader } from '../DumbbellLoader'
 import { CardioStep } from './CardioStep'
 import { ExerciseStep } from './ExerciseStep'
@@ -58,7 +63,7 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
     const nextSet = workout.isTest ? done.length + 1 : Math.min(done.length + 1, exercise.sets)
     const suggestion = workout.isTest
       ? 'Essai suivant 🔎'
-      : `${exercise.bodyweight ? '' : `${formatKg(next.weightKg)} × `}${next.reps}${
+      : `${formatSetResult(exercise, next)}${
           nextSet === exercise.sets ? ' · dernière série, tu gères 🔥' : ''
         }`
     screen = (

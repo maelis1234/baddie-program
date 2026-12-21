@@ -62,6 +62,9 @@ export function suggestSet(
   if (previousInWorkout) {
     return { weightKg: previousInWorkout.weightKg, reps: previousInWorkout.reps }
   }
+  if (exercise.timed) {
+    return { weightKg: 0, reps: last.at(-1)?.reps ?? exercise.repsMin }
+  }
   const lastWeight = last[0]?.weightKg ?? savedWeight ?? 0
   const weightKg = shouldIncrease(exercise, last) ? lastWeight + WEIGHT_STEP_KG : lastWeight
   return { weightKg, reps: exercise.repsMax }
@@ -93,12 +96,27 @@ export function findRecords(
 
 export type Reserve = 0 | 2 | 3
 /** Semaine test : conseil selon les répétitions qu'il restait en réserve. */
-export function testFeedback(reserve: Reserve): { ok: boolean; message: string } {
+export function testFeedback(reserve: Reserve, timed = false): { ok: boolean; message: string } {
   if (reserve === 0)
-    return { ok: false, message: 'Un peu lourd : baisse d’un cran pour la prochaine série.' }
+    return {
+      ok: false,
+      message: timed
+        ? 'Un peu long : vise quelques secondes de moins.'
+        : 'Un peu lourd : baisse d’un cran pour la prochaine série.',
+    }
   if (reserve === 3)
-    return { ok: false, message: 'Trop léger : monte d’un cran pour la prochaine série.' }
-  return { ok: true, message: 'Parfait, c’est ta charge de départ 🎯' }
+    return {
+      ok: false,
+      message: timed
+        ? 'Trop facile : tiens plus longtemps au prochain essai.'
+        : 'Trop léger : monte d’un cran pour la prochaine série.',
+    }
+  return {
+    ok: true,
+    message: timed
+      ? 'Parfait, c’est ton temps de départ 🎯'
+      : 'Parfait, c’est ta charge de départ 🎯',
+  }
 }
 
 export function formatKg(kg: number): string {
@@ -122,5 +140,15 @@ export function repsLabel(exercise: Exercise): string {
     exercise.repsMin === exercise.repsMax
       ? `${exercise.repsMin}`
       : `${exercise.repsMin}–${exercise.repsMax}`
-  return `${exercise.sets} × ${r}${exercise.perSide ? ' par côté' : ''}`
+  return `${exercise.sets} × ${r}${exercise.timed ? ' s' : ''}${exercise.perSide ? ' par côté' : ''}`
+}
+
+/** Résultat d'une série : « 40 kg × 10 », « 12 » (poids du corps) ou « 35 s » (gainage). */
+export function formatSetResult(
+  exercise: Exercise,
+  set: { weightKg: number; reps: number },
+): string {
+  if (exercise.timed) return `${set.reps} s`
+  if (exercise.bodyweight) return `${set.reps}`
+  return `${formatKg(set.weightKg)} × ${set.reps}`
 }

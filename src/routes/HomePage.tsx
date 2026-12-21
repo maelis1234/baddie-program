@@ -44,7 +44,8 @@ export function HomePage() {
           {next.title}
         </h2>
         <p className="text-[13px]">
-          {next.exercises.length} exercices · {totalSets(next)} séries · ~1h25 avec cardio
+          {next.exercises.length} exercices · {totalSets(next)} séries · ~{next.duration} avec
+          cardio
         </p>
         <Link to="/seance" search={{ s: next.id }} className={`${primaryButton} mt-1.5`}>
           {data.active ? 'Reprendre ma séance ▶️' : 'C’est parti 💪'}
