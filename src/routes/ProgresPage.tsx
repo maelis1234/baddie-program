@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { uniqueExercises } from '../data/program'
+import { PROGRAM, uniqueExercises } from '../data/program'
 import { programWeek } from '../lib/schedule'
 import { formatNumber, formatShortDate } from '../lib/measures'
 import { bestPerWorkout, formatMinutes, latestRecords, totalGain, unitOf } from '../lib/progress'
 import { Card, primaryButton, secondaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { MeasureChart } from '../components/MeasureChart'
+import { Sparkline } from '../components/Sparkline'
 
 const EXERCISES = uniqueExercises()
 
@@ -21,7 +22,7 @@ export function ProgresPage() {
     ])
     return { workouts, sets, kore }
   })
-  const [chosen, setChosen] = useState<string>()
+  const [openId, setOpenId] = useState<string>()
 
   if (!data) return <DumbbellLoader />
 
@@ -59,59 +60,80 @@ export function ProgresPage() {
     )
   }
 
-  const exercise = withHistory.find((e) => e.id === chosen) ?? withHistory[0]!
-  const unit = unitOf(exercise)
-  const gain = totalGain(exercise, sets)
-  const points = bestPerWorkout(exercise, sets)
   const records = latestRecords(EXERCISES, sets)
+  // Chaque exercice est rangé sous la première séance où il apparaît.
+  const groups = PROGRAM.map((session) => ({
+    id: session.id,
+    emoji: session.emoji,
+    title: session.title,
+    exercises: withHistory.filter((e) => e.sessions[0] === session.id),
+  })).filter((g) => g.exercises.length > 0)
   const nameOf = (id: string) => EXERCISES.find((e) => e.id === id)
 
   return (
     <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
       {header}
 
-      <nav
-        aria-label="Choisir un exercice"
-        className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5"
-      >
-        {withHistory.map((e) => {
-          const active = e.id === exercise.id
-          return (
-            <button
-              key={e.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setChosen(e.id)}
-              className={`border-line shrink-0 rounded-full border-2 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${
-                active ? 'bg-primary text-on-accent font-black' : 'bg-surface'
-              }`}
-            >
-              {e.name}
-            </button>
-          )
-        })}
-      </nav>
-
-      <Card hero className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg leading-tight">{exercise.name}</h2>
-          {gain && gain.gain > 0 && (
-            <span className="border-line bg-lilac text-on-accent shrink-0 rounded-full border-2 px-2 py-0.5 text-xs font-black">
-              +{formatNumber(gain.gain)} {unit} 🔥
-            </span>
-          )}
-        </div>
-        <MeasureChart
-          points={points}
-          unit={unit}
-          label={exercise.name}
-          emptyText="Le graphique apparaîtra après ta 2e séance avec cet exercice ✨"
-        />
-        <p className="text-xs">
-          Record : <strong>{gain ? `${formatNumber(gain.best)} ${unit}` : '—'}</strong>
-          {gain && points.length > 1 ? ` · départ ${formatNumber(gain.first)} ${unit}` : ''}
-        </p>
-      </Card>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm">Mes exercices 💪</h2>
+        <p className="-mt-1 text-[11px]">Touche un exercice pour voir sa courbe en grand.</p>
+        {groups.map((group) => (
+          <div key={group.id} className="flex flex-col gap-2">
+            <h3 className="mt-1 text-xs font-bold">
+              Séance {group.id} {group.emoji} {group.title}
+            </h3>
+            <ul className="flex flex-col gap-2">
+              {group.exercises.map((e) => {
+                const unit = unitOf(e)
+                const points = bestPerWorkout(e, sets)
+                const gain = totalGain(e, sets)
+                const open = openId === e.id
+                return (
+                  <li key={e.id} className="border-line bg-surface rounded-card border-2">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setOpenId(open ? undefined : e.id)}
+                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <strong className="block text-sm leading-tight">{e.name}</strong>
+                        <span className="text-xs">
+                          {gain ? `${formatNumber(gain.best)} ${unit}` : '—'}
+                          {gain && gain.gain > 0 && (
+                            <span className="font-black">
+                              {' '}
+                              · +{formatNumber(gain.gain)} {unit} 🔥
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                      <Sparkline values={points.map((p) => p.value)} />
+                    </button>
+                    {open && (
+                      <div className="border-line flex flex-col gap-2 border-t-2 px-3 py-3">
+                        <MeasureChart
+                          points={points}
+                          unit={unit}
+                          label={e.name}
+                          emptyText="Le graphique apparaîtra après ta 2e séance avec cet exercice ✨"
+                        />
+                        <p className="text-xs">
+                          Record :{' '}
+                          <strong>{gain ? `${formatNumber(gain.best)} ${unit}` : '—'}</strong>
+                          {gain && points.length > 1
+                            ? ` · départ ${formatNumber(gain.first)} ${unit}`
+                            : ''}
+                        </p>
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+      </section>
 
       <div className="grid grid-cols-3 gap-2">
         {[
