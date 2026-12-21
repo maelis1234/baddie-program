@@ -31,7 +31,7 @@ export function WarmupStep({ workout }: { workout: Workout }) {
   const start = () => updateWorkout(workout.id as number, { phase: 'exercises' })
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <header>
         <p className="text-xs font-bold">
           Avant Séance {session.id} {session.emoji}
@@ -39,8 +39,11 @@ export function WarmupStep({ workout }: { workout: Workout }) {
         <h1 className="text-xl">Échauffement 🔥</h1>
       </header>
 
-      <Card hero className="flex flex-col items-center gap-1 py-6">
-        <p className="font-display text-5xl font-black" role="timer">
+      <Card hero className="flex flex-col items-center gap-1 py-8">
+        <p
+          className="font-display text-[clamp(56px,19vw,88px)] leading-none font-black"
+          role="timer"
+        >
           {remaining > 0 ? formatClock(remaining) : 'C’est bon ✨'}
         </p>
         <p className="text-xs font-bold">

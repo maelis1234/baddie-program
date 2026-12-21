@@ -54,7 +54,7 @@ export function ExerciseStep({
   const index = session.exercises.findIndex((e) => e.id === exercise.id)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <header>
         <p className="text-xs font-bold">
           Séance {session.id} {session.emoji}
@@ -185,28 +185,29 @@ function SetForm({
 }) {
   const [weightKg, setWeight] = useState(initial.weightKg)
   const [reps, setReps] = useState(initial.reps)
+  const [holding, setHolding] = useState(false)
   const finished = done.length >= exercise.sets
   const lastLine = last[0]
     ? `La dernière fois : ${last.map((s) => formatSetResult(exercise, s)).join(' · ')}`
     : undefined
 
   return (
-    <Card hero className="flex flex-col gap-4">
+    <Card hero className="flex flex-1 flex-col gap-4">
       <ExerciseHeader exercise={exercise} setting={setting} />
 
-      {lastLine && (
+      {lastLine && !holding && (
         <Tip>
           ✨ {lastLine}
           {shouldIncrease(exercise, last) && !exercise.bodyweight ? '. Monte d’un cran !' : ''}
         </Tip>
       )}
 
-      <ol className="divide-line flex flex-col divide-y-2 text-sm">
+      <ol className="divide-line flex flex-col divide-y-2 text-base">
         {Array.from({ length: exercise.sets }, (_, i) => {
           const s = done[i]
           const current = i === done.length
           return (
-            <li key={i} className={`flex justify-between py-1.5 ${current ? 'font-black' : ''}`}>
+            <li key={i} className={`flex justify-between py-2.5 ${current ? 'font-black' : ''}`}>
               <span>
                 Série {i + 1}
                 {current ? ' ←' : ''}
@@ -223,35 +224,44 @@ function SetForm({
         <p className="text-center text-sm font-black">Exercice terminé 🎀</p>
       ) : (
         <>
-          <div className={`grid ${exercise.bodyweight ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
-            {!exercise.bodyweight && (
+          {!holding && (
+            <div className="flex flex-col gap-3">
+              {!exercise.bodyweight && (
+                <Stepper
+                  size="lg"
+                  label="Charge (kg)"
+                  value={weightKg}
+                  step={WEIGHT_STEP_KG}
+                  onChange={setWeight}
+                />
+              )}
               <Stepper
-                label="Charge (kg)"
-                value={weightKg}
-                step={WEIGHT_STEP_KG}
-                onChange={setWeight}
+                size="lg"
+                label={repsLabelFor(exercise)}
+                value={reps}
+                step={exercise.timed ? 5 : 1}
+                min={1}
+                onChange={setReps}
               />
-            )}
-            <Stepper
-              label={repsLabelFor(exercise)}
-              value={reps}
-              step={exercise.timed ? 5 : 1}
-              min={1}
-              onChange={setReps}
-            />
-          </div>
-          {exercise.timed && <HoldTimer target={exercise.repsMin} onStop={setReps} />}
-          <PrimaryButton
-            onClick={() =>
-              logSet(
-                workout,
-                { exerciseId: exercise.id, weightKg: exercise.bodyweight ? 0 : weightKg, reps },
-                exercise.restSec,
-              )
-            }
-          >
-            Série validée ✓
-          </PrimaryButton>
+            </div>
+          )}
+          {exercise.timed && (
+            <HoldTimer target={exercise.repsMin} onStop={setReps} onRunningChange={setHolding} />
+          )}
+          {!holding && (
+            <PrimaryButton
+              className="mt-auto py-4! text-lg!"
+              onClick={() =>
+                logSet(
+                  workout,
+                  { exerciseId: exercise.id, weightKg: exercise.bodyweight ? 0 : weightKg, reps },
+                  exercise.restSec,
+                )
+              }
+            >
+              Série validée ✓
+            </PrimaryButton>
+          )}
         </>
       )}
     </Card>

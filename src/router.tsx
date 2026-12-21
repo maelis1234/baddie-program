@@ -12,7 +12,7 @@ import type { SessionId } from './data/types'
 const rootRoute = createRootRoute({
   component: () => (
     <div className="bg-bg text-ink mx-auto flex min-h-dvh max-w-md flex-col">
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
       <BottomNav />
