@@ -27,7 +27,10 @@ export function SwipeRow({
     <div className="relative overflow-hidden">
       <button
         type="button"
-        onClick={onAction}
+        onClick={() => {
+          setOffset(0)
+          onAction()
+        }}
         tabIndex={open ? 0 : -1}
         aria-hidden={!open}
         className="bg-primary text-on-accent absolute inset-y-0 right-0 font-black"
