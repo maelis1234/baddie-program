@@ -28,10 +28,16 @@ export function MachineSettingsEditor({
   const [settings, setSettings] = useState(setting?.settings ?? '')
   const [weight, setWeight] = useState(setting?.currentWeightKg || startingWeight(exercise.id) || 0)
   const [note, setNote] = useState(setting?.note ?? '')
-  const [weightsText, setWeightsText] = useState(formatWeights(setting?.availableWeights ?? []))
+  const [available, setAvailable] = useState<number[]>(setting?.availableWeights ?? [])
+  const [draft, setDraft] = useState('')
   const [generating, setGenerating] = useState(false)
   const [range, setRange] = useState({ from: 5, to: 50, step: 5 })
-  const available = parseWeights(weightsText)
+  // Ajoute le poids tapé (ou plusieurs, s'ils sont collés avec des espaces).
+  const addDraft = () => {
+    const added = parseWeights(draft)
+    if (added.length) setAvailable(parseWeights(formatWeights([...available, ...added])))
+    setDraft('')
+  }
 
   return (
     <form
@@ -64,22 +70,55 @@ export function MachineSettingsEditor({
       </label>
       {!exercise.bodyweight && (
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-w`} className="flex flex-col gap-1 text-xs font-bold">
+          <label htmlFor={`${id}-w`} className="text-xs font-bold">
             Poids disponibles (kg)
+          </label>
+          <div className="flex gap-2">
             <input
               id={`${id}-w`}
               className={field}
-              value={weightsText}
-              onChange={(e) => setWeightsText(e.target.value)}
-              placeholder="Ex. : 4,5 9 14 18 23 27"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  addDraft()
+                }
+              }}
+              placeholder="Ex. : 4,5"
               inputMode="decimal"
+              enterKeyHint="done"
               autoComplete="off"
             />
-          </label>
+            <button
+              type="button"
+              onClick={addDraft}
+              disabled={parseWeights(draft).length === 0}
+              className="border-line bg-surface rounded-button shrink-0 border-2 px-3 text-xs font-bold disabled:opacity-40"
+            >
+              Ajouter +
+            </button>
+          </div>
+          {available.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5" aria-label="Poids notés">
+              {available.map((w) => (
+                <li key={w}>
+                  <button
+                    type="button"
+                    onClick={() => setAvailable(available.filter((v) => v !== w))}
+                    aria-label={`Retirer ${formatWeights([w])} kg`}
+                    className="border-line bg-primary-light text-on-accent rounded-full border-2 px-2 py-0.5 text-[11px] font-bold"
+                  >
+                    {formatWeights([w])} ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="text-[11px]">
             {available.length > 0
               ? `${available.length} poids : le + et le − sauteront de l’un à l’autre.`
-              : 'Sépare-les par des espaces. Laisse vide pour avancer de 1 kg.'}{' '}
+              : 'Ajoute-les un par un. Sans liste, le + et le − avancent de 1 kg.'}{' '}
             <button
               type="button"
               aria-expanded={generating}
@@ -117,7 +156,7 @@ export function MachineSettingsEditor({
               <button
                 type="button"
                 onClick={() => {
-                  setWeightsText(formatWeights(weightRange(range.from, range.to, range.step)))
+                  setAvailable(weightRange(range.from, range.to, range.step))
                   setGenerating(false)
                 }}
                 className="border-line bg-surface rounded-button border-2 py-1 text-xs font-bold"
