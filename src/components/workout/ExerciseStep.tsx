@@ -4,6 +4,7 @@ import type { Exercise } from '../../data/types'
 import { alternativesFor, originalOf, workoutSession } from '../../data/alternatives'
 import { EXERCISE_ZONE, getSession } from '../../data/program'
 import { MUSCLE_LABEL, exerciseMuscleMap, musclesOf } from '../../data/muscles'
+import { setupOf } from '../../data/setup'
 import { needsWarmup, warmupKey, warmupSets } from '../../lib/warmup'
 import { BodyMap, BodyMapLegend } from '../BodyMap'
 import { logSet, removeSet, swapExercise, updateSet, updateWorkout } from '../../db/workouts'
@@ -101,10 +102,24 @@ export function ExerciseStep({
 
       <NormalCard workout={workout} exercise={exercise} done={done} last={last} setting={setting} />
 
-      {exercise.tip && (
+      {(setupOf(exercise.id).length > 0 || exercise.tip) && (
         <Card>
-          <p className="text-[13px] font-black">💡 Technique</p>
-          <p className="mt-1 text-xs">{exercise.tip}</p>
+          {setupOf(exercise.id).length > 0 && (
+            <>
+              <h2 className="text-[13px] font-black">📍 Bien se placer</h2>
+              <ol className="mt-1.5 flex list-decimal flex-col gap-1 pl-4 text-xs">
+                {setupOf(exercise.id).map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </>
+          )}
+          {exercise.tip && (
+            <p className={`text-xs ${setupOf(exercise.id).length ? 'mt-3' : ''}`}>
+              <span className="font-black">💡 Pendant le mouvement : </span>
+              {exercise.tip}
+            </p>
+          )}
         </Card>
       )}
     </div>
