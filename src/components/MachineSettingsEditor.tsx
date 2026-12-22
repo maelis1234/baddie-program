@@ -3,6 +3,7 @@ import type { MachineSetting } from '../db/db'
 import type { Exercise } from '../data/types'
 import { saveMachineSetting } from '../db/workouts'
 import { WEIGHT_STEP_KG } from '../lib/workout'
+import { startingWeight } from '../data/startingWeights'
 import { formatWeights, parseWeights, weightRange } from '../lib/weights'
 import { Stepper } from './Stepper'
 import { PrimaryButton } from './ui'
@@ -25,7 +26,7 @@ export function MachineSettingsEditor({
 }) {
   const id = useId()
   const [settings, setSettings] = useState(setting?.settings ?? '')
-  const [weight, setWeight] = useState(setting?.currentWeightKg ?? 0)
+  const [weight, setWeight] = useState(setting?.currentWeightKg || startingWeight(exercise.id) || 0)
   const [note, setNote] = useState(setting?.note ?? '')
   const [weightsText, setWeightsText] = useState(formatWeights(setting?.availableWeights ?? []))
   const [generating, setGenerating] = useState(false)

@@ -9,6 +9,7 @@ import { SKINS, useSkin } from '../lib/skin'
 import { Card, PrimaryButton, SecondaryButton } from '../components/ui'
 import { applyUpdate, buildLabel, checkForUpdate, useUpdateAvailable } from '../lib/pwa'
 import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
+import { startingWeight } from '../data/startingWeights'
 import { formatKg } from '../lib/workout'
 import type { SessionId } from '../data/types'
 
@@ -138,11 +139,17 @@ export function ReglagesPage() {
                         )}
                       </span>
                       <strong className="shrink-0 text-sm">
-                        {ex.bodyweight
-                          ? 'PDC'
-                          : s?.currentWeightKg !== undefined
-                            ? formatKg(s.currentWeightKg)
-                            : '—'}{' '}
+                        {ex.bodyweight ? (
+                          'PDC'
+                        ) : s?.currentWeightKg ? (
+                          formatKg(s.currentWeightKg)
+                        ) : startingWeight(ex.id) !== undefined ? (
+                          <span className="font-normal opacity-70">
+                            ≈ {formatKg(startingWeight(ex.id)!)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}{' '}
                         {open ? '✕' : '✏️'}
                       </strong>
                     </button>

@@ -303,6 +303,14 @@ function SetForm({
         doneCount={done.length}
       />
 
+      {!lastLine && !exercise.bodyweight && !setting?.currentWeightKg && initial.weightKg > 0 && (
+        <Tip>
+          🌱 Première fois : je te propose {formatKg(initial.weightKg)} pour commencer
+          {/haltère/i.test(exercise.name) ? ' (par haltère)' : ''}. Si les dernières répétitions
+          sont faciles, monte d’un cran.
+        </Tip>
+      )}
+
       {lastLine && !holding && (
         <Tip>
           ✨ {lastLine}

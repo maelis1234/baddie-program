@@ -7,6 +7,9 @@ import { formatClock } from '../../lib/workout'
 import { useEffect, useRef } from 'react'
 import { Card, PrimaryButton, ProgressBar, SecondaryButton, Tip } from '../ui'
 
+/** Après ce temps, le cardio peut s'arrêter sans culpabilité. */
+export const CARDIO_MIN_MINUTES = 15
+
 const TIPS = {
   stepper: 'Tiens-toi droite, mains posées sur les poignées sans t’appuyer dessus.',
   tapis: 'Inclinaison entre 8 et 12 %, vitesse 4,5 à 5,5 km/h. Ne te tiens pas aux barres.',
@@ -34,6 +37,7 @@ export function CardioStep({ workout }: { workout: Workout }) {
   const block = session.cardio[blockIndex]!
   const remaining = block.minutes * 60 - (elapsedSec - before)
   const allDone = elapsedSec >= totalMin * 60
+  const enough = elapsedSec >= CARDIO_MIN_MINUTES * 60
 
   // Petite vibration à chaque changement de machine et à la fin.
   const lastBlock = useRef(blockIndex)
@@ -91,7 +95,14 @@ export function CardioStep({ workout }: { workout: Workout }) {
         </p>
       </Card>
 
-      {!allDone && <Tip>💡 {TIPS[block.machine]}</Tip>}
+      {!allDone && enough ? (
+        <Tip>
+          ✨ {CARDIO_MIN_MINUTES} min faites, c’est déjà top. Arrête-toi là si tu es fatiguée, ou
+          continue jusqu’à {totalMin} si tu as l’énergie.
+        </Tip>
+      ) : (
+        !allDone && <Tip>💡 {TIPS[block.machine]}</Tip>
+      )}
 
       <ProgressBar smooth value={elapsedSec / (totalMin * 60)} label="Cardio réalisé" />
       <p className="-mt-2 text-center text-xs">
@@ -105,7 +116,13 @@ export function CardioStep({ workout }: { workout: Workout }) {
           <PrimaryButton onClick={() => toggleCardio(workout)}>
             {running ? 'Pause ⏸️' : elapsedSec > 0 ? 'Reprendre ▶️' : 'Démarrer ▶️'}
           </PrimaryButton>
-          <SecondaryButton onClick={finish}>Terminer ✅</SecondaryButton>
+          {enough ? (
+            <PrimaryButton onClick={finish} className="bg-lilac!">
+              Je m’arrête là ✨
+            </PrimaryButton>
+          ) : (
+            <SecondaryButton onClick={finish}>Terminer ✅</SecondaryButton>
+          )}
         </div>
       )}
       {elapsedSec === 0 && (

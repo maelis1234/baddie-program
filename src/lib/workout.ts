@@ -1,6 +1,7 @@
 import type { Exercise, SessionTemplate } from '../data/types'
 import type { SetLog } from '../db/db'
 import { snapWeight, stepWeight } from './weights'
+import { startingWeight } from '../data/startingWeights'
 
 export { WEIGHT_STEP_KG } from './weights'
 
@@ -67,7 +68,8 @@ export function suggestSet(
   if (exercise.timed) {
     return { weightKg: 0, reps: last.at(-1)?.reps ?? exercise.repsMin }
   }
-  const lastWeight = last[0]?.weightKg ?? savedWeight ?? 0
+  // Une charge enregistrée à 0 veut dire « pas encore notée ».
+  const lastWeight = last[0]?.weightKg ?? (savedWeight || startingWeight(exercise.id) || 0)
   const weightKg = shouldIncrease(exercise, last)
     ? stepWeight(snapWeight(lastWeight, available), 1, available)
     : snapWeight(lastWeight, available)
