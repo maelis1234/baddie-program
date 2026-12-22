@@ -97,7 +97,7 @@ export function HistoriquePage() {
 
 const pressable = 'select-none [-webkit-touch-callout:none]'
 
-/** Confirmation, pour supprimer au clavier (le bouton reste invisible au toucher). */
+/** Confirmation avant de supprimer une séance (et pour supprimer au clavier). */
 function ConfirmRemove({
   label,
   onCancel,
@@ -171,10 +171,7 @@ function SeanceItem({
   const duration = (entry.workout.endedAt ?? entry.date) - entry.workout.startedAt
   return (
     <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
-      <SwipeRow
-        actionLabel="Supprimer"
-        onAction={() => void cancelWorkout(entry.workout.id as number)}
-      >
+      <SwipeRow actionLabel="Supprimer" onAction={() => setConfirming(true)}>
         <button
           type="button"
           aria-expanded={open}
