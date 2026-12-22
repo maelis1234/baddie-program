@@ -5,6 +5,7 @@ import { undoLastSet, updateWorkout } from '../../db/workouts'
 import { useFrameNow, vibrate } from '../../lib/hooks'
 import { SET_DONE_MESSAGES, pickRandom } from '../../lib/messages'
 import { formatClock } from '../../lib/workout'
+import { playRestEnd } from '../../lib/sound'
 import { Card, SecondaryButton } from '../ui'
 
 export function RestStep({
@@ -29,6 +30,8 @@ export function RestStep({
     if (remaining <= 0 && !ended.current) {
       ended.current = true
       vibrate([250, 120, 250])
+      // Pas de son si la récup était finie depuis longtemps (appli rouverte plus tard).
+      if (remaining > -3) playRestEnd()
       void updateWorkout(id, { restUntil: undefined })
     }
   }, [remaining, id])

@@ -23,6 +23,7 @@ import { MachineSettingsEditor } from '../MachineSettingsEditor'
 import { HoldTimer } from '../HoldTimer'
 import { Card, PrimaryButton, SecondaryButton } from '../ui'
 import { Sheet } from '../Sheet'
+import { unlockSound } from '../../lib/sound'
 import { ExercisePhoto } from './ExercisePhoto'
 
 function repsLabelFor(exercise: Exercise) {
@@ -455,13 +456,14 @@ function SetForm({
           {!holding && (
             <PrimaryButton
               className="mt-auto py-4! text-lg!"
-              onClick={() =>
-                logSet(
+              onClick={() => {
+                unlockSound()
+                void logSet(
                   workout,
                   { exerciseId: exercise.id, weightKg: exercise.bodyweight ? 0 : weightKg, reps },
                   exercise.restSec,
                 )
-              }
+              }}
             >
               Série validée ✓
             </PrimaryButton>
