@@ -1,4 +1,6 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { getActiveWorkout } from '../db/workouts'
 import { useUpdateAvailable } from '../lib/pwa'
 import { NavIcon } from './NavIcon'
 
@@ -13,6 +15,10 @@ const TABS = [
 /** Barre flottante : des icônes, et le nom de l'onglet actif dans une pastille rose. */
 export function BottomNav() {
   const updateAvailable = useUpdateAvailable()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const active = useLiveQuery(() => getActiveWorkout())
+  // Mode séance : pas de menu pendant une séance en cours, pour rester concentrée.
+  if (pathname === '/seance' && active) return null
   return (
     <nav
       aria-label="Navigation principale"
