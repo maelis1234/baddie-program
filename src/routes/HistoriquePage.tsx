@@ -17,7 +17,6 @@ import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SwipeRow } from '../components/SwipeRow'
-import { useLongPress } from '../lib/hooks'
 import { cancelWorkout } from '../db/workouts'
 
 export function HistoriquePage() {
@@ -48,7 +47,7 @@ export function HistoriquePage() {
         </p>
         {data.length > 0 && (
           <p className="mt-1 text-[11px] opacity-70">
-            Glisse une ligne vers la gauche, ou reste appuyée dessus, pour la supprimer.
+            Glisse une ligne vers la gauche pour la supprimer.
           </p>
         )}
       </header>
@@ -98,7 +97,7 @@ export function HistoriquePage() {
 
 const pressable = 'select-none [-webkit-touch-callout:none]'
 
-/** Confirmation qui apparaît après un appui long. */
+/** Confirmation, pour supprimer au clavier (le bouton reste invisible au toucher). */
 function ConfirmRemove({
   label,
   onCancel,
@@ -129,14 +128,10 @@ function ConfirmRemove({
 
 function KoreItem({ id, date }: { id: number; date: number }) {
   const [confirming, setConfirming] = useState(false)
-  const press = useLongPress(() => setConfirming(true))
   return (
     <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
       <SwipeRow actionLabel="Supprimer" onAction={() => void db.kore.delete(id)}>
-        <div
-          {...press}
-          className={`flex items-center justify-between gap-3 px-3 py-2.5 ${pressable}`}
-        >
+        <div className={`flex items-center justify-between gap-3 px-3 py-2.5 ${pressable}`}>
           <span>
             <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
             {formatDay(date)}
@@ -172,7 +167,6 @@ function SeanceItem({
   onToggle: () => void
 }) {
   const [confirming, setConfirming] = useState(false)
-  const press = useLongPress(() => setConfirming(true))
   const session = getSession(entry.workout.sessionId)
   const duration = (entry.workout.endedAt ?? entry.date) - entry.workout.startedAt
   return (
@@ -185,7 +179,6 @@ function SeanceItem({
           type="button"
           aria-expanded={open}
           onClick={onToggle}
-          {...press}
           className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left ${pressable}`}
         >
           <span>

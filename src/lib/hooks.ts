@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /** L'heure actuelle, rafraîchie régulièrement (pour les chronos). */
 export function useNow(intervalMs = 250): number {
@@ -61,45 +61,5 @@ export function vibrate(pattern: number | number[]) {
     navigator.vibrate?.(pattern)
   } catch {
     // non supporté (iPhone) : on ignore
-  }
-}
-
-/**
- * Appui long (environ ½ seconde) sur un élément. Le toucher court continue de marcher :
- * seul le clic qui suit un appui long est ignoré.
- */
-export function useLongPress(onLongPress: () => void, ms = 500) {
-  const timer = useRef<number | undefined>(undefined)
-  const fired = useRef(false)
-  const origin = useRef<{ x: number; y: number } | undefined>(undefined)
-  const clear = () => {
-    window.clearTimeout(timer.current)
-    origin.current = undefined
-  }
-  return {
-    onPointerDown: (e: React.PointerEvent) => {
-      fired.current = false
-      origin.current = { x: e.clientX, y: e.clientY }
-      timer.current = window.setTimeout(() => {
-        fired.current = true
-        vibrate(30)
-        onLongPress()
-      }, ms)
-    },
-    onPointerMove: (e: React.PointerEvent) => {
-      const o = origin.current
-      if (o && Math.hypot(e.clientX - o.x, e.clientY - o.y) > 10) clear()
-    },
-    onPointerUp: clear,
-    onPointerLeave: clear,
-    onPointerCancel: clear,
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-    onClickCapture: (e: React.MouseEvent) => {
-      if (fired.current) {
-        e.preventDefault()
-        e.stopPropagation()
-        fired.current = false
-      }
-    },
   }
 }
