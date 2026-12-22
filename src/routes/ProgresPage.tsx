@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { ConsistencyCalendar } from '../components/ConsistencyCalendar'
 import { db } from '../db/db'
 import { PROGRAM, uniqueExercises } from '../data/program'
 import { allAlternatives } from '../data/alternatives'
@@ -32,6 +33,7 @@ export function ProgresPage() {
     return { workouts, sets, kore }
   })
   const [openId, setOpenId] = useState<string>()
+  const [now] = useState(() => Date.now())
 
   if (!data) return <DumbbellLoader />
 
@@ -90,6 +92,8 @@ export function ProgresPage() {
       {header}
 
       {historyLink}
+
+      <ConsistencyCalendar workouts={data.workouts} kore={data.kore} now={now} />
 
       <h2 className="-mb-2 text-sm">Depuis le début ✨</h2>
       <div className="grid grid-cols-3 gap-2">
