@@ -1,46 +1,51 @@
 import { Link } from '@tanstack/react-router'
 import { useUpdateAvailable } from '../lib/pwa'
+import { NavIcon } from './NavIcon'
 
 const TABS = [
-  { to: '/', emoji: '🏠', label: 'Accueil' },
-  { to: '/seance', emoji: '🏋️‍♀️', label: 'Séance' },
-  { to: '/reglages', emoji: '🎛️', label: 'Réglages' },
-  { to: '/mesures', emoji: '📏', label: 'Mesures' },
-  { to: '/progres', emoji: '📈', label: 'Progrès' },
+  { to: '/', label: 'Accueil' },
+  { to: '/seance', label: 'Séance' },
+  { to: '/reglages', label: 'Réglages' },
+  { to: '/mesures', label: 'Mesures' },
+  { to: '/progres', label: 'Progrès' },
 ] as const
 
+/** Barre flottante : des icônes, et le nom de l'onglet actif dans une pastille rose. */
 export function BottomNav() {
   const updateAvailable = useUpdateAvailable()
   return (
     <nav
       aria-label="Navigation principale"
-      className="border-line bg-surface sticky bottom-0 grid grid-cols-5 border-t-4 pb-[env(safe-area-inset-bottom)]"
+      className="sticky bottom-0 px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]"
     >
-      {TABS.map((tab, i) => (
-        <Link
-          key={tab.to}
-          to={tab.to}
-          activeOptions={{ exact: tab.to === '/' }}
-          aria-label={
-            tab.to === '/reglages' && updateAvailable
-              ? `${tab.label}, mise à jour disponible`
-              : undefined
-          }
-          className={`relative flex flex-col items-center gap-0.5 py-3 text-[10px] font-bold ${
-            i < TABS.length - 1 ? 'border-line border-r-[3px]' : ''
-          }`}
-          activeProps={{ className: 'bg-primary font-black text-on-accent' }}
-        >
-          <span aria-hidden>{tab.emoji}</span>
-          {tab.label}
-          {tab.to === '/reglages' && updateAvailable && (
-            <span
-              aria-hidden
-              className="border-line bg-primary absolute top-1.5 right-[calc(50%-18px)] size-3 rounded-full border-2"
-            />
-          )}
-        </Link>
-      ))}
+      <div className="border-line bg-surface shadow-brutal-sm flex items-center justify-between rounded-full border-2 p-1.5">
+        {TABS.map((tab) => {
+          const dot = tab.to === '/reglages' && updateAvailable
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              activeOptions={{ exact: tab.to === '/' }}
+              aria-label={dot ? `${tab.label}, mise à jour disponible` : tab.label}
+              className="relative flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold"
+              activeProps={{ className: 'bg-primary text-on-accent font-black' }}
+            >
+              {({ isActive }) => (
+                <>
+                  <NavIcon to={tab.to} className="size-5" />
+                  {isActive && <span aria-hidden>{tab.label}</span>}
+                  {dot && (
+                    <span
+                      aria-hidden
+                      className="border-surface bg-primary absolute top-1.5 right-2 size-2.5 rounded-full border-2"
+                    />
+                  )}
+                </>
+              )}
+            </Link>
+          )
+        })}
+      </div>
     </nav>
   )
 }
