@@ -25,6 +25,7 @@ export function HistoriquePage() {
     ])
     return buildHistory(workouts, sets, kore)
   })
+  const [removingKore, setRemovingKore] = useState<number>()
   const [openId, setOpenId] = useState<number>()
 
   if (!data) return <DumbbellLoader />
@@ -72,7 +73,36 @@ export function HistoriquePage() {
                       <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
                       {formatDay(entry.date)}
                     </span>
-                    <span className="font-bold">Lagree</span>
+                    {removingKore === entry.id ? (
+                      <span className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setRemovingKore(undefined)}
+                          className="font-bold underline underline-offset-2"
+                        >
+                          Garder
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void db.kore.delete(entry.id)
+                            setRemovingKore(undefined)
+                          }}
+                          className="border-line bg-primary text-on-accent rounded-button border-2 px-2 py-1 font-black"
+                        >
+                          Retirer
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setRemovingKore(entry.id)}
+                        aria-label={`Retirer le cours Kore du ${formatDay(entry.date)}`}
+                        className="shrink-0 font-bold"
+                      >
+                        🗑️
+                      </button>
+                    )}
                   </li>
                 )
               }
