@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import { getSession } from '../data/program'
 import {
   buildHistory,
+  type HistoryEntry,
   formatDay,
   formatWeek,
   groupByWeek,
@@ -15,6 +16,8 @@ import { formatDuration } from '../lib/workout'
 import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { SwipeRow } from '../components/SwipeRow'
+import { cancelWorkout } from '../db/workouts'
 
 export function HistoriquePage() {
   const data = useLiveQuery(async () => {
@@ -42,6 +45,11 @@ export function HistoriquePage() {
         <p className="mt-1 text-xs">
           {seances} séance{seances > 1 ? 's' : ''} de muscu · {kore} cours Kore
         </p>
+        {data.length > 0 && (
+          <p className="mt-1 text-[11px] opacity-70">
+            Glisse une ligne vers la gauche pour la supprimer.
+          </p>
+        )}
       </header>
 
       {data.length === 0 && (
@@ -64,68 +72,156 @@ export function HistoriquePage() {
             {group.entries.map((entry) => {
               if (entry.kind === 'kore') {
                 return (
-                  <li
+                  <KoreItem
                     key={`kore-${entry.id}-${entry.date}`}
-                    className="border-line bg-surface rounded-card flex items-center justify-between gap-3 border-2 px-3 py-2.5 text-xs"
-                  >
-                    <span>
-                      <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
-                      {formatDay(entry.date)}
-                    </span>
-                    <span className="font-bold">Lagree</span>
-                  </li>
+                    id={entry.id}
+                    date={entry.date}
+                  />
                 )
               }
-              const session = getSession(entry.workout.sessionId)
-              const open = openId === entry.id
-              const duration = (entry.workout.endedAt ?? entry.date) - entry.workout.startedAt
               return (
-                <li
+                <SeanceItem
                   key={`seance-${entry.id}`}
-                  className="border-line bg-surface rounded-card border-2 text-xs"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenId(open ? undefined : entry.id)}
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
-                  >
-                    <span>
-                      <span className="block">{formatDay(entry.date)}</span>
-                      <strong className="block text-sm">
-                        Séance {session.id} {session.emoji} {session.title}
-                      </strong>
-                      {formatDuration(duration)} · {entry.sets.length} série
-                      {entry.sets.length > 1 ? 's' : ''}
-                      {entry.workout.cardioMinutes
-                        ? ` · cardio ${entry.workout.cardioMinutes} min`
-                        : ''}
-                      {entry.workout.effort && (
-                        <span className="mt-1 block font-bold">
-                          {effortLabel(entry.workout.effort)}
-                        </span>
-                      )}
-                    </span>
-                    <span aria-hidden className="text-sm font-black">
-                      {open ? '✕' : '›'}
-                    </span>
-                  </button>
-                  {open && (
-                    <ul className="border-line flex flex-col gap-2 border-t-2 px-3 py-2.5">
-                      {setsByExercise(entry.workout, entry.sets).map(({ exercise, sets }) => (
-                        <li key={exercise.id}>
-                          <strong className="block">{exercise.name}</strong>
-                          {summarizeSets(exercise, sets)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
+                  entry={entry}
+                  open={openId === entry.id}
+                  onToggle={() => setOpenId(openId === entry.id ? undefined : entry.id)}
+                />
               )
             })}
           </ul>
         </section>
       ))}
     </div>
+  )
+}
+
+const pressable = 'select-none [-webkit-touch-callout:none]'
+
+/** Confirmation, pour supprimer au clavier (le bouton reste invisible au toucher). */
+function ConfirmRemove({
+  label,
+  onCancel,
+  onConfirm,
+}: {
+  label: string
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <div className="border-line/20 flex items-center justify-between gap-2 border-t px-3 py-2">
+      <span className="font-bold">{label}</span>
+      <span className="flex shrink-0 items-center gap-3">
+        <button type="button" onClick={onCancel} className="font-bold underline underline-offset-2">
+          Garder
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="border-line bg-primary text-on-accent rounded-button border-2 px-2 py-1 font-black"
+        >
+          Supprimer
+        </button>
+      </span>
+    </div>
+  )
+}
+
+function KoreItem({ id, date }: { id: number; date: number }) {
+  const [confirming, setConfirming] = useState(false)
+  return (
+    <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
+      <SwipeRow actionLabel="Supprimer" onAction={() => void db.kore.delete(id)}>
+        <div className={`flex items-center justify-between gap-3 px-3 py-2.5 ${pressable}`}>
+          <span>
+            <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
+            {formatDay(date)}
+          </span>
+          <span className="font-bold">Lagree</span>
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="sr-only focus:not-sr-only"
+          >
+            Supprimer ce cours
+          </button>
+        </div>
+      </SwipeRow>
+      {confirming && (
+        <ConfirmRemove
+          label="Supprimer ce cours ?"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => void db.kore.delete(id)}
+        />
+      )}
+    </li>
+  )
+}
+
+function SeanceItem({
+  entry,
+  open,
+  onToggle,
+}: {
+  entry: Extract<HistoryEntry, { kind: 'seance' }>
+  open: boolean
+  onToggle: () => void
+}) {
+  const [confirming, setConfirming] = useState(false)
+  const session = getSession(entry.workout.sessionId)
+  const duration = (entry.workout.endedAt ?? entry.date) - entry.workout.startedAt
+  return (
+    <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
+      <SwipeRow
+        actionLabel="Supprimer"
+        onAction={() => void cancelWorkout(entry.workout.id as number)}
+      >
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left ${pressable}`}
+        >
+          <span>
+            <span className="block">{formatDay(entry.date)}</span>
+            <strong className="block text-sm">
+              Séance {session.id} {session.emoji} {session.title}
+            </strong>
+            {formatDuration(duration)} · {entry.sets.length} série
+            {entry.sets.length > 1 ? 's' : ''}
+            {entry.workout.cardioMinutes ? ` · cardio ${entry.workout.cardioMinutes} min` : ''}
+            {entry.workout.effort && (
+              <span className="mt-1 block font-bold">{effortLabel(entry.workout.effort)}</span>
+            )}
+          </span>
+          <span aria-hidden className="text-sm font-black">
+            {open ? '✕' : '›'}
+          </span>
+        </button>
+      </SwipeRow>
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="sr-only focus:not-sr-only"
+      >
+        Supprimer cette séance
+      </button>
+      {confirming && (
+        <ConfirmRemove
+          label="Supprimer cette séance et ses séries ?"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => void cancelWorkout(entry.workout.id as number)}
+        />
+      )}
+      {open && (
+        <ul className="border-line flex flex-col gap-2 border-t-2 px-3 py-2.5">
+          {setsByExercise(entry.workout, entry.sets).map(({ exercise, sets }) => (
+            <li key={exercise.id}>
+              <strong className="block">{exercise.name}</strong>
+              {summarizeSets(exercise, sets)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   )
 }

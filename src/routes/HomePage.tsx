@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
@@ -14,6 +15,13 @@ export function HomePage() {
     const kore = await db.kore.toArray()
     return { workouts, kore, active: workouts.find((w) => !w.endedAt) }
   })
+  // Le dernier cours Kore ajouté, annulable pendant quelques secondes.
+  const [justAdded, setJustAdded] = useState<number>()
+  useEffect(() => {
+    if (justAdded === undefined) return
+    const t = setTimeout(() => setJustAdded(undefined), 8000)
+    return () => clearTimeout(t)
+  }, [justAdded])
 
   if (!data) return <DumbbellLoader />
 
@@ -86,7 +94,7 @@ export function HomePage() {
           })}
           <button
             type="button"
-            onClick={() => db.kore.add({ date: Date.now() })}
+            onClick={async () => setJustAdded(await db.kore.add({ date: Date.now() }))}
             aria-label={
               koreThisWeek > 0
                 ? `Kore : ${koreThisWeek} cours cette semaine. Ajouter un cours`
@@ -106,6 +114,21 @@ export function HomePage() {
             )}
           </button>
         </div>
+        {justAdded !== undefined && (
+          <p role="status" className="mt-2 text-xs">
+            Cours Kore ajouté ✨{' '}
+            <button
+              type="button"
+              onClick={() => {
+                void db.kore.delete(justAdded)
+                setJustAdded(undefined)
+              }}
+              className="font-bold underline underline-offset-2"
+            >
+              Annuler
+            </button>
+          </p>
+        )}
       </section>
     </div>
   )
