@@ -147,7 +147,7 @@ function ExerciseHeader({
         {muscles.primary.length > 0 &&
           ` · ${muscles.primary.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}`}
       </p>
-      <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4">
+      <div className="mt-3 flex flex-wrap gap-1.5">
         {pills
           .filter((p) => p.show)
           .map((p) => (
