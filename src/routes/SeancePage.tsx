@@ -6,6 +6,7 @@ import { nextSessionId } from '../lib/schedule'
 import { Card, PrimaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SessionMuscles } from '../components/SessionMuscles'
+import { ExerciseThumb } from '../components/workout/ExercisePhoto'
 import { WorkoutFlow } from '../components/workout/WorkoutFlow'
 import { getActiveWorkout, startWorkout } from '../db/workouts'
 
@@ -59,14 +60,17 @@ export function SeancePage() {
       <SessionMuscles session={session} />
 
       <Card hero>
-        <ol className="divide-line flex flex-col divide-y-2">
+        <ol className="divide-line/20 flex flex-col divide-y">
           {session.exercises.map((ex) => (
-            <li key={ex.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
-              <span className="font-bold">{ex.name}</span>
-              <span className="shrink-0 text-xs">
-                {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
-                {ex.timed ? ' s' : ''}
-                {ex.perSide ? ' /côté' : ''} · récup {ex.restSec} s
+            <li key={ex.id} className="flex items-center gap-3 py-2.5 text-sm">
+              <ExerciseThumb exerciseId={ex.id} />
+              <span className="min-w-0 flex-1">
+                <span className="block leading-tight font-bold">{ex.name}</span>
+                <span className="mt-0.5 block text-xs">
+                  {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
+                  {ex.timed ? ' s' : ''}
+                  {ex.perSide ? ' /côté' : ''} · récup {ex.restSec} s
+                </span>
               </span>
             </li>
           ))}

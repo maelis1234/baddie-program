@@ -1,11 +1,11 @@
 /**
- * Comment se placer avant de commencer chaque exercice : 3 étapes courtes,
- * dans l'ordre où on les fait. Le geste lui-même est dans le conseil (tip).
+ * Comment se placer avant de commencer chaque exercice : 2 ou 3 étapes courtes,
+ * dans l'ordre où on les fait. Le réglage de la machine et la respiration sont dans coaching.ts,
+ * le geste lui-même dans le conseil (tip).
  */
 export const EXERCISE_SETUP: Record<string, string[]> = {
   // Dos
   'tirage-vertical': [
-    'Règle le boudin pour qu’il bloque le haut de tes cuisses, pieds à plat.',
     'Attrape la barre un peu plus large que tes épaules, paumes vers l’avant.',
     'Assieds-toi le buste droit, légèrement penché en arrière, poitrine sortie.',
   ],
@@ -25,23 +25,19 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Redresse le buste bien droit, épaules basses, sans te pencher en arrière.',
   ],
   'tirage-vertical-serre': [
-    'Mets la poignée en triangle ou une barre étroite, puis règle le boudin sur tes cuisses.',
     'Mains rapprochées, paumes face à face ou vers toi.',
     'Buste droit, légèrement penché en arrière, poitrine sortie.',
   ],
   'rowing-machine': [
-    'Règle le siège pour que les poignées arrivent à hauteur du bas de la poitrine.',
     'Poitrine collée contre l’appui, pieds à plat au sol.',
     'Attrape les poignées, bras tendus, épaules basses.',
   ],
   // Épaules
   'developpe-epaules': [
-    'Règle le dossier du banc à la verticale (ou presque) et assieds-toi au fond.',
     'Pose les haltères sur tes cuisses, puis monte-les à hauteur des épaules.',
     'Coudes un peu vers l’avant, paumes vers l’avant, dos collé au dossier.',
   ],
   'developpe-epaules-machine': [
-    'Règle le siège pour que les poignées soient à hauteur des épaules.',
     'Dos bien calé contre le dossier, pieds à plat.',
     'Attrape les poignées, coudes sous les mains.',
   ],
@@ -51,7 +47,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Penche-toi très légèrement vers l’avant, épaules basses, coudes à peine fléchis.',
   ],
   'elevations-laterales-poulie': [
-    'Règle la poulie tout en bas et mets la poignée simple.',
     'Mets-toi de profil, la poulie à côté de toi, et attrape la poignée avec la main la plus éloignée.',
     'Le câble passe devant ton corps, l’autre main tient la machine pour la stabilité.',
   ],
@@ -61,7 +56,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Les haltères pendent sous tes jambes, paumes face à face, coudes légèrement fléchis.',
   ],
   'oiseau-machine': [
-    'Règle les poignées vers l’arrière et le siège pour qu’elles arrivent à hauteur d’épaules.',
     'Assieds-toi face au dossier, poitrine collée contre lui.',
     'Attrape les poignées bras presque tendus.',
   ],
@@ -72,12 +66,10 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Serre les omoplates et garde-les collées au banc, haltères au-dessus de la poitrine.',
   ],
   'developpe-incline': [
-    'Règle le dossier à 30° environ (2 ou 3 crans), pas plus.',
     'Allonge-toi avec les haltères sur les cuisses, puis amène-les contre le haut de la poitrine.',
     'Pieds à plat, omoplates serrées, bas du dos légèrement creusé.',
   ],
   'chest-press-machine': [
-    'Règle le siège pour que les poignées soient à hauteur du milieu de la poitrine.',
     'Dos et tête collés au dossier, pieds à plat.',
     'Attrape les poignées, omoplates serrées, coudes un peu sous les épaules.',
   ],
@@ -87,7 +79,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Fléchis un peu les coudes et garde cet angle pendant toute la série.',
   ],
   'pec-deck': [
-    'Règle le siège pour que les poignées arrivent à hauteur de poitrine.',
     'Dos collé au dossier, pieds à plat.',
     'Attrape les poignées, coudes légèrement fléchis, épaules basses.',
   ],
@@ -108,7 +99,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Colle les coudes contre tes côtes, épaules basses.',
   ],
   'curl-poulie': [
-    'Règle la poulie tout en bas et mets la barre droite ou la corde.',
     'Debout face à la machine, à un petit pas, pieds largeur de hanches.',
     'Bras tendus, coudes collés au corps, paumes vers le haut.',
   ],
@@ -123,7 +113,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Garde les coudes pointés vers le plafond.',
   ],
   'extension-triceps-poulie': [
-    'Règle la poulie tout en haut et mets la corde ou la barre.',
     'Debout face à la machine, buste légèrement penché vers l’avant.',
     'Coudes collés au corps, avant-bras à l’horizontale au départ.',
   ],
@@ -134,12 +123,10 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Pieds à plat, écartés largeur de hanches, assez loin pour avoir les tibias verticaux en haut.',
   ],
   'hip-thrust-smith': [
-    'Place le banc derrière la Smith, perpendiculaire à la barre.',
     'Haut du dos contre le banc, barre sur le pli des hanches avec un coussin.',
     'Pieds à plat largeur de hanches, puis déverrouille la barre en tournant les poignets.',
   ],
   'pont-fessier-machine': [
-    'Règle l’appui pour qu’il tombe sur le pli des hanches.',
     'Haut du dos contre le dossier, pieds à plat sur la plateforme.',
     'Pieds largeur de hanches, tibias verticaux quand tu es en haut.',
   ],
@@ -149,22 +136,18 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Déverrouille les sécurités, jambes presque tendues sans bloquer les genoux.',
   ],
   'kickback-fessier': [
-    'Mets la sangle de cheville sur la poulie basse et attache-la à une cheville.',
     'Face à la machine, tiens-la à deux mains, buste légèrement penché.',
     'Jambe d’appui un peu fléchie, abdos serrés.',
   ],
   'kickback-machine': [
-    'Règle l’appui pour qu’il soit sous le pied ou derrière la cheville.',
     'Avant-bras ou mains sur les poignées, dos plat.',
     'Jambe d’appui légèrement fléchie, abdos serrés.',
   ],
   abducteur: [
-    'Règle l’écartement de départ pour que les jambes soient presque serrées.',
     'Assieds-toi au fond, dos collé au dossier.',
     'Pose l’extérieur des genoux contre les coussins, attrape les poignées.',
   ],
   'abduction-poulie': [
-    'Mets la sangle de cheville sur la poulie basse et attache-la à la cheville la plus éloignée.',
     'Mets-toi de profil, la machine à côté de toi, une main dessus.',
     'Debout bien droite, jambe d’appui légèrement fléchie.',
   ],
@@ -180,7 +163,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Déverrouille les sécurités, jambes presque tendues sans bloquer les genoux.',
   ],
   'squat-smith': [
-    'Règle la barre à hauteur des épaules et passe dessous.',
     'Barre posée sur le haut du dos, pas sur la nuque, mains un peu plus larges que les épaules.',
     'Pieds légèrement devant toi, largeur de hanches, puis déverrouille en tournant les poignets.',
   ],
@@ -200,9 +182,8 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Déverrouille les sécurités. Si tes genoux tirent, remonte un peu les pieds.',
   ],
   'leg-extension': [
-    'Règle le dossier pour que le pli de tes genoux soit au bord du siège.',
-    'Aligne tes genoux avec l’axe de rotation de la machine (souvent un point rouge).',
-    'Le boudin se place juste au-dessus des chevilles. Tiens les poignées.',
+    'Assieds-toi au fond, dos contre le dossier, et tiens les poignées.',
+    'Vérifie que tes genoux sont alignés avec l’axe de rotation de la machine (souvent un point rouge).',
   ],
   // Ischios
   'souleve-jambes-tendues': [
@@ -216,7 +197,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Genoux légèrement fléchis, épaules en arrière, dos droit.',
   ],
   'leg-curl': [
-    'Règle le dossier pour que tes genoux soient alignés avec l’axe de la machine.',
     'Le boudin du bas se place juste au-dessus des talons.',
     'Baisse le boudin du haut sur tes cuisses, puis tiens les poignées.',
   ],
@@ -227,23 +207,19 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
   ],
   // Intérieur des cuisses
   'hip-adductor': [
-    'Règle l’écartement de départ pour sentir un étirement léger, sans douleur.',
     'Assieds-toi au fond, dos collé au dossier.',
     'Pose l’intérieur des genoux contre les coussins, attrape les poignées.',
   ],
   'adduction-poulie': [
-    'Mets la sangle de cheville sur la poulie basse et attache-la à la cheville la plus proche.',
     'Mets-toi de profil, la machine à côté de toi, et écarte-toi d’un pas.',
     'Debout bien droite, une main sur la machine, jambe d’appui légèrement fléchie.',
   ],
   // Abdos
   'crunch-machine': [
-    'Règle le siège pour que les poignées arrivent à hauteur des épaules.',
     'Cale tes pieds sous les boudins, dos contre le dossier.',
     'Attrape les poignées, coudes vers l’avant.',
   ],
   'crunch-poulie': [
-    'Mets la corde sur la poulie haute.',
     'À genoux face à la machine, sur un tapis, à un petit pas.',
     'Tiens la corde de chaque côté de la tête, hanches au-dessus des genoux.',
   ],
