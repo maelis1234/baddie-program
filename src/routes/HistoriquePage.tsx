@@ -16,6 +16,7 @@ import { formatDuration } from '../lib/workout'
 import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { SwipeRow } from '../components/SwipeRow'
 import { useLongPress } from '../lib/hooks'
 import { cancelWorkout } from '../db/workouts'
 
@@ -47,7 +48,7 @@ export function HistoriquePage() {
         </p>
         {data.length > 0 && (
           <p className="mt-1 text-[11px] opacity-70">
-            Reste appuyée sur une ligne pour la supprimer.
+            Glisse une ligne vers la gauche, ou reste appuyée dessus, pour la supprimer.
           </p>
         )}
       </header>
@@ -130,24 +131,26 @@ function KoreItem({ id, date }: { id: number; date: number }) {
   const [confirming, setConfirming] = useState(false)
   const press = useLongPress(() => setConfirming(true))
   return (
-    <li className="border-line bg-surface rounded-card border-2 text-xs">
-      <div
-        {...press}
-        className={`flex items-center justify-between gap-3 px-3 py-2.5 ${pressable}`}
-      >
-        <span>
-          <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
-          {formatDay(date)}
-        </span>
-        <span className="font-bold">Lagree</span>
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="sr-only focus:not-sr-only"
+    <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
+      <SwipeRow actionLabel="Supprimer" onAction={() => void db.kore.delete(id)}>
+        <div
+          {...press}
+          className={`flex items-center justify-between gap-3 px-3 py-2.5 ${pressable}`}
         >
-          Supprimer ce cours
-        </button>
-      </div>
+          <span>
+            <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
+            {formatDay(date)}
+          </span>
+          <span className="font-bold">Lagree</span>
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="sr-only focus:not-sr-only"
+          >
+            Supprimer ce cours
+          </button>
+        </div>
+      </SwipeRow>
       {confirming && (
         <ConfirmRemove
           label="Supprimer ce cours ?"
@@ -173,30 +176,35 @@ function SeanceItem({
   const session = getSession(entry.workout.sessionId)
   const duration = (entry.workout.endedAt ?? entry.date) - entry.workout.startedAt
   return (
-    <li className="border-line bg-surface rounded-card border-2 text-xs">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        {...press}
-        className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left ${pressable}`}
+    <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
+      <SwipeRow
+        actionLabel="Supprimer"
+        onAction={() => void cancelWorkout(entry.workout.id as number)}
       >
-        <span>
-          <span className="block">{formatDay(entry.date)}</span>
-          <strong className="block text-sm">
-            Séance {session.id} {session.emoji} {session.title}
-          </strong>
-          {formatDuration(duration)} · {entry.sets.length} série
-          {entry.sets.length > 1 ? 's' : ''}
-          {entry.workout.cardioMinutes ? ` · cardio ${entry.workout.cardioMinutes} min` : ''}
-          {entry.workout.effort && (
-            <span className="mt-1 block font-bold">{effortLabel(entry.workout.effort)}</span>
-          )}
-        </span>
-        <span aria-hidden className="text-sm font-black">
-          {open ? '✕' : '›'}
-        </span>
-      </button>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          {...press}
+          className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left ${pressable}`}
+        >
+          <span>
+            <span className="block">{formatDay(entry.date)}</span>
+            <strong className="block text-sm">
+              Séance {session.id} {session.emoji} {session.title}
+            </strong>
+            {formatDuration(duration)} · {entry.sets.length} série
+            {entry.sets.length > 1 ? 's' : ''}
+            {entry.workout.cardioMinutes ? ` · cardio ${entry.workout.cardioMinutes} min` : ''}
+            {entry.workout.effort && (
+              <span className="mt-1 block font-bold">{effortLabel(entry.workout.effort)}</span>
+            )}
+          </span>
+          <span aria-hidden className="text-sm font-black">
+            {open ? '✕' : '›'}
+          </span>
+        </button>
+      </SwipeRow>
       <button
         type="button"
         onClick={() => setConfirming(true)}
