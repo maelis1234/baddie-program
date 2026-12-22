@@ -9,6 +9,8 @@ import { SKINS, useSkin } from '../lib/skin'
 import { Card, PrimaryButton, SecondaryButton } from '../components/ui'
 import { applyUpdate, buildLabel, checkForUpdate, useUpdateAvailable } from '../lib/pwa'
 import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
+import { startingWeight } from '../data/startingWeights'
+import { playRestEnd, setSoundEnabled, useSoundEnabled } from '../lib/sound'
 import { formatKg } from '../lib/workout'
 import type { SessionId } from '../data/types'
 
@@ -22,6 +24,7 @@ export function ReglagesPage() {
   const settings = useLiveQuery(() => db.machineSettings.toArray())
   const { preference, setPreference } = useTheme()
   const { skin, setSkin } = useSkin()
+  const sound = useSoundEnabled()
   const fileInput = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<string>()
   const [filter, setFilter] = useState<SessionId>()
@@ -127,6 +130,9 @@ export function ReglagesPage() {
                         <strong className="text-sm">{ex.name}</strong>
                         <br />
                         {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
+                        {s?.availableWeights?.length
+                          ? ` · ⚖️ ${s.availableWeights.length} poids`
+                          : ''}
                         {s?.note ? <span className="block opacity-70">📝 {s.note}</span> : null}
                         {savedId === ex.id && (
                           <span role="status" className="block font-black">
@@ -135,11 +141,17 @@ export function ReglagesPage() {
                         )}
                       </span>
                       <strong className="shrink-0 text-sm">
-                        {ex.bodyweight
-                          ? 'PDC'
-                          : s?.currentWeightKg !== undefined
-                            ? formatKg(s.currentWeightKg)
-                            : '—'}{' '}
+                        {ex.bodyweight ? (
+                          'PDC'
+                        ) : s?.currentWeightKg ? (
+                          formatKg(s.currentWeightKg)
+                        ) : startingWeight(ex.id) !== undefined ? (
+                          <span className="font-normal opacity-70">
+                            ≈ {formatKg(startingWeight(ex.id)!)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}{' '}
                         {open ? '✕' : '✏️'}
                       </strong>
                     </button>
@@ -204,6 +216,28 @@ export function ReglagesPage() {
             </button>
           ))}
         </div>
+      </Card>
+
+      <Card className="flex items-center justify-between gap-3 p-3!">
+        <div>
+          <h2 className="text-sm">Son de fin de récup 🔔</h2>
+          <p className="text-[11px]">Un petit carillon quand c’est reparti.</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={sound}
+          aria-label="Son de fin de récup"
+          onClick={() => {
+            setSoundEnabled(!sound)
+            if (!sound) playRestEnd()
+          }}
+          className={`border-line rounded-button shrink-0 border-2 px-3 py-1.5 text-xs font-bold ${
+            sound ? 'bg-primary text-on-accent' : 'bg-surface'
+          }`}
+        >
+          {sound ? 'Activé' : 'Coupé'}
+        </button>
       </Card>
 
       <Card className="flex flex-col gap-2 p-3!">

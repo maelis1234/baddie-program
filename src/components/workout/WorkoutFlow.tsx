@@ -82,7 +82,7 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 px-5 pt-6 pb-6">
+    <div className="flex flex-1 flex-col gap-4 px-5 pt-6 pb-[max(24px,env(safe-area-inset-bottom))]">
       {screen}
       <CancelButton workoutId={workout.id as number} />
     </div>

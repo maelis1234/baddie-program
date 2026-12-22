@@ -2,9 +2,15 @@ import { useState } from 'react'
 import type { MachineSetting, SetLog, Workout } from '../../db/db'
 import type { Exercise } from '../../data/types'
 import { alternativesFor, originalOf, workoutSession } from '../../data/alternatives'
-import { getSession } from '../../data/program'
+import { EXERCISE_ZONE, getSession } from '../../data/program'
+import { MUSCLE_LABEL, exerciseMuscleMap, musclesOf } from '../../data/muscles'
+import { setupOf } from '../../data/setup'
+import { breathingOf, machineAdjustOf } from '../../data/coaching'
+import { needsWarmup, warmupKey, warmupSets } from '../../lib/warmup'
+import { BodyMap, BodyMapLegend } from '../BodyMap'
 import { logSet, removeSet, swapExercise, updateSet, updateWorkout } from '../../db/workouts'
 import {
+  formatKg,
   formatSetResult,
   isExerciseDone,
   repsLabel,
@@ -15,7 +21,10 @@ import {
 import { Stepper } from '../Stepper'
 import { MachineSettingsEditor } from '../MachineSettingsEditor'
 import { HoldTimer } from '../HoldTimer'
-import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
+import { Card, PrimaryButton, SecondaryButton } from '../ui'
+import { Sheet } from '../Sheet'
+import { unlockSound } from '../../lib/sound'
+import { ExercisePhoto } from './ExercisePhoto'
 
 function repsLabelFor(exercise: Exercise) {
   const unit = exercise.timed ? 'Secondes' : 'Répétitions'
@@ -96,16 +105,11 @@ export function ExerciseStep({
       </nav>
 
       <NormalCard workout={workout} exercise={exercise} done={done} last={last} setting={setting} />
-
-      {exercise.tip && (
-        <Card>
-          <p className="text-[13px] font-black">💡 Technique</p>
-          <p className="mt-1 text-xs">{exercise.tip}</p>
-        </Card>
-      )}
     </div>
   )
 }
+
+type Panel = 'placement' | 'reglages' | 'remplacer' | 'muscles'
 
 function ExerciseHeader({
   workout,
@@ -118,91 +122,163 @@ function ExerciseHeader({
   setting?: MachineSetting
   doneCount: number
 }) {
-  const [editing, setEditing] = useState(false)
-  const [swapping, setSwapping] = useState(false)
+  const [panel, setPanel] = useState<Panel>()
+  const close = () => setPanel(undefined)
+  const muscles = musclesOf(exercise.id)
+  const setup = setupOf(exercise.id)
+  const adjust = machineAdjustOf(exercise.id)
+  const breathing = breathingOf(exercise.id)
   const originalId = originalOf(workout, exercise.id)
   const swapped = originalId !== exercise.id
   const original = getSession(workout.sessionId).exercises.find((e) => e.id === originalId)
   const options = alternativesFor(originalId)
+  const pills: { id: Panel; label: string; show: boolean }[] = [
+    {
+      id: 'placement',
+      label: '📍 Se placer',
+      show: setup.length > 0 || adjust.length > 0 || !!exercise.tip,
+    },
+    {
+      id: 'reglages',
+      label: setting?.settings ? `🎛️ ${setting.settings}` : '🎛️ Réglages',
+      show: !exercise.bodyweight,
+    },
+    { id: 'muscles', label: '🎯 Muscles', show: muscles.primary.length > 0 },
+    { id: 'remplacer', label: swapped ? '🔄 Remplacé' : '🔄 Remplacer', show: options.length > 0 },
+  ]
   return (
     <div>
-      <h2 className="text-lg leading-tight">{exercise.name}</h2>
-      <p className="mt-0.5 text-xs">
+      <div className="flex items-center gap-3">
+        <ExercisePhoto exerciseId={exercise.id} name={exercise.name} />
+        <h2 className="text-xl leading-tight">{exercise.name}</h2>
+      </div>
+      <p className="mt-1 text-xs">
         {repsLabel(exercise)} · récup{' '}
         {exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}
         {exercise.light ? ' · léger 🪶' : ''}
+        {muscles.primary.length > 0 &&
+          ` · ${muscles.primary.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}`}
       </p>
-      {!exercise.bodyweight && (
-        <button
-          type="button"
-          aria-expanded={editing}
-          onClick={() => setEditing(!editing)}
-          className="border-line bg-bg mt-2 inline-block rounded-full border-2 px-2.5 py-0.5 text-left text-[11px] font-bold"
-        >
-          🎛️ {setting?.settings || 'Noter mes réglages'} {editing ? '✕' : '✏️'}
-        </button>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {pills
+          .filter((p) => p.show)
+          .map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPanel(p.id)}
+              className="border-line/40 bg-surface max-w-48 shrink-0 truncate rounded-full border px-2.5 py-1 text-[11px] font-bold"
+            >
+              {p.label}
+            </button>
+          ))}
+      </div>
+
+      {panel === 'placement' && (
+        <Sheet title="📍 Avant de commencer" onClose={close}>
+          <div className="divide-line/20 flex flex-col divide-y text-sm">
+            {adjust.length > 0 && (
+              <section className="pb-3">
+                <h3 className="text-sm font-black">🎛️ Régler la machine</h3>
+                <ul className="mt-1.5 flex list-disc flex-col gap-1.5 pl-5">
+                  {adjust.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {setup.length > 0 && (
+              <section className="py-3">
+                <h3 className="text-sm font-black">📍 Bien se placer</h3>
+                <ol className="mt-1.5 flex list-decimal flex-col gap-1.5 pl-5">
+                  {setup.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {breathing && (
+              <section className="py-3">
+                <h3 className="text-sm font-black">🌬️ Respirer</h3>
+                <p className="mt-1.5">{breathing}</p>
+              </section>
+            )}
+            {exercise.tip && (
+              <section className="pt-3">
+                <h3 className="text-sm font-black">💡 Pendant le mouvement</h3>
+                <p className="mt-1.5">{exercise.tip}</p>
+              </section>
+            )}
+          </div>
+        </Sheet>
       )}
-      {options.length > 0 && (
-        <button
-          type="button"
-          aria-expanded={swapping}
-          onClick={() => setSwapping(!swapping)}
-          className="border-line bg-bg mt-2 ml-2 inline-block rounded-full border-2 px-2.5 py-0.5 text-left text-[11px] font-bold"
-        >
-          🔄 {swapped ? 'Remplacé' : 'Machine prise ?'} {swapping ? '✕' : ''}
-        </button>
+      {panel === 'reglages' && (
+        <Sheet title="🎛️ Réglages de la machine" onClose={close}>
+          <MachineSettingsEditor
+            exercise={exercise}
+            setting={setting}
+            showWeight={false}
+            onSaved={close}
+          />
+        </Sheet>
       )}
-      {swapping && (
-        <div className="border-line rounded-card mt-3 flex flex-col gap-2 border-2 p-3 text-xs">
+      {panel === 'muscles' && (
+        <Sheet title="🎯 Muscles travaillés" onClose={close}>
+          <p className="text-sm">
+            <span className="font-black">
+              {muscles.primary.map((m) => MUSCLE_LABEL[m]).join(', ')}
+            </span>
+            {muscles.secondary.length > 0 &&
+              ` · aide : ${muscles.secondary.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}`}
+          </p>
+          <BodyMap map={exerciseMuscleMap(exercise.id)} className="mx-auto mt-3 max-w-64" />
+          <BodyMapLegend />
+        </Sheet>
+      )}
+      {panel === 'remplacer' && (
+        <Sheet title="🔄 Machine prise ?" onClose={close}>
           {doneCount > 0 ? (
-            <p>
+            <p className="text-sm">
               Tu as déjà fait {doneCount} série{doneCount > 1 ? 's' : ''} sur cet exercice :
               termine-le, ou annule ces séries pour le remplacer.
             </p>
           ) : (
-            <>
+            <div className="flex flex-col gap-2 text-sm">
               <p className="font-bold">Remplace {swapped ? original?.name : exercise.name} par :</p>
-              {options
-                .filter((o) => o.id !== exercise.id)
-                .map((o) => (
-                  <button
-                    key={o.id}
-                    type="button"
-                    onClick={() => {
-                      void swapExercise(workout, originalId, o.id)
-                      setSwapping(false)
-                    }}
-                    className="border-line bg-surface rounded-button border-2 px-3 py-2 text-left font-bold"
-                  >
-                    {o.name}
-                  </button>
-                ))}
+              <ul className="divide-line/20 flex flex-col divide-y">
+                {options
+                  .filter((o) => o.id !== exercise.id)
+                  .map((o) => (
+                    <li key={o.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void swapExercise(workout, originalId, o.id)
+                          close()
+                        }}
+                        className="flex w-full justify-between py-2.5 text-left font-bold"
+                      >
+                        {o.name} <span aria-hidden>›</span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
               {swapped && original && (
                 <button
                   type="button"
                   onClick={() => {
                     void swapExercise(workout, originalId, undefined)
-                    setSwapping(false)
+                    close()
                   }}
                   className="self-start font-bold underline underline-offset-2"
                 >
                   Revenir à {original.name}
                 </button>
               )}
-              <p className="opacity-80">Sa progression est suivie à part dans Progrès.</p>
-            </>
+              <p className="text-xs opacity-80">Sa progression est suivie à part dans Progrès.</p>
+            </div>
           )}
-        </div>
-      )}
-      {editing && (
-        <div className="border-line rounded-card mt-3 border-2 p-3">
-          <MachineSettingsEditor
-            exercise={exercise}
-            setting={setting}
-            showWeight={false}
-            onSaved={() => setEditing(false)}
-          />
-        </div>
+        </Sheet>
       )}
     </div>
   )
@@ -221,7 +297,13 @@ function NormalCard({
   last: SetLog[]
   setting?: MachineSetting
 }) {
-  const suggestion = suggestSet(exercise, done, last, setting?.currentWeightKg)
+  const suggestion = suggestSet(
+    exercise,
+    done,
+    last,
+    setting?.currentWeightKg,
+    setting?.availableWeights,
+  )
   // Les valeurs repartent de la suggestion à chaque nouvelle série (clé = nombre de séries).
   return (
     <SetForm
@@ -269,14 +351,31 @@ function SetForm({
         doneCount={done.length}
       />
 
-      {lastLine && !holding && (
-        <Tip>
-          ✨ {lastLine}
-          {shouldIncrease(exercise, last) && !exercise.bodyweight ? '. Monte d’un cran !' : ''}
-        </Tip>
+      {!lastLine && !exercise.bodyweight && !setting?.currentWeightKg && initial.weightKg > 0 && (
+        <p className="text-xs">
+          🌱 Première fois : je te propose {formatKg(initial.weightKg)} pour commencer
+          {/haltère/i.test(exercise.name) ? ' (par haltère)' : ''}. Si les dernières répétitions
+          sont faciles, monte d’un cran.
+        </p>
       )}
 
-      <ol className="divide-line flex flex-col divide-y-2 text-base">
+      {lastLine && !holding && (
+        <p className="text-xs">
+          ✨ {lastLine}
+          {shouldIncrease(exercise, last) && !exercise.bodyweight ? '. Monte d’un cran !' : ''}
+        </p>
+      )}
+
+      {done.length === 0 && !holding && (
+        <WarmupSets
+          workout={workout}
+          exercise={exercise}
+          workingKg={weightKg}
+          available={setting?.availableWeights}
+        />
+      )}
+
+      <ol className="divide-line/20 flex flex-col divide-y text-base">
         {Array.from({ length: exercise.sets }, (_, i) => {
           const s = done[i]
           const current = i === done.length
@@ -287,6 +386,7 @@ function SetForm({
                   exercise={exercise}
                   set={s}
                   index={i}
+                  values={setting?.availableWeights}
                   onClose={() => setEditingIndex(undefined)}
                 />
               </li>
@@ -336,6 +436,7 @@ function SetForm({
                   label="Charge (kg)"
                   value={weightKg}
                   step={WEIGHT_STEP_KG}
+                  values={setting?.availableWeights}
                   onChange={setWeight}
                 />
               )}
@@ -355,13 +456,14 @@ function SetForm({
           {!holding && (
             <PrimaryButton
               className="mt-auto py-4! text-lg!"
-              onClick={() =>
-                logSet(
+              onClick={() => {
+                unlockSound()
+                void logSet(
                   workout,
                   { exerciseId: exercise.id, weightKg: exercise.bodyweight ? 0 : weightKg, reps },
                   exercise.restSec,
                 )
-              }
+              }}
             >
               Série validée ✓
             </PrimaryButton>
@@ -372,16 +474,81 @@ function SetForm({
   )
 }
 
+/** Séries légères avant les vraies séries, à cocher. Elles ne comptent pas dans les progrès. */
+function WarmupSets({
+  workout,
+  exercise,
+  workingKg,
+  available,
+}: {
+  workout: Workout
+  exercise: Exercise
+  workingKg: number
+  available?: number[]
+}) {
+  const session = workoutSession(workout)
+  const zoneOf = (id: string) => EXERCISE_ZONE[originalOf(workout, id)]
+  if (!needsWarmup(session.exercises, exercise.id, zoneOf)) return null
+  const sets = warmupSets(workingKg, available)
+  if (sets.length === 0) return null
+  const checked = new Set(workout.warmupDone ?? [])
+  const toggle = (key: string) => {
+    const next = new Set(checked)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    void updateWorkout(workout.id as number, { warmupDone: [...next] })
+  }
+  return (
+    <div className="border-line/20 border-y py-2">
+      <p className="text-xs font-black">Échauffement 🔥</p>
+      <ul className="mt-1 flex flex-col">
+        {sets.map((w, i) => {
+          const key = warmupKey(exercise.id, i)
+          const isDone = checked.has(key)
+          return (
+            <li key={key}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={isDone}
+                onClick={() => toggle(key)}
+                className="flex w-full items-center justify-between py-1.5 text-left text-sm"
+              >
+                <span className={isDone ? 'line-through opacity-60' : ''}>
+                  {w.reps} × {w.weightKg ? formatKg(w.weightKg) : 'très léger'}
+                </span>
+                <span
+                  aria-hidden
+                  className={`border-line rounded-button flex size-6 items-center justify-center border-2 text-xs font-black ${
+                    isDone ? 'bg-primary text-on-accent' : 'bg-surface'
+                  }`}
+                >
+                  {isDone ? '✓' : ''}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-[11px] opacity-80">
+        Léger, pour préparer tes muscles. Pas compté dans tes progrès.
+      </p>
+    </div>
+  )
+}
+
 /** Corriger ou supprimer une série déjà validée. */
 function SetEditor({
   exercise,
   set,
   index,
+  values,
   onClose,
 }: {
   exercise: Exercise
   set: SetLog
   index: number
+  values?: number[]
   onClose: () => void
 }) {
   const [weightKg, setWeight] = useState(set.weightKg)
@@ -395,6 +562,7 @@ function SetEditor({
             label="Charge (kg)"
             value={weightKg}
             step={WEIGHT_STEP_KG}
+            values={values}
             onChange={setWeight}
           />
         )}

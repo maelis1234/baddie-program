@@ -35,9 +35,9 @@ export async function logSet(
   await db.transaction('rw', db.workouts, db.sets, db.machineSettings, async () => {
     const saved = await db.machineSettings.get(set.exerciseId)
     await db.machineSettings.put({
+      ...saved,
       exerciseId: set.exerciseId,
       settings: saved?.settings ?? '',
-      note: saved?.note,
       currentWeightKg: set.weightKg,
       updatedAt: Date.now(),
     })
@@ -99,13 +99,19 @@ export async function toggleCardio(workout: Workout) {
 /** Enregistre les réglages machine d'un exercice (texte libre, charge, note). */
 export async function saveMachineSetting(
   exerciseId: string,
-  values: { settings: string; currentWeightKg?: number; note?: string },
+  values: {
+    settings: string
+    currentWeightKg?: number
+    note?: string
+    availableWeights?: number[]
+  },
 ) {
   await db.machineSettings.put({
     exerciseId,
     settings: values.settings.trim(),
     currentWeightKg: values.currentWeightKg,
     note: values.note?.trim() || undefined,
+    availableWeights: values.availableWeights?.length ? values.availableWeights : undefined,
     updatedAt: Date.now(),
   })
 }
@@ -169,4 +175,14 @@ export async function swapExercise(
 /** Note d'effort de la séance (1 à 5). Toucher la même note l'enlève. */
 export async function saveWorkoutEffort(id: number, effort: number | undefined) {
   await db.workouts.update(id, { effort })
+}
+
+/** Remplace la photo d'exemple par celle de sa machine. */
+export async function saveMachinePhoto(exerciseId: string, dataUrl: string) {
+  await db.photos.put({ exerciseId, dataUrl, updatedAt: Date.now() })
+}
+
+/** Revient à la photo d'exemple. */
+export async function deleteMachinePhoto(exerciseId: string) {
+  await db.photos.delete(exerciseId)
 }

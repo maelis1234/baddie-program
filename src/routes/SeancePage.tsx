@@ -5,6 +5,7 @@ import { PROGRAM, getSession } from '../data/program'
 import { nextSessionId } from '../lib/schedule'
 import { Card, PrimaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { SessionMuscles } from '../components/SessionMuscles'
 import { WorkoutFlow } from '../components/workout/WorkoutFlow'
 import { getActiveWorkout, startWorkout } from '../db/workouts'
 
@@ -54,6 +55,8 @@ export function SeancePage() {
       </header>
 
       <PrimaryButton onClick={() => startWorkout(session.id)}>Commencer la séance 💪</PrimaryButton>
+
+      <SessionMuscles session={session} />
 
       <Card hero>
         <ol className="divide-line flex flex-col divide-y-2">

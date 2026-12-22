@@ -1,4 +1,4 @@
-import { TABLE_NAMES, type BaddieDB, type TableName } from './db'
+import { OPTIONAL_TABLES, TABLE_NAMES, type BaddieDB, type TableName } from './db'
 
 export const BACKUP_VERSION = 1
 
@@ -30,7 +30,10 @@ export function isBackup(value: unknown): value is Backup {
     typeof v.version === 'number' &&
     typeof v.tables === 'object' &&
     v.tables !== null &&
-    TABLE_NAMES.every((name) => Array.isArray((v.tables as Record<string, unknown>)[name]))
+    TABLE_NAMES.every((name) => {
+      const rows = (v.tables as Record<string, unknown>)[name]
+      return Array.isArray(rows) || (rows === undefined && OPTIONAL_TABLES.includes(name))
+    })
   )
 }
 
@@ -47,7 +50,7 @@ export async function importData(database: BaddieDB, backup: unknown): Promise<v
     for (const name of TABLE_NAMES) {
       const table = database.table(name)
       await table.clear()
-      await table.bulkPut(backup.tables[name])
+      await table.bulkPut(backup.tables[name] ?? [])
     }
   })
 }
