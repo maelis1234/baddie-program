@@ -1,3 +1,5 @@
+import { stepWeight } from '../lib/weights'
+
 export function Stepper({
   label,
   value,
@@ -6,6 +8,7 @@ export function Stepper({
   format = (v) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }),
   onChange,
   size = 'md',
+  values,
 }: {
   label: string
   value: number
@@ -15,7 +18,12 @@ export function Stepper({
   onChange: (value: number) => void
   /** lg : pendant la séance, pour lire les chiffres de loin. */
   size?: 'md' | 'lg'
+  /** Valeurs possibles (poids d'une machine) : − et + sautent de l'une à l'autre. */
+  values?: number[]
 }) {
+  const list = values?.length ? values : undefined
+  const down = list ? stepWeight(value, -1, list) : Math.max(min, value - step)
+  const up = list ? stepWeight(value, 1, list) : value + step
   const lg = size === 'lg'
   const btn = `border-line bg-surface flex items-center justify-center rounded-button border-2 font-black active:bg-primary-light disabled:opacity-40 ${
     lg ? 'size-11 text-2xl' : 'size-7 text-base'
@@ -32,8 +40,8 @@ export function Stepper({
           type="button"
           className={btn}
           aria-label={`${label} : moins`}
-          disabled={value - step < min}
-          onClick={() => onChange(Math.max(min, value - step))}
+          disabled={list ? down >= value : value - step < min}
+          onClick={() => onChange(down)}
         >
           −
         </button>
@@ -47,7 +55,8 @@ export function Stepper({
           type="button"
           className={btn}
           aria-label={`${label} : plus`}
-          onClick={() => onChange(value + step)}
+          disabled={!!list && up <= value}
+          onClick={() => onChange(up)}
         >
           +
         </button>

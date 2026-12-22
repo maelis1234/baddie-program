@@ -1,8 +1,8 @@
 import type { Exercise, SessionTemplate } from '../data/types'
 import type { SetLog } from '../db/db'
+import { snapWeight, stepWeight } from './weights'
 
-/** Pas de réglage de la charge, pour tous les exercices. */
-export const WEIGHT_STEP_KG = 1
+export { WEIGHT_STEP_KG } from './weights'
 
 /** Nombre de séries déjà faites pour chaque exercice. */
 export function countSets(sets: SetLog[]): Map<string, number> {
@@ -57,6 +57,8 @@ export function suggestSet(
   doneThisWorkout: SetLog[],
   last: SetLog[],
   savedWeight?: number,
+  /** Poids qui existent vraiment sur la machine, s'ils sont notés. */
+  available?: number[],
 ): { weightKg: number; reps: number } {
   const previousInWorkout = doneThisWorkout.at(-1)
   if (previousInWorkout) {
@@ -66,7 +68,9 @@ export function suggestSet(
     return { weightKg: 0, reps: last.at(-1)?.reps ?? exercise.repsMin }
   }
   const lastWeight = last[0]?.weightKg ?? savedWeight ?? 0
-  const weightKg = shouldIncrease(exercise, last) ? lastWeight + WEIGHT_STEP_KG : lastWeight
+  const weightKg = shouldIncrease(exercise, last)
+    ? stepWeight(snapWeight(lastWeight, available), 1, available)
+    : snapWeight(lastWeight, available)
   return { weightKg, reps: exercise.repsMax }
 }
 

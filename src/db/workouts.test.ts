@@ -41,6 +41,21 @@ describe('séance en cours', () => {
     expect((await db.machineSettings.get('tirage-vertical'))?.currentWeightKg).toBe(25)
   })
 
+  it('garde les poids disponibles de la machine quand une série est validée', async () => {
+    await saveMachineSetting('tirage-vertical', {
+      settings: 'siège 4',
+      availableWeights: [5, 10, 15, 20, 25],
+    })
+    await startWorkout(1)
+    const w = (await getActiveWorkout())!
+    await logSet(w, { exerciseId: 'tirage-vertical', weightKg: 25, reps: 10 }, 90)
+    expect(await db.machineSettings.get('tirage-vertical')).toMatchObject({
+      settings: 'siège 4',
+      currentWeightKg: 25,
+      availableWeights: [5, 10, 15, 20, 25],
+    })
+  })
+
   it('passe au cardio quand toutes les séries sont faites', async () => {
     await startWorkout(2)
     let w = (await getActiveWorkout())!

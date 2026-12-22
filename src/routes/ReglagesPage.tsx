@@ -127,6 +127,9 @@ export function ReglagesPage() {
                         <strong className="text-sm">{ex.name}</strong>
                         <br />
                         {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
+                        {s?.availableWeights?.length
+                          ? ` · ⚖️ ${s.availableWeights.length} poids`
+                          : ''}
                         {s?.note ? <span className="block opacity-70">📝 {s.note}</span> : null}
                         {savedId === ex.id && (
                           <span role="status" className="block font-black">

@@ -61,6 +61,12 @@ describe('suggestSet', () => {
   it('utilise la charge des réglages la première fois', () => {
     expect(suggestSet(hackSquat, [], [], 30).weightKg).toBe(30)
   })
+
+  it('monte au poids suivant de la machine quand ses poids sont notés', () => {
+    expect(suggestSet(hackSquat, [], last, undefined, [35, 40, 45]).weightKg).toBe(45)
+    const harder = last.map((s, i) => (i === 3 ? { ...s, reps: 8 } : s))
+    expect(suggestSet(hackSquat, [], harder, undefined, [35, 40, 45]).weightKg).toBe(40)
+  })
 })
 
 describe('lastPerformance', () => {

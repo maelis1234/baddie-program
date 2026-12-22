@@ -2,9 +2,13 @@ import { useState } from 'react'
 import type { MachineSetting, SetLog, Workout } from '../../db/db'
 import type { Exercise } from '../../data/types'
 import { alternativesFor, originalOf, workoutSession } from '../../data/alternatives'
-import { getSession } from '../../data/program'
+import { EXERCISE_ZONE, getSession } from '../../data/program'
+import { MUSCLE_LABEL, exerciseMuscleMap, musclesOf } from '../../data/muscles'
+import { needsWarmup, warmupKey, warmupSets } from '../../lib/warmup'
+import { BodyMap, BodyMapLegend } from '../BodyMap'
 import { logSet, removeSet, swapExercise, updateSet, updateWorkout } from '../../db/workouts'
 import {
+  formatKg,
   formatSetResult,
   isExerciseDone,
   repsLabel,
@@ -120,6 +124,8 @@ function ExerciseHeader({
 }) {
   const [editing, setEditing] = useState(false)
   const [swapping, setSwapping] = useState(false)
+  const [showBody, setShowBody] = useState(false)
+  const muscles = musclesOf(exercise.id)
   const originalId = originalOf(workout, exercise.id)
   const swapped = originalId !== exercise.id
   const original = getSession(workout.sessionId).exercises.find((e) => e.id === originalId)
@@ -132,6 +138,28 @@ function ExerciseHeader({
         {exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}
         {exercise.light ? ' · léger 🪶' : ''}
       </p>
+      {muscles.primary.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={showBody}
+          onClick={() => setShowBody(!showBody)}
+          className="mt-1.5 block text-left text-xs"
+        >
+          🎯{' '}
+          <span className="font-black">
+            {muscles.primary.map((m) => MUSCLE_LABEL[m]).join(', ')}
+          </span>
+          {muscles.secondary.length > 0 &&
+            ` · aide : ${muscles.secondary.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}`}{' '}
+          <span className="underline underline-offset-2">{showBody ? 'masquer' : 'voir'}</span>
+        </button>
+      )}
+      {showBody && (
+        <div className="border-line rounded-card mt-3 border-2 p-3">
+          <BodyMap map={exerciseMuscleMap(exercise.id)} className="mx-auto max-w-64" />
+          <BodyMapLegend />
+        </div>
+      )}
       {!exercise.bodyweight && (
         <button
           type="button"
@@ -221,7 +249,13 @@ function NormalCard({
   last: SetLog[]
   setting?: MachineSetting
 }) {
-  const suggestion = suggestSet(exercise, done, last, setting?.currentWeightKg)
+  const suggestion = suggestSet(
+    exercise,
+    done,
+    last,
+    setting?.currentWeightKg,
+    setting?.availableWeights,
+  )
   // Les valeurs repartent de la suggestion à chaque nouvelle série (clé = nombre de séries).
   return (
     <SetForm
@@ -276,6 +310,15 @@ function SetForm({
         </Tip>
       )}
 
+      {done.length === 0 && !holding && (
+        <WarmupSets
+          workout={workout}
+          exercise={exercise}
+          workingKg={weightKg}
+          available={setting?.availableWeights}
+        />
+      )}
+
       <ol className="divide-line flex flex-col divide-y-2 text-base">
         {Array.from({ length: exercise.sets }, (_, i) => {
           const s = done[i]
@@ -287,6 +330,7 @@ function SetForm({
                   exercise={exercise}
                   set={s}
                   index={i}
+                  values={setting?.availableWeights}
                   onClose={() => setEditingIndex(undefined)}
                 />
               </li>
@@ -336,6 +380,7 @@ function SetForm({
                   label="Charge (kg)"
                   value={weightKg}
                   step={WEIGHT_STEP_KG}
+                  values={setting?.availableWeights}
                   onChange={setWeight}
                 />
               )}
@@ -372,16 +417,81 @@ function SetForm({
   )
 }
 
+/** Séries légères avant les vraies séries, à cocher. Elles ne comptent pas dans les progrès. */
+function WarmupSets({
+  workout,
+  exercise,
+  workingKg,
+  available,
+}: {
+  workout: Workout
+  exercise: Exercise
+  workingKg: number
+  available?: number[]
+}) {
+  const session = workoutSession(workout)
+  const zoneOf = (id: string) => EXERCISE_ZONE[originalOf(workout, id)]
+  if (!needsWarmup(session.exercises, exercise.id, zoneOf)) return null
+  const sets = warmupSets(workingKg, available)
+  if (sets.length === 0) return null
+  const checked = new Set(workout.warmupDone ?? [])
+  const toggle = (key: string) => {
+    const next = new Set(checked)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    void updateWorkout(workout.id as number, { warmupDone: [...next] })
+  }
+  return (
+    <div className="border-line bg-bg rounded-card border-2 px-3 py-2">
+      <p className="text-xs font-black">Échauffement 🔥</p>
+      <ul className="mt-1 flex flex-col">
+        {sets.map((w, i) => {
+          const key = warmupKey(exercise.id, i)
+          const isDone = checked.has(key)
+          return (
+            <li key={key}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={isDone}
+                onClick={() => toggle(key)}
+                className="flex w-full items-center justify-between py-1.5 text-left text-sm"
+              >
+                <span className={isDone ? 'line-through opacity-60' : ''}>
+                  {w.reps} × {w.weightKg ? formatKg(w.weightKg) : 'très léger'}
+                </span>
+                <span
+                  aria-hidden
+                  className={`border-line rounded-button flex size-6 items-center justify-center border-2 text-xs font-black ${
+                    isDone ? 'bg-primary text-on-accent' : 'bg-surface'
+                  }`}
+                >
+                  {isDone ? '✓' : ''}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-[11px] opacity-80">
+        Léger, pour préparer tes muscles. Pas compté dans tes progrès.
+      </p>
+    </div>
+  )
+}
+
 /** Corriger ou supprimer une série déjà validée. */
 function SetEditor({
   exercise,
   set,
   index,
+  values,
   onClose,
 }: {
   exercise: Exercise
   set: SetLog
   index: number
+  values?: number[]
   onClose: () => void
 }) {
   const [weightKg, setWeight] = useState(set.weightKg)
@@ -395,6 +505,7 @@ function SetEditor({
             label="Charge (kg)"
             value={weightKg}
             step={WEIGHT_STEP_KG}
+            values={values}
             onChange={setWeight}
           />
         )}
