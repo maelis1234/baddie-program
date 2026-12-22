@@ -34,6 +34,11 @@ describe('sauvegarde', () => {
       updatedAt: 2,
     })
     await source.kore.add({ date: 3 })
+    await source.photos.put({
+      exerciseId: 'hack-squat',
+      dataUrl: 'data:image/jpeg;base64,AA',
+      updatedAt: 3,
+    })
 
     const backup = await exportData(source)
     expect(isBackup(JSON.parse(JSON.stringify(backup)))).toBe(true)
@@ -46,6 +51,17 @@ describe('sauvegarde', () => {
     expect(await target.machineSettings.get('hack-squat')).toMatchObject({ settings: 'Siège 4' })
     expect(await target.measurements.count()).toBe(0)
     expect(await target.kore.count()).toBe(1)
+    expect(await target.photos.get('hack-squat')).toMatchObject({
+      dataUrl: 'data:image/jpeg;base64,AA',
+    })
+  })
+
+  it('accepte une ancienne sauvegarde sans photos', async () => {
+    const backup = await exportData(freshDb())
+    const old = { ...backup, tables: { ...backup.tables, photos: undefined } }
+    const json = JSON.parse(JSON.stringify(old))
+    expect('photos' in json.tables).toBe(false)
+    await expect(importData(freshDb(), json)).resolves.toBeUndefined()
   })
 
   it('refuse un fichier qui n’est pas une sauvegarde', async () => {

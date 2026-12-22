@@ -31,6 +31,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Les photos d'exemple sont gardées sur le téléphone : elles marchent sans réseau à la salle.
+        globPatterns: ['**/*.{js,css,html,svg,png,webp}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,

@@ -61,6 +61,14 @@ export interface Measurement {
   note?: string
 }
 
+/** Photo prise par l'utilisatrice pour reconnaître sa machine. */
+export interface MachinePhoto {
+  exerciseId: string
+  /** Image réduite, en data URL JPEG. */
+  dataUrl: string
+  updatedAt: number
+}
+
 export interface KoreClass {
   id?: number
   date: number
@@ -72,6 +80,7 @@ export class BaddieDB extends Dexie {
   machineSettings!: EntityTable<MachineSetting, 'exerciseId'>
   measurements!: EntityTable<Measurement, 'id'>
   kore!: EntityTable<KoreClass, 'id'>
+  photos!: EntityTable<MachinePhoto, 'exerciseId'>
 
   constructor(name = 'baddie-program') {
     super(name)
@@ -82,10 +91,20 @@ export class BaddieDB extends Dexie {
       measurements: '++id, date',
       kore: '++id, date',
     })
+    this.version(2).stores({ photos: 'exerciseId' })
   }
 }
 
 export const db = new BaddieDB()
 
-export const TABLE_NAMES = ['workouts', 'sets', 'machineSettings', 'measurements', 'kore'] as const
+export const TABLE_NAMES = [
+  'workouts',
+  'sets',
+  'machineSettings',
+  'measurements',
+  'kore',
+  'photos',
+] as const
+/** Tables apparues après les premières sauvegardes : absentes des anciens fichiers. */
+export const OPTIONAL_TABLES: readonly TableName[] = ['photos']
 export type TableName = (typeof TABLE_NAMES)[number]

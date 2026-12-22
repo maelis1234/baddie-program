@@ -22,6 +22,7 @@ import { MachineSettingsEditor } from '../MachineSettingsEditor'
 import { HoldTimer } from '../HoldTimer'
 import { Card, PrimaryButton, SecondaryButton } from '../ui'
 import { Sheet } from '../Sheet'
+import { ExercisePhoto } from './ExercisePhoto'
 
 function repsLabelFor(exercise: Exercise) {
   const unit = exercise.timed ? 'Secondes' : 'Répétitions'
@@ -139,7 +140,10 @@ function ExerciseHeader({
   ]
   return (
     <div>
-      <h2 className="text-xl leading-tight">{exercise.name}</h2>
+      <div className="flex items-center gap-3">
+        <ExercisePhoto exerciseId={exercise.id} name={exercise.name} />
+        <h2 className="text-xl leading-tight">{exercise.name}</h2>
+      </div>
       <p className="mt-1 text-xs">
         {repsLabel(exercise)} · récup{' '}
         {exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}

@@ -176,3 +176,13 @@ export async function swapExercise(
 export async function saveWorkoutEffort(id: number, effort: number | undefined) {
   await db.workouts.update(id, { effort })
 }
+
+/** Remplace la photo d'exemple par celle de sa machine. */
+export async function saveMachinePhoto(exerciseId: string, dataUrl: string) {
+  await db.photos.put({ exerciseId, dataUrl, updatedAt: Date.now() })
+}
+
+/** Revient à la photo d'exemple. */
+export async function deleteMachinePhoto(exerciseId: string) {
+  await db.photos.delete(exerciseId)
+}
