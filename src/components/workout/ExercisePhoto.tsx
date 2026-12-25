@@ -18,7 +18,7 @@ export function ExercisePhoto({ exerciseId, name }: { exerciseId: string; name: 
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Voir la photo : ${name}`}
-        className="border-line/20 bg-bg flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-button border"
+        className="border-line/20 bg-bg rounded-button flex size-16 shrink-0 items-center justify-center overflow-hidden border"
       >
         {thumb ? (
           <img src={thumb} alt="" className="size-full object-cover" />
