@@ -12,10 +12,95 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Polices chargées sans bloquer l'affichage : sans réseau, l'appli s'ouvre quand même. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700;900&family=Outfit:wght@700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <script>
+      // Écran de secours : si l'appli ne démarre pas, on affiche l'erreur et un bouton
+      // pour vider le cache (les séances, dans IndexedDB, ne sont pas touchées).
+      ;(function () {
+        var errors = []
+        var shown = false
+        function esc(t) {
+          return String(t).replace(/[&<>]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]
+          })
+        }
+        function repair() {
+          var jobs = []
+          if ('serviceWorker' in navigator)
+            jobs.push(
+              navigator.serviceWorker.getRegistrations().then(function (rs) {
+                return Promise.all(
+                  rs.map(function (r) {
+                    return r.unregister()
+                  }),
+                )
+              }),
+            )
+          if (window.caches)
+            jobs.push(
+              caches.keys().then(function (ks) {
+                return Promise.all(
+                  ks.map(function (k) {
+                    return caches.delete(k)
+                  }),
+                )
+              }),
+            )
+          Promise.all(jobs).then(
+            function () {
+              location.replace('/')
+            },
+            function () {
+              location.replace('/')
+            },
+          )
+        }
+        window.__baddieRepair = repair
+        window.__baddieCrash = function (err) {
+          if (err) errors.push(err && err.stack ? err.stack : String(err))
+          if (shown) return
+          shown = true
+          document.body.innerHTML =
+            '<div style="font-family:-apple-system,system-ui,sans-serif;background:#fbcfe8;color:#1a1a1a;min-height:100dvh;padding:48px 24px;box-sizing:border-box">' +
+            '<h1 style="font-size:22px;margin:0 0 8px">Oups, l’appli n’a pas pu démarrer 💅</h1>' +
+            '<p style="font-size:15px;margin:0 0 20px">Tes séances sont en sécurité : elles sont gardées à part. Essaie « Réparer l’appli », qui vide seulement le cache.</p>' +
+            '<button id="b-repair" style="display:block;width:100%;padding:14px;font-size:16px;font-weight:800;background:#ec4899;border:3px solid #1a1a1a;border-radius:8px;box-shadow:4px 4px 0 #1a1a1a;margin-bottom:12px">Réparer l’appli</button>' +
+            '<button id="b-reload" style="display:block;width:100%;padding:12px;font-size:15px;font-weight:700;background:#fff;border:2px solid #1a1a1a;border-radius:8px">Recharger</button>' +
+            '<p style="font-size:12px;margin:24px 0 6px;font-weight:700">Détail de l’erreur (à envoyer si ça continue) :</p>' +
+            '<pre style="font-size:11px;white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid #1a1a1a;border-radius:6px;padding:10px">' +
+            esc(errors.join('\n\n') || 'Démarrage trop long, sans erreur visible.') +
+            '</pre></div>'
+          document.getElementById('b-repair').onclick = repair
+          document.getElementById('b-reload').onclick = function () {
+            location.reload()
+          }
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target
+            if (t && t !== window && (t.src || t.href))
+              errors.push('Fichier introuvable : ' + (t.src || t.href))
+            else errors.push((e.error && e.error.stack) || e.message)
+          },
+          true,
+        )
+        window.addEventListener('unhandledrejection', function (e) {
+          errors.push((e.reason && (e.reason.stack || e.reason.message)) || String(e.reason))
+        })
+        // Toujours rien à l'écran après 8 secondes : on affiche le secours.
+        setTimeout(function () {
+          var root = document.getElementById('root')
+          if (root && root.childElementCount === 0) window.__baddieCrash()
+        }, 8000)
+      })()
+    </script>
     <title>Baddie Program</title>
   </head>
   <body>
