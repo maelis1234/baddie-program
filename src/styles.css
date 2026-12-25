@@ -19,8 +19,8 @@
   --app-font-display: 'Outfit', ui-sans-serif, sans-serif;
   --app-display-weight: 800;
   --app-display-style: normal;
-  --app-radius-card: 6px;
-  --app-radius-button: 8px;
+  --app-radius-card: 2px;
+  --app-radius-button: 2px;
   --app-shadow-lg: 6px 6px 0 var(--shadow);
   --app-shadow-sm: 4px 4px 0 var(--shadow);
 }
