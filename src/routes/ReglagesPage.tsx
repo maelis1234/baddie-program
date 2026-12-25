@@ -5,7 +5,6 @@ import { backupFileName, clearAllData, exportData, importData } from '../db/back
 import { exercisesByZone } from '../data/program'
 import { downloadJson } from '../lib/storage'
 import { useTheme, type ThemePreference } from '../lib/theme'
-import { SKINS, useSkin } from '../lib/skin'
 import { Card, PrimaryButton, SecondaryButton } from '../components/ui'
 import { applyUpdate, buildLabel, checkForUpdate, useUpdateAvailable } from '../lib/pwa'
 import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
@@ -23,7 +22,6 @@ const THEMES: { value: ThemePreference; label: string }[] = [
 export function ReglagesPage() {
   const settings = useLiveQuery(() => db.machineSettings.toArray())
   const { preference, setPreference } = useTheme()
-  const { skin, setSkin } = useSkin()
   const sound = useSoundEnabled()
   const fileInput = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<string>()
@@ -175,31 +173,7 @@ export function ReglagesPage() {
         ))}
 
       <Card className="flex flex-col gap-2 p-3!">
-        <h2 className="text-sm">Style 🎀</h2>
-        <div className="flex flex-col gap-2" role="radiogroup" aria-label="Style de l’appli">
-          {SKINS.map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              role="radio"
-              aria-checked={skin === s.value}
-              onClick={() => setSkin(s.value)}
-              className={`border-line rounded-button border-2 px-3 py-2 text-left text-xs ${
-                skin === s.value ? 'bg-primary text-on-accent font-black' : 'bg-surface'
-              }`}
-            >
-              <span className="block text-sm font-bold">{s.label}</span>
-              {s.hint}
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <Card className="flex flex-col gap-2 p-3!">
         <h2 className="text-sm">Apparence 🎨</h2>
-        {skin !== 'actuel' && (
-          <p className="text-[11px]">Le mode sombre existe pour le style Actuel uniquement.</p>
-        )}
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Thème">
           {THEMES.map((t) => (
             <button

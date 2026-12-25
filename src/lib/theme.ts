@@ -21,8 +21,7 @@ function resolve(pref: ThemePreference): 'light' | 'dark' {
 
 export function applyTheme(pref: ThemePreference = readPreference()) {
   const root = document.documentElement
-  // Les styles Carnet et Magazine n'existent qu'en clair.
-  root.dataset.theme = root.dataset.skin ? 'light' : resolve(pref)
+  root.dataset.theme = resolve(pref)
 }
 
 export function useTheme() {
