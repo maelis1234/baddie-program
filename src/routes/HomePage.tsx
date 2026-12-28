@@ -2,8 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { PROGRAM, getSession, totalSets } from '../data/program'
-import { countThisWeek, nextSessionId, programWeek, startOfWeek } from '../lib/schedule'
+import { PROGRAM, getSession, lightSession, totalSets } from '../data/program'
+import {
+  countThisWeek,
+  isLightWeek,
+  nextSessionId,
+  programWeek,
+  startOfWeek,
+} from '../lib/schedule'
+import { LightWeekNote } from './SeancePage'
 import { Card, ProgressBar, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
@@ -27,12 +34,14 @@ export function HomePage() {
 
   const done = data.workouts.filter((w) => w.endedAt)
   const last = done.at(-1)
-  const next = getSession(data.active?.sessionId ?? nextSessionId(last?.sessionId))
+  const week = programWeek(data.workouts[0]?.startedAt)
+  const light = data.active ? !!data.active.light : isLightWeek(week)
+  const nextBase = getSession(data.active?.sessionId ?? nextSessionId(last?.sessionId))
+  const next = light ? lightSession(nextBase) : nextBase
   const weekStart = startOfWeek(new Date()).getTime()
   const doneThisWeek = new Set(done.filter((w) => w.startedAt >= weekStart).map((w) => w.sessionId))
   const sessionsThisWeek = countThisWeek(done.map((w) => w.startedAt))
   const koreThisWeek = countThisWeek(data.kore.map((k) => k.date))
-  const week = programWeek(data.workouts[0]?.startedAt)
   const progress = Math.min(sessionsThisWeek, WEEKLY_SESSIONS) / WEEKLY_SESSIONS
 
   return (
@@ -44,6 +53,8 @@ export function HomePage() {
         </span>
       </header>
 
+      {light && <LightWeekNote />}
+
       <Card hero className="flex flex-col gap-2.5">
         <p className="text-xs font-bold tracking-widest uppercase">Prochaine séance</p>
         <h2 className="text-[22px] leading-tight">
@@ -52,8 +63,8 @@ export function HomePage() {
           {next.title}
         </h2>
         <p className="text-[13px]">
-          {next.exercises.length} exercices · {totalSets(next)} séries · ~{next.duration} avec
-          cardio
+          {next.exercises.length} exercices · {totalSets(next)} séries · ~
+          {light ? '45 min' : next.duration} avec cardio
         </p>
         <Link to="/seance" search={{ s: next.id }} className={`${primaryButton} mt-1.5`}>
           {data.active ? 'Reprendre ma séance ▶️' : 'C’est parti 💪'}

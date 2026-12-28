@@ -50,15 +50,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Mets-toi de profil, la poulie à côté de toi, et attrape la poignée avec la main la plus éloignée.',
     'Le câble passe devant ton corps, l’autre main tient la machine pour la stabilité.',
   ],
-  oiseau: [
-    'Assieds-toi au bout d’un banc, pieds joints au sol.',
-    'Penche le buste sur tes cuisses, dos plat.',
-    'Les haltères pendent sous tes jambes, paumes face à face, coudes légèrement fléchis.',
-  ],
-  'oiseau-machine': [
-    'Assieds-toi face au dossier, poitrine collée contre lui.',
-    'Attrape les poignées bras presque tendus.',
-  ],
   // Poitrine
   'developpe-couche': [
     'Assieds-toi au bout du banc plat, les haltères posés sur tes cuisses.',
@@ -81,16 +72,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
   'pec-deck': [
     'Dos collé au dossier, pieds à plat.',
     'Attrape les poignées, coudes légèrement fléchis, épaules basses.',
-  ],
-  'pompes-banc': [
-    'Pose les mains sur le bord d’un banc stable, un peu plus large que les épaules.',
-    'Recule les pieds jusqu’à ce que ton corps forme une ligne droite.',
-    'Serre les abdos et les fesses, regard vers le banc.',
-  ],
-  'pompes-mur': [
-    'Face à un mur, pose les mains à hauteur d’épaules, un peu plus large qu’elles.',
-    'Recule les pieds d’environ un grand pas.',
-    'Corps bien droit de la tête aux talons, abdos serrés.',
   ],
   // Bras
   'curl-biceps': [
@@ -186,11 +167,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Vérifie que tes genoux sont alignés avec l’axe de rotation de la machine (souvent un point rouge).',
   ],
   // Ischios
-  'souleve-jambes-tendues': [
-    'Debout, pieds largeur de hanches, un haltère dans chaque main devant les cuisses.',
-    'Genoux légèrement fléchis, et ils restent comme ça toute la série.',
-    'Épaules en arrière, dos droit, abdos serrés.',
-  ],
   'souleve-roumain-barre': [
     'Prends une barre légère, mains largeur d’épaules, paumes vers toi.',
     'Debout, pieds largeur de hanches, barre contre le haut des cuisses.',

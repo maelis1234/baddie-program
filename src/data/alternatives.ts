@@ -1,5 +1,5 @@
 import type { Exercise, SessionTemplate } from './types'
-import { PROGRAM, getSession } from './program'
+import { PROGRAM, getSession, lightSession } from './program'
 import type { Workout } from '../db/db'
 
 /**
@@ -16,6 +16,8 @@ interface Alternative {
   tip: string
   bodyweight?: boolean
   timed?: boolean
+  /** Se fait sur une machine ou une poulie (pas aux poids libres). */
+  machine?: boolean
 }
 
 const ALTERNATIVES: Alternative[] = [
@@ -50,22 +52,18 @@ const ALTERNATIVES: Alternative[] = [
     replaces: ['elevations-laterales'],
     tip: 'Un bras à la fois, monte jusqu’à l’épaule, pas plus haut.',
   },
-  {
-    id: 'oiseau-machine',
-    name: 'Oiseau à la machine (pec deck inversé)',
-    replaces: ['oiseau'],
-    tip: 'Bras presque tendus, ouvre vers l’arrière en serrant le haut du dos.',
-  },
   // Bras
   {
     id: 'curl-poulie',
     name: 'Curl biceps à la poulie',
+    machine: true,
     replaces: ['curl-biceps'],
     tip: 'Coudes collés au corps, monte et descends lentement.',
   },
   {
     id: 'extension-triceps-poulie',
     name: 'Extension triceps à la poulie haute',
+    machine: true,
     replaces: ['kickback-triceps', 'extension-triceps'],
     tip: 'Coudes fixes contre le corps, pousse vers le bas.',
   },
@@ -79,15 +77,9 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'pec-deck',
     name: 'Butterfly à la machine',
+    machine: true,
     replaces: ['ecarte'],
     tip: 'Coudes légèrement fléchis, rapproche les bras devant toi.',
-  },
-  {
-    id: 'pompes-mur',
-    name: 'Pompes contre le mur',
-    replaces: ['pompes-banc'],
-    tip: 'Mains un peu plus larges que les épaules, corps bien droit.',
-    bodyweight: true,
   },
   // Jambes
   {
@@ -117,7 +109,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'souleve-roumain-barre',
     name: 'Soulevé de terre roumain à la barre',
-    replaces: ['souleve-jambes-tendues'],
+    replaces: ['leg-curl'],
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
   },
   {
@@ -212,18 +204,40 @@ export function alternativesFor(exerciseId: string): Exercise[] {
 }
 
 /** La séance telle qu'elle se déroule, avec les exercices remplacés. */
-export function workoutSession(workout: Pick<Workout, 'sessionId' | 'swaps'>): SessionTemplate {
-  const session = getSession(workout.sessionId)
+const MACHINE_IDS = new Set(ALTERNATIVES.filter((a) => a.machine).map((a) => a.id))
+
+export function workoutSession(
+  workout: Pick<Workout, 'sessionId' | 'swaps' | 'light'>,
+): SessionTemplate {
+  const base = getSession(workout.sessionId)
+  const session = workout.light ? lightSession(base) : base
   const swaps = workout.swaps ?? {}
   if (Object.keys(swaps).length === 0) return session
   return {
     ...session,
-    exercises: session.exercises.map((e) => {
-      const altId = swaps[e.id]
-      const alt = altId ? alternativesFor(e.id).find((a) => a.id === altId) : undefined
-      return alt ?? e
-    }),
+    exercises: breakMachineSupersets(
+      session.exercises.map((e) => {
+        const altId = swaps[e.id]
+        const alt = altId ? alternativesFor(e.id).find((a) => a.id === altId) : undefined
+        // Le remplaçant garde les séries de la séance (moitié en semaine légère).
+        return alt ? { ...alt, sets: e.sets } : e
+      }),
+    ),
   }
+}
+
+/**
+ * Un superset se fait aux poids libres, au même endroit. Si l'un des deux exercices
+ * est remplacé par une machine, on ne peut plus enchaîner : ils redeviennent séparés.
+ */
+function breakMachineSupersets(exercises: Exercise[]): Exercise[] {
+  return exercises.map((e, i) => {
+    if (!e.superset) return e
+    const partner = exercises[e.superset === 'a' ? i + 1 : i - 1]
+    return MACHINE_IDS.has(e.id) || (partner && MACHINE_IDS.has(partner.id))
+      ? { ...e, superset: undefined }
+      : e
+  })
 }
 
 /** L'exercice du programme qu'un exercice de la séance remplace (lui-même s'il n'est pas remplacé). */

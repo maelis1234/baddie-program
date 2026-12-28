@@ -34,6 +34,29 @@ export function nextIncompleteExercise(
   return undefined
 }
 
+/**
+ * Après une série : quel exercice ensuite, et faut-il récupérer ?
+ * En superset, on enchaîne « a » puis « b » sans pause, et on récupère après « b ».
+ */
+export function nextAfterSet(
+  session: SessionTemplate,
+  counts: Map<string, number>,
+  doneId: string,
+): { next?: Exercise; rest: boolean } {
+  const list = session.exercises
+  const i = list.findIndex((e) => e.id === doneId)
+  const done = list[i]
+  if (done?.superset === 'a') {
+    const partner = list[i + 1]
+    if (partner && !isExerciseDone(partner, counts)) return { next: partner, rest: false }
+  }
+  if (done?.superset === 'b') {
+    const partner = list[i - 1]
+    if (partner && !isExerciseDone(partner, counts)) return { next: partner, rest: true }
+  }
+  return { next: nextIncompleteExercise(session, counts, doneId), rest: true }
+}
+
 /** Les séries de la dernière séance où l'exercice a été fait (hors séance en cours). */
 export function lastPerformance(history: SetLog[], currentWorkoutId?: number): SetLog[] {
   const previous = history.filter((s) => s.workoutId !== currentWorkoutId)

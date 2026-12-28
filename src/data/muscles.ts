@@ -54,16 +54,12 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'developpe-epaules-machine': { primary: ['epaules'], secondary: ['triceps'] },
   'elevations-laterales': { primary: ['epaules'] },
   'elevations-laterales-poulie': { primary: ['epaules'] },
-  oiseau: { primary: ['epaules', 'haut-du-dos'] },
-  'oiseau-machine': { primary: ['epaules', 'haut-du-dos'] },
   // Poitrine
   'developpe-couche': { primary: ['pectoraux'], secondary: ['triceps', 'epaules'] },
   'developpe-incline': { primary: ['pectoraux'], secondary: ['epaules', 'triceps'] },
   'chest-press-machine': { primary: ['pectoraux'], secondary: ['triceps', 'epaules'] },
   ecarte: { primary: ['pectoraux'], secondary: ['epaules'] },
   'pec-deck': { primary: ['pectoraux'] },
-  'pompes-banc': { primary: ['pectoraux'], secondary: ['triceps', 'epaules', 'abdos'] },
-  'pompes-mur': { primary: ['pectoraux'], secondary: ['triceps'] },
   // Bras
   'curl-biceps': { primary: ['biceps'] },
   'curl-poulie': { primary: ['biceps'] },
@@ -88,7 +84,6 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'leg-press-pieds-bas': { primary: ['quadriceps'], secondary: ['fessiers'] },
   'leg-extension': { primary: ['quadriceps'] },
   // Ischios
-  'souleve-jambes-tendues': { primary: ['ischios'], secondary: ['fessiers', 'lombaires'] },
   'souleve-roumain-barre': { primary: ['ischios'], secondary: ['fessiers', 'lombaires'] },
   'leg-curl': { primary: ['ischios'], secondary: ['mollets'] },
   'leg-curl-allonge': { primary: ['ischios'], secondary: ['mollets'] },

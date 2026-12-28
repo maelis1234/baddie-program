@@ -132,6 +132,14 @@ function ExerciseHeader({
   const swapped = originalId !== exercise.id
   const original = getSession(workout.sessionId).exercises.find((e) => e.id === originalId)
   const options = alternativesFor(originalId)
+  const list = workoutSession(workout).exercises
+  const idx = list.findIndex((e) => e.id === exercise.id)
+  const partner =
+    exercise.superset === 'a'
+      ? list[idx + 1]
+      : exercise.superset === 'b'
+        ? list[idx - 1]
+        : undefined
   const pills: { id: Panel; label: string; show: boolean }[] = [
     {
       id: 'placement',
@@ -153,12 +161,22 @@ function ExerciseHeader({
         <h2 className="text-xl leading-tight">{exercise.name}</h2>
       </div>
       <p className="mt-1 text-xs">
-        {repsLabel(exercise)} · récup{' '}
-        {exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}
+        {repsLabel(exercise)} ·{' '}
+        {exercise.superset === 'a'
+          ? 'sans pause'
+          : `récup ${exercise.restSec >= 120 ? `${exercise.restSec / 60} min` : `${exercise.restSec} s`}`}
         {exercise.light ? ' · léger 🪶' : ''}
         {muscles.primary.length > 0 &&
           ` · ${muscles.primary.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}`}
       </p>
+      {partner && (
+        <p className="mt-1.5 text-xs">
+          🔗 <span className="font-black">Superset</span>
+          {exercise.superset === 'a'
+            ? ` : enchaîne avec ${partner.name.toLowerCase()}, sans pause.`
+            : ` avec ${partner.name.toLowerCase()} : récup après cette série.`}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {pills
           .filter((p) => p.show)
@@ -276,6 +294,12 @@ function ExerciseHeader({
                 </button>
               )}
               <p className="text-xs opacity-80">Sa progression est suivie à part dans Progrès.</p>
+              {(exercise.superset || original?.superset) && (
+                <p className="text-xs opacity-80">
+                  🔗 Avec une poulie ou une machine, le superset devient deux exercices séparés,
+                  avec une récup entre les deux.
+                </p>
+              )}
             </div>
           )}
         </Sheet>

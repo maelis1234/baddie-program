@@ -33,11 +33,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   ],
   'elevations-laterales': ['Pas de machine : prends deux haltères légers au râtelier.'],
   'elevations-laterales-poulie': ['Poulie tout en bas, avec la poignée simple.'],
-  oiseau: ['Banc plat, ou un banc réglable à plat. Haltères légers posés au sol devant tes pieds.'],
-  'oiseau-machine': [
-    'Poignées tournées vers l’arrière (souvent un levier en haut de la machine).',
-    'Siège : les poignées arrivent à hauteur d’épaules.',
-  ],
   // Poitrine
   'developpe-couche': ['Banc plat. Pose les haltères debout au pied du banc avant de t’allonger.'],
   'developpe-incline': [
@@ -49,8 +44,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Siège : les poignées arrivent à hauteur de poitrine.',
     'Écartement de départ : tu sens un léger étirement dans la poitrine, sans douleur à l’épaule.',
   ],
-  'pompes-banc': ['Banc plat stable, collé contre un mur ou une machine pour qu’il ne glisse pas.'],
-  'pompes-mur': ['Pas de matériel : trouve un mur libre, sans miroir.'],
   // Bras
   'curl-biceps': ['Pas de machine : prends deux haltères légers au râtelier.'],
   'curl-poulie': ['Poulie tout en bas, avec la barre droite ou la corde.'],
@@ -106,7 +99,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Boudin : sa hauteur se règle pour arriver juste au-dessus des chevilles.',
   ],
   // Ischios
-  'souleve-jambes-tendues': ['Pas de machine : deux haltères au râtelier.'],
   'souleve-roumain-barre': [
     'Barre légère (souvent déjà chargée sur le râtelier), ou barre olympique sans disques.',
   ],
@@ -148,15 +140,11 @@ export const BREATHING: Record<string, string> = {
   'developpe-epaules-machine': 'Souffle en poussant vers le haut, inspire en redescendant.',
   'elevations-laterales': 'Souffle en montant les bras, inspire en les redescendant doucement.',
   'elevations-laterales-poulie': 'Souffle en montant le bras, inspire en redescendant.',
-  oiseau: 'Souffle en ouvrant les bras, inspire en les redescendant.',
-  'oiseau-machine': 'Souffle en ouvrant les bras vers l’arrière, inspire en revenant.',
   'developpe-couche': 'Inspire en descendant les haltères, souffle en poussant vers le haut.',
   'developpe-incline': 'Inspire en descendant les haltères, souffle en poussant vers le haut.',
   'chest-press-machine': 'Souffle en poussant les poignées, inspire en revenant.',
   ecarte: 'Inspire en ouvrant les bras, souffle en les refermant au-dessus de ta poitrine.',
   'pec-deck': 'Souffle en refermant les bras, inspire en les ouvrant.',
-  'pompes-banc': 'Inspire en descendant vers le banc, souffle en repoussant.',
-  'pompes-mur': 'Inspire en t’approchant du mur, souffle en repoussant.',
   'curl-biceps': 'Souffle en montant les haltères, inspire en les redescendant.',
   'curl-poulie': 'Souffle en montant, inspire en redescendant.',
   'kickback-triceps': 'Souffle en tendant le bras vers l’arrière, inspire en revenant.',
@@ -177,7 +165,6 @@ export const BREATHING: Record<string, string> = {
   'leg-press': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
   'leg-press-pieds-bas': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
   'leg-extension': 'Souffle en tendant les jambes, inspire en redescendant.',
-  'souleve-jambes-tendues': 'Inspire en descendant le buste, souffle en te redressant.',
   'souleve-roumain-barre': 'Inspire en descendant le buste, souffle en te redressant.',
   'leg-curl': 'Souffle en pliant les jambes, inspire en revenant.',
   'leg-curl-allonge': 'Souffle en ramenant les talons vers tes fesses, inspire en revenant.',

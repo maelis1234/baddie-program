@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getSession } from '../data/program'
 import type { SetLog } from '../db/db'
 import {
+  nextAfterSet,
   countSets,
   findRecords,
   formatClock,
@@ -111,5 +112,32 @@ describe('gainage', () => {
     expect(formatSetResult(planche, { weightKg: 0, reps: 40 })).toBe('40 s')
     expect(suggestSet(planche, [], []).reps).toBe(30)
     expect(suggestSet(planche, [], [set({ exerciseId: 'planche', reps: 40 })]).reps).toBe(40)
+  })
+})
+
+describe('superset', () => {
+  const s1 = getSession(1)
+  const counts = (entries: [string, number][]) => new Map(entries)
+  const before = s1.exercises
+    .filter((e) => !e.superset && e.id !== 'planche')
+    .map((e) => [e.id, e.sets] as [string, number])
+
+  it('enchaîne le curl et le kickback sans pause, puis récupère', () => {
+    const afterCurl = nextAfterSet(s1, counts([...before, ['curl-biceps', 1]]), 'curl-biceps')
+    expect(afterCurl).toMatchObject({ next: { id: 'kickback-triceps' }, rest: false })
+    const afterKick = nextAfterSet(
+      s1,
+      counts([...before, ['curl-biceps', 1], ['kickback-triceps', 1]]),
+      'kickback-triceps',
+    )
+    expect(afterKick).toMatchObject({ next: { id: 'curl-biceps' }, rest: true })
+  })
+
+  it('passe à la suite quand le superset est fini', () => {
+    const done = counts([...before, ['curl-biceps', 2], ['kickback-triceps', 2]])
+    expect(nextAfterSet(s1, done, 'kickback-triceps')).toMatchObject({
+      next: { id: 'planche' },
+      rest: true,
+    })
   })
 })

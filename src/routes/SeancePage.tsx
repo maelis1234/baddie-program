@@ -1,8 +1,8 @@
 import { Link, getRouteApi } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { PROGRAM, getSession } from '../data/program'
-import { nextSessionId } from '../lib/schedule'
+import { PROGRAM, getSession, lightSession } from '../data/program'
+import { isLightWeek, nextSessionId, programWeek } from '../lib/schedule'
 import { Card, PrimaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SessionMuscles } from '../components/SessionMuscles'
@@ -22,13 +22,19 @@ export function SeancePage() {
       .orderBy('startedAt')
       .filter((w) => !!w.endedAt)
       .last()
-    return { sessionId: done?.sessionId, active: await getActiveWorkout() }
+    const first = await db.workouts.orderBy('startedAt').first()
+    return {
+      sessionId: done?.sessionId,
+      active: await getActiveWorkout(),
+      light: isLightWeek(programWeek(first?.startedAt)),
+    }
   })
 
   if (!last) return <DumbbellLoader />
   if (last.active) return <WorkoutFlow workout={last.active} />
   const suggested = nextSessionId(last.sessionId)
-  const session = getSession(chosen ?? suggested)
+  const base = getSession(chosen ?? suggested)
+  const session = last.light ? lightSession(base) : base
 
   return (
     <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
@@ -54,19 +60,34 @@ export function SeancePage() {
         <h1 className="text-xl">{session.title}</h1>
       </header>
 
+      {last.light && <LightWeekNote />}
+
       <PrimaryButton onClick={() => startWorkout(session.id)}>Commencer la séance 💪</PrimaryButton>
 
       <SessionMuscles session={session} />
 
       <Card hero>
+        {session.exercises.some((e) => e.superset) && (
+          <p className="mb-1 text-[11px]">
+            🔗 = superset : les deux exercices s’enchaînent sans pause.
+          </p>
+        )}
         <ol className="divide-line flex flex-col divide-y-2">
           {session.exercises.map((ex) => (
             <li key={ex.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
-              <span className="font-bold">{ex.name}</span>
+              <span className="font-bold">
+                {ex.superset && (
+                  <span aria-label="En superset" className="mr-1">
+                    🔗
+                  </span>
+                )}
+                {ex.name}
+              </span>
               <span className="shrink-0 text-xs">
                 {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
                 {ex.timed ? ' s' : ''}
-                {ex.perSide ? ' /côté' : ''} · récup {ex.restSec} s
+                {ex.perSide ? ' /côté' : ''} ·{' '}
+                {ex.superset === 'a' ? 'sans pause' : `récup ${ex.restSec} s`}
               </span>
             </li>
           ))}
@@ -82,5 +103,14 @@ export function SeancePage() {
         </p>
       </Card>
     </div>
+  )
+}
+
+export function LightWeekNote() {
+  return (
+    <p className="border-line bg-lilac rounded-card border-2 px-3 py-2 text-xs">
+      🌿 <span className="font-black">Semaine légère</span> : la moitié des séries, avec tes charges
+      habituelles. Tes muscles récupèrent pour repartir plus forts la semaine prochaine.
+    </p>
   )
 }
