@@ -7,7 +7,7 @@ describe('échauffement', () => {
   })
 
   it('haut du corps avec un haltère de 3 kg, jambes avec fentes et squats profonds', () => {
-    expect(WARMUP_UPPER.join(' ')).toMatch(/curls.*3 kg/)
+    expect(WARMUP_UPPER.join(' ')).toMatch(/curls.*3\skg/)
     expect(WARMUP_UPPER.join(' ')).toMatch(/au-dessus de la tête/)
     expect(WARMUP_LEGS.join(' ')).toMatch(/fentes/)
     expect(WARMUP_LEGS.join(' ')).toMatch(/squats profonds/)
