@@ -9,6 +9,9 @@ import { Card, PrimaryButton, SecondaryButton } from '../components/ui'
 import { applyUpdate, buildLabel, checkForUpdate, useUpdateAvailable } from '../lib/pwa'
 import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
 import { startingWeight } from '../data/startingWeights'
+import { Sheet } from '../components/Sheet'
+import { ExerciseGuide } from '../components/workout/ExerciseGuide'
+import { ExercisePhoto } from '../components/workout/ExercisePhoto'
 import { playRestEnd, setSoundEnabled, useSoundEnabled } from '../lib/sound'
 import { formatKg } from '../lib/workout'
 import type { SessionId } from '../data/types'
@@ -23,6 +26,7 @@ export function ReglagesPage() {
   const settings = useLiveQuery(() => db.machineSettings.toArray())
   const { preference, setPreference } = useTheme()
   const sound = useSoundEnabled()
+  const [guideId, setGuideId] = useState<string>()
   const fileInput = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<string>()
   const [filter, setFilter] = useState<SessionId>()
@@ -115,44 +119,61 @@ export function ReglagesPage() {
                 const open = openId === ex.id
                 return (
                   <li key={ex.id} className="border-line bg-surface rounded-card border-2 text-xs">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => {
-                        setOpenId(open ? undefined : ex.id)
-                        setSavedId(undefined)
-                      }}
-                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
-                    >
-                      <span>
-                        <strong className="text-sm">{ex.name}</strong>
-                        <br />
-                        {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
-                        {s?.availableWeights?.length
-                          ? ` · ⚖️ ${s.availableWeights.length} poids`
-                          : ''}
-                        {s?.note ? <span className="block opacity-70">📝 {s.note}</span> : null}
-                        {savedId === ex.id && (
-                          <span role="status" className="block font-black">
-                            Enregistré ✨
-                          </span>
-                        )}
-                      </span>
-                      <strong className="shrink-0 text-sm">
-                        {ex.bodyweight ? (
-                          'PDC'
-                        ) : s?.currentWeightKg ? (
-                          formatKg(s.currentWeightKg)
-                        ) : startingWeight(ex.id) !== undefined ? (
-                          <span className="font-normal opacity-70">
-                            ≈ {formatKg(startingWeight(ex.id)!)}
-                          </span>
-                        ) : (
-                          '—'
-                        )}{' '}
-                        {open ? '✕' : '✏️'}
-                      </strong>
-                    </button>
+                    <div className="flex items-start gap-3 px-3 pt-2.5">
+                      <ExercisePhoto exerciseId={ex.id} name={ex.name} />
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => {
+                          setOpenId(open ? undefined : ex.id)
+                          setSavedId(undefined)
+                        }}
+                        className="flex min-w-0 flex-1 items-center justify-between gap-3 py-1 text-left"
+                      >
+                        <span>
+                          <strong className="text-sm">{ex.name}</strong>
+                          <br />
+                          {s?.settings || 'Pas encore de réglage'} · S{ex.sessions.join(', S')}
+                          {s?.availableWeights?.length
+                            ? ` · ⚖️ ${s.availableWeights.length} poids`
+                            : ''}
+                          {s?.note ? <span className="block opacity-70">📝 {s.note}</span> : null}
+                          {savedId === ex.id && (
+                            <span role="status" className="block font-black">
+                              Enregistré ✨
+                            </span>
+                          )}
+                        </span>
+                        <strong className="shrink-0 text-sm">
+                          {ex.bodyweight ? (
+                            'PDC'
+                          ) : s?.currentWeightKg ? (
+                            formatKg(s.currentWeightKg)
+                          ) : startingWeight(ex.id) !== undefined ? (
+                            <span className="font-normal opacity-70">
+                              ≈ {formatKg(startingWeight(ex.id)!)}
+                            </span>
+                          ) : (
+                            '—'
+                          )}{' '}
+                          {open ? '✕' : '✏️'}
+                        </strong>
+                      </button>
+                    </div>
+                    <div className="flex gap-1.5 px-3 pt-2 pb-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setGuideId(ex.id)}
+                        className="border-line/40 rounded-full border px-2.5 py-1 text-[11px] font-bold"
+                      >
+                        📍 Consignes
+                      </button>
+                    </div>
+                    {guideId === ex.id && (
+                      <Sheet title={ex.name} onClose={() => setGuideId(undefined)}>
+                        <ExerciseGuide exercise={ex} showMuscles />
+                      </Sheet>
+                    )}
                     {open && (
                       <div className="border-line border-t-2 p-3">
                         <MachineSettingsEditor

@@ -5,7 +5,7 @@ import { alternativesFor, originalOf, workoutSession } from '../../data/alternat
 import { EXERCISE_ZONE, getSession } from '../../data/program'
 import { MUSCLE_LABEL, exerciseMuscleMap, musclesOf } from '../../data/muscles'
 import { setupOf } from '../../data/setup'
-import { breathingOf, machineAdjustOf } from '../../data/coaching'
+import { machineAdjustOf } from '../../data/coaching'
 import { needsWarmup, warmupKey, warmupSets } from '../../lib/warmup'
 import { BodyMap, BodyMapLegend } from '../BodyMap'
 import { logSet, removeSet, swapExercise, updateSet, updateWorkout } from '../../db/workouts'
@@ -25,6 +25,7 @@ import { Card, PrimaryButton, SecondaryButton } from '../ui'
 import { Sheet } from '../Sheet'
 import { unlockSound } from '../../lib/sound'
 import { ExercisePhoto } from './ExercisePhoto'
+import { ExerciseGuide } from './ExerciseGuide'
 
 function repsLabelFor(exercise: Exercise) {
   const unit = exercise.timed ? 'Secondes' : 'Répétitions'
@@ -127,7 +128,6 @@ function ExerciseHeader({
   const muscles = musclesOf(exercise.id)
   const setup = setupOf(exercise.id)
   const adjust = machineAdjustOf(exercise.id)
-  const breathing = breathingOf(exercise.id)
   const originalId = originalOf(workout, exercise.id)
   const swapped = originalId !== exercise.id
   const original = getSession(workout.sessionId).exercises.find((e) => e.id === originalId)
@@ -194,40 +194,7 @@ function ExerciseHeader({
 
       {panel === 'placement' && (
         <Sheet title="📍 Avant de commencer" onClose={close}>
-          <div className="divide-line/20 flex flex-col divide-y text-sm">
-            {adjust.length > 0 && (
-              <section className="pb-3">
-                <h3 className="text-sm font-black">🎛️ Régler la machine</h3>
-                <ul className="mt-1.5 flex list-disc flex-col gap-1.5 pl-5">
-                  {adjust.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {setup.length > 0 && (
-              <section className="py-3">
-                <h3 className="text-sm font-black">📍 Bien se placer</h3>
-                <ol className="mt-1.5 flex list-decimal flex-col gap-1.5 pl-5">
-                  {setup.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </section>
-            )}
-            {breathing && (
-              <section className="py-3">
-                <h3 className="text-sm font-black">🌬️ Respirer</h3>
-                <p className="mt-1.5">{breathing}</p>
-              </section>
-            )}
-            {exercise.tip && (
-              <section className="pt-3">
-                <h3 className="text-sm font-black">💡 Pendant le mouvement</h3>
-                <p className="mt-1.5">{exercise.tip}</p>
-              </section>
-            )}
-          </div>
+          <ExerciseGuide exercise={exercise} />
         </Sheet>
       )}
       {panel === 'reglages' && (
