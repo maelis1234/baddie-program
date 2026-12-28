@@ -1,18 +1,14 @@
-import { useState } from 'react'
 import type { Workout } from '../../db/db'
 import { getSession } from '../../data/program'
 import { updateWorkout } from '../../db/workouts'
 import { useNow } from '../../lib/hooks'
 import { formatClock } from '../../lib/workout'
 import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
-import { WARMUP_LEGS, WARMUP_UPPER } from '../../data/warmupMoves'
 
 const WARMUP_SEC = 5 * 60
 
 export function WarmupStep({ workout }: { workout: Workout }) {
   const session = getSession(workout.sessionId)
-  const items = session.id === 2 || session.id === 4 ? WARMUP_LEGS : WARMUP_UPPER
-  const [checked, setChecked] = useState<Set<number>>(new Set())
   const now = useNow(500)
   const started = workout.warmupStartedAt
   const remaining = started ? WARMUP_SEC - (now - started) / 1000 : WARMUP_SEC
@@ -35,7 +31,7 @@ export function WarmupStep({ workout }: { workout: Workout }) {
           {remaining > 0 ? formatClock(remaining) : 'C’est bon ✨'}
         </p>
         <p className="text-xs font-bold">
-          {remaining > 0 ? 'mouvements doux' : 'tu es bien chaude'}
+          {remaining > 0 ? 'cardio tout doux' : 'tu es bien chaude'}
         </p>
         {!started && (
           <SecondaryButton
@@ -45,41 +41,6 @@ export function WarmupStep({ workout }: { workout: Workout }) {
             Lancer le chrono ▶️
           </SecondaryButton>
         )}
-      </Card>
-
-      <Card>
-        <p className="mb-2 text-[13px] font-black">À faire avant de commencer</p>
-        <ul className="flex flex-col gap-2">
-          {items.map((item, i) => {
-            const on = checked.has(i)
-            return (
-              <li key={item}>
-                <label className="flex cursor-pointer items-center gap-3 text-sm">
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    checked={on}
-                    onChange={() => {
-                      const next = new Set(checked)
-                      if (on) next.delete(i)
-                      else next.add(i)
-                      setChecked(next)
-                    }}
-                  />
-                  <span
-                    aria-hidden
-                    className={`border-line peer-focus-visible:ring-primary flex size-6 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-black peer-focus-visible:ring-2 ${
-                      on ? 'bg-primary text-on-accent' : 'bg-surface'
-                    }`}
-                  >
-                    {on ? '✓' : ''}
-                  </span>
-                  <span className={on ? 'line-through opacity-60' : ''}>{item}</span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
       </Card>
 
       <Tip>
