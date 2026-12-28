@@ -46,14 +46,11 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'tirage-vertical': { primary: ['dorsaux'], secondary: ['biceps', 'haut-du-dos'] },
   'rowing-un-bras': { primary: ['dorsaux', 'haut-du-dos'], secondary: ['biceps', 'epaules'] },
   'rowing-penche': { primary: ['haut-du-dos', 'dorsaux'], secondary: ['lombaires', 'biceps'] },
-  'rowing-assis-poulie': { primary: ['dorsaux', 'haut-du-dos'], secondary: ['biceps'] },
-  'tirage-vertical-serre': { primary: ['dorsaux'], secondary: ['biceps'] },
   'rowing-machine': { primary: ['haut-du-dos', 'dorsaux'], secondary: ['biceps'] },
   // Épaules
   'developpe-epaules': { primary: ['epaules'], secondary: ['triceps'] },
   'developpe-epaules-machine': { primary: ['epaules'], secondary: ['triceps'] },
   'elevations-laterales': { primary: ['epaules'] },
-  'elevations-laterales-poulie': { primary: ['epaules'] },
   // Poitrine
   'developpe-couche': { primary: ['pectoraux'], secondary: ['triceps', 'epaules'] },
   'developpe-incline': { primary: ['pectoraux'], secondary: ['epaules', 'triceps'] },
@@ -62,19 +59,15 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'pec-deck': { primary: ['pectoraux'] },
   // Bras
   'curl-biceps': { primary: ['biceps'] },
-  'curl-poulie': { primary: ['biceps'] },
   'kickback-triceps': { primary: ['triceps'] },
   'extension-triceps': { primary: ['triceps'] },
-  'extension-triceps-poulie': { primary: ['triceps'] },
   // Fessiers
   'hip-thrust': { primary: ['fessiers'], secondary: ['ischios'] },
   'hip-thrust-smith': { primary: ['fessiers'], secondary: ['ischios'] },
   'pont-fessier-machine': { primary: ['fessiers'], secondary: ['ischios'] },
   'leg-press-pieds-hauts': { primary: ['fessiers', 'ischios'], secondary: ['quadriceps'] },
-  'kickback-fessier': { primary: ['fessiers'] },
   'kickback-machine': { primary: ['fessiers'] },
   abducteur: { primary: ['fessiers'] },
-  'abduction-poulie': { primary: ['fessiers'] },
   'squat-sumo-haltere': { primary: ['fessiers', 'adducteurs'], secondary: ['quadriceps'] },
   // Quadriceps
   'squat-smith': { primary: ['quadriceps'], secondary: ['fessiers'] },
@@ -86,14 +79,18 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'leg-curl-allonge': { primary: ['ischios'], secondary: ['mollets'] },
   // Intérieur des cuisses
   'hip-adductor': { primary: ['adducteurs'] },
-  'adduction-poulie': { primary: ['adducteurs'] },
   // Abdos
   'crunch-machine': { primary: ['abdos'] },
-  'crunch-poulie': { primary: ['abdos'], secondary: ['obliques'] },
   planche: { primary: ['abdos'], secondary: ['obliques', 'epaules'] },
   'dead-bug': { primary: ['abdos'] },
   'gainage-lateral': { primary: ['obliques'], secondary: ['abdos'] },
   'gainage-lateral-genou': { primary: ['obliques'], secondary: ['abdos'] },
+  'step-down': { primary: ['fessiers', 'quadriceps'] },
+  'elevations-laterales-assise': { primary: ['epaules'] },
+  'curl-marteau': { primary: ['biceps'] },
+  'extension-triceps-nuque': { primary: ['triceps'] },
+  'rowing-assis-poulie': { primary: ['dorsaux', 'haut-du-dos'], secondary: ['biceps'] },
+  'tirage-vertical-serre': { primary: ['dorsaux'], secondary: ['biceps'] },
 }
 
 export function musclesOf(exerciseId: string): Required<Targets> {

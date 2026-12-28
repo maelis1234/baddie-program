@@ -40,8 +40,8 @@ describe('supersets et machines', () => {
   })
 
   it('un superset redevient deux exercices séparés si l’un passe sur une machine', () => {
-    const session = workoutSession({ sessionId: 1, swaps: { 'curl-biceps': 'curl-poulie' } })
-    expect(session.exercises.find((e) => e.id === 'curl-poulie')?.superset).toBeUndefined()
-    expect(session.exercises.find((e) => e.id === 'kickback-triceps')?.superset).toBeUndefined()
+    const session = workoutSession({ sessionId: 3, swaps: { ecarte: 'pec-deck' } })
+    expect(session.exercises.find((e) => e.id === 'pec-deck')?.superset).toBeUndefined()
+    expect(session.exercises.find((e) => e.id === 'extension-triceps')?.superset).toBeUndefined()
   })
 })

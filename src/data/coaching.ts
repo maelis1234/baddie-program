@@ -14,14 +14,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   'rowing-penche': [
     'Pas de machine : prends deux haltères au râtelier, et place-toi devant un miroir pour vérifier ton dos.',
   ],
-  'rowing-assis-poulie': [
-    'Poulie basse, avec la poignée en triangle (prise serrée).',
-    'Pieds sur les cales, genoux légèrement fléchis quand tu tiens la poignée bras tendus.',
-  ],
-  'tirage-vertical-serre': [
-    'Remplace la barre par la poignée en triangle (mousqueton du câble).',
-    'Boudin des cuisses et siège comme pour le tirage vertical.',
-  ],
   'rowing-machine': [
     'Siège : les poignées arrivent à hauteur du bas de la poitrine.',
     'Appui poitrine : bras tendus, tu attrapes les poignées sans te pencher.',
@@ -32,7 +24,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Siège : les poignées sont à hauteur des épaules, ou juste au-dessus.',
   ],
   'elevations-laterales': ['Pas de machine : prends deux haltères légers au râtelier.'],
-  'elevations-laterales-poulie': ['Poulie tout en bas, avec la poignée simple.'],
   // Poitrine
   'developpe-couche': ['Banc plat. Pose les haltères debout au pied du banc avant de t’allonger.'],
   'developpe-incline': [
@@ -46,10 +37,8 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   ],
   // Bras
   'curl-biceps': ['Pas de machine : prends deux haltères légers au râtelier.'],
-  'curl-poulie': ['Poulie tout en bas, avec la barre droite ou la corde.'],
   'kickback-triceps': ['Banc plat, et un haltère léger.'],
   'extension-triceps': ['Banc plat, et deux haltères légers.'],
-  'extension-triceps-poulie': ['Poulie tout en haut, avec la corde ou la barre droite.'],
   // Fessiers
   'hip-thrust': [
     'Machine à hip thrust : règle l’appui pour qu’il tombe sur le pli des hanches.',
@@ -66,7 +55,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Siège : avance-le ou recule-le pour qu’au départ, tes genoux soient pliés à 90° environ, pas plus.',
     'Charge : choisis le poids sur la pile avant de t’asseoir.',
   ],
-  'kickback-fessier': ['Poulie tout en bas, avec la sangle de cheville.'],
   'kickback-machine': [
     'Appui de la jambe : sous le pied ou derrière la cheville, selon la machine.',
   ],
@@ -74,7 +62,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Écartement de départ : jambes presque serrées (levier sous le siège).',
     'Coussins sur l’extérieur des genoux.',
   ],
-  'abduction-poulie': ['Poulie tout en bas, avec la sangle de cheville.'],
   'squat-sumo-haltere': ['Pas de machine : un haltère, que tu tiens par une extrémité.'],
   // Quadriceps
   'squat-smith': [
@@ -101,16 +88,28 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Écartement de départ : un étirement léger, sans douleur (levier sous le siège).',
     'Coussins sur l’intérieur des genoux.',
   ],
-  'adduction-poulie': ['Poulie tout en bas, avec la sangle de cheville.'],
   // Abdos
   'crunch-machine': [
     'Siège : les poignées arrivent à hauteur des épaules, pieds calés sous les boudins.',
   ],
-  'crunch-poulie': ['Poulie tout en haut, avec la corde. Un tapis sous les genoux.'],
   planche: ['Un tapis de sol.'],
   'dead-bug': ['Un tapis de sol.'],
   'gainage-lateral': ['Un tapis de sol.'],
   'gainage-lateral-genou': ['Un tapis de sol.'],
+  'step-down': [
+    'Un banc bas ou une marche stable, collé contre un mur ou une machine, et un haltère léger.',
+  ],
+  'elevations-laterales-assise': ['Un banc plat et deux haltères légers.'],
+  'curl-marteau': ['Pas de machine : deux haltères légers au râtelier.'],
+  'extension-triceps-nuque': ['Un seul haltère léger, et un banc si tu préfères la faire assise.'],
+  'rowing-assis-poulie': [
+    'Poulie basse, avec la poignée en triangle (prise serrée).',
+    'Pieds sur les cales, genoux légèrement fléchis quand tu tiens la poignée bras tendus.',
+  ],
+  'tirage-vertical-serre': [
+    'Remplace la barre par la poignée en triangle (mousqueton du câble).',
+    'Boudin des cuisses et siège comme pour le tirage vertical.',
+  ],
 }
 
 export const BREATHING: Record<string, string> = {
@@ -118,33 +117,25 @@ export const BREATHING: Record<string, string> = {
     'Souffle en tirant la barre vers ta poitrine, inspire en la laissant remonter.',
   'rowing-un-bras': 'Souffle en tirant l’haltère vers ta hanche, inspire en le redescendant.',
   'rowing-penche': 'Souffle en tirant les haltères vers toi, inspire en les redescendant.',
-  'rowing-assis-poulie':
-    'Souffle en tirant la poignée vers ton ventre, inspire en tendant les bras.',
-  'tirage-vertical-serre': 'Souffle en tirant vers ta poitrine, inspire en remontant.',
   'rowing-machine': 'Souffle en tirant les poignées, inspire en tendant les bras.',
   'developpe-epaules':
     'Souffle en poussant les haltères vers le haut, inspire en les redescendant.',
   'developpe-epaules-machine': 'Souffle en poussant vers le haut, inspire en redescendant.',
   'elevations-laterales': 'Souffle en montant les bras, inspire en les redescendant doucement.',
-  'elevations-laterales-poulie': 'Souffle en montant le bras, inspire en redescendant.',
   'developpe-couche': 'Inspire en descendant les haltères, souffle en poussant vers le haut.',
   'developpe-incline': 'Inspire en descendant les haltères, souffle en poussant vers le haut.',
   'chest-press-machine': 'Souffle en poussant les poignées, inspire en revenant.',
   ecarte: 'Inspire en ouvrant les bras, souffle en les refermant au-dessus de ta poitrine.',
   'pec-deck': 'Souffle en refermant les bras, inspire en les ouvrant.',
   'curl-biceps': 'Souffle en montant les haltères, inspire en les redescendant.',
-  'curl-poulie': 'Souffle en montant, inspire en redescendant.',
   'kickback-triceps': 'Souffle en tendant le bras vers l’arrière, inspire en revenant.',
   'extension-triceps': 'Inspire en descendant les haltères, souffle en tendant les bras.',
-  'extension-triceps-poulie': 'Souffle en poussant vers le bas, inspire en remontant.',
   'hip-thrust': 'Souffle en montant les hanches, inspire en redescendant.',
   'hip-thrust-smith': 'Souffle en montant les hanches, inspire en redescendant.',
   'pont-fessier-machine': 'Souffle en montant les hanches, inspire en redescendant.',
   'leg-press-pieds-hauts': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
-  'kickback-fessier': 'Souffle en poussant la jambe vers l’arrière, inspire en revenant.',
   'kickback-machine': 'Souffle en poussant la jambe vers l’arrière, inspire en revenant.',
   abducteur: 'Souffle en écartant les jambes, inspire en les refermant doucement.',
-  'abduction-poulie': 'Souffle en écartant la jambe, inspire en revenant.',
   'squat-sumo-haltere': 'Inspire en descendant, souffle en remontant.',
   'squat-smith': 'Inspire en descendant, souffle en remontant.',
   'squat-goblet': 'Inspire en descendant, souffle en remontant.',
@@ -153,13 +144,18 @@ export const BREATHING: Record<string, string> = {
   'souleve-roumain-barre': 'Inspire en descendant le buste, souffle en te redressant.',
   'leg-curl-allonge': 'Souffle en ramenant les talons vers tes fesses, inspire en revenant.',
   'hip-adductor': 'Souffle en serrant les jambes, inspire en les ouvrant doucement.',
-  'adduction-poulie': 'Souffle en ramenant la jambe, inspire en revenant.',
   'crunch-machine': 'Souffle en enroulant le buste, inspire en revenant.',
-  'crunch-poulie': 'Souffle en enroulant le buste vers le sol, inspire en remontant.',
   planche: 'Respire normalement, par petites respirations, sans bloquer ton souffle.',
   'dead-bug': 'Souffle en tendant le bras et la jambe opposés, inspire en revenant.',
   'gainage-lateral': 'Respire normalement, sans bloquer ton souffle.',
   'gainage-lateral-genou': 'Respire normalement, sans bloquer ton souffle.',
+  'step-down': 'Inspire en descendant la jambe, souffle en remontant.',
+  'elevations-laterales-assise': 'Souffle en montant les bras, inspire en les redescendant.',
+  'curl-marteau': 'Souffle en montant les haltères, inspire en les redescendant.',
+  'extension-triceps-nuque': 'Inspire en pliant les coudes, souffle en tendant les bras.',
+  'tirage-vertical-serre': 'Souffle en tirant vers ta poitrine, inspire en remontant.',
+  'rowing-assis-poulie':
+    'Souffle en tirant la poignée vers ton ventre, inspire en tendant les bras.',
 }
 
 export function machineAdjustOf(exerciseId: string): string[] {
