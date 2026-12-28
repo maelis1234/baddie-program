@@ -16,6 +16,8 @@ interface Alternative {
   tip: string
   bodyweight?: boolean
   timed?: boolean
+  /** Se fait sur une machine ou une poulie (pas aux poids libres). */
+  machine?: boolean
 }
 
 const ALTERNATIVES: Alternative[] = [
@@ -54,12 +56,14 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'curl-poulie',
     name: 'Curl biceps à la poulie',
+    machine: true,
     replaces: ['curl-biceps'],
     tip: 'Coudes collés au corps, monte et descends lentement.',
   },
   {
     id: 'extension-triceps-poulie',
     name: 'Extension triceps à la poulie haute',
+    machine: true,
     replaces: ['kickback-triceps', 'extension-triceps'],
     tip: 'Coudes fixes contre le corps, pousse vers le bas.',
   },
@@ -73,6 +77,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'pec-deck',
     name: 'Butterfly à la machine',
+    machine: true,
     replaces: ['ecarte'],
     tip: 'Coudes légèrement fléchis, rapproche les bras devant toi.',
   },
@@ -199,18 +204,36 @@ export function alternativesFor(exerciseId: string): Exercise[] {
 }
 
 /** La séance telle qu'elle se déroule, avec les exercices remplacés. */
+const MACHINE_IDS = new Set(ALTERNATIVES.filter((a) => a.machine).map((a) => a.id))
+
 export function workoutSession(workout: Pick<Workout, 'sessionId' | 'swaps'>): SessionTemplate {
   const session = getSession(workout.sessionId)
   const swaps = workout.swaps ?? {}
   if (Object.keys(swaps).length === 0) return session
   return {
     ...session,
-    exercises: session.exercises.map((e) => {
-      const altId = swaps[e.id]
-      const alt = altId ? alternativesFor(e.id).find((a) => a.id === altId) : undefined
-      return alt ?? e
-    }),
+    exercises: breakMachineSupersets(
+      session.exercises.map((e) => {
+        const altId = swaps[e.id]
+        const alt = altId ? alternativesFor(e.id).find((a) => a.id === altId) : undefined
+        return alt ?? e
+      }),
+    ),
   }
+}
+
+/**
+ * Un superset se fait aux poids libres, au même endroit. Si l'un des deux exercices
+ * est remplacé par une machine, on ne peut plus enchaîner : ils redeviennent séparés.
+ */
+function breakMachineSupersets(exercises: Exercise[]): Exercise[] {
+  return exercises.map((e, i) => {
+    if (!e.superset) return e
+    const partner = exercises[e.superset === 'a' ? i + 1 : i - 1]
+    return MACHINE_IDS.has(e.id) || (partner && MACHINE_IDS.has(partner.id))
+      ? { ...e, superset: undefined }
+      : e
+  })
 }
 
 /** L'exercice du programme qu'un exercice de la séance remplace (lui-même s'il n'est pas remplacé). */

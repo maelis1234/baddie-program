@@ -27,3 +27,17 @@ describe('remplacements', () => {
     expect(originalOf(w, 'leg-press')).toBe('leg-press')
   })
 })
+
+describe('supersets et machines', () => {
+  it('les supersets du programme se font aux poids libres', () => {
+    expect(
+      workoutSession({ sessionId: 1 }).exercises.find((e) => e.id === 'curl-biceps')?.superset,
+    ).toBe('a')
+  })
+
+  it('un superset redevient deux exercices séparés si l’un passe sur une machine', () => {
+    const session = workoutSession({ sessionId: 1, swaps: { 'curl-biceps': 'curl-poulie' } })
+    expect(session.exercises.find((e) => e.id === 'curl-poulie')?.superset).toBeUndefined()
+    expect(session.exercises.find((e) => e.id === 'kickback-triceps')?.superset).toBeUndefined()
+  })
+})

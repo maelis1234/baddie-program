@@ -294,6 +294,12 @@ function ExerciseHeader({
                 </button>
               )}
               <p className="text-xs opacity-80">Sa progression est suivie à part dans Progrès.</p>
+              {(exercise.superset || original?.superset) && (
+                <p className="text-xs opacity-80">
+                  🔗 Avec une poulie ou une machine, le superset devient deux exercices séparés,
+                  avec une récup entre les deux.
+                </p>
+              )}
             </div>
           )}
         </Sheet>
