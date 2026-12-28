@@ -5,25 +5,13 @@ import { updateWorkout } from '../../db/workouts'
 import { useNow } from '../../lib/hooks'
 import { formatClock } from '../../lib/workout'
 import { Card, PrimaryButton, SecondaryButton, Tip } from '../ui'
+import { WARMUP_LEGS, WARMUP_UPPER } from '../../data/warmupMoves'
 
 const WARMUP_SEC = 5 * 60
 
-const LEGS = [
-  '5 min de vélo, allure tranquille',
-  '10 squats au poids du corps',
-  '10 ponts fessiers au sol',
-  '10 cercles de hanches de chaque côté',
-]
-const UPPER = [
-  '5 min de vélo ou de rameur, allure tranquille',
-  '10 cercles de bras dans chaque sens',
-  '10 rotations des épaules avec un bâton ou un élastique',
-  '10 pompes contre le mur',
-]
-
 export function WarmupStep({ workout }: { workout: Workout }) {
   const session = getSession(workout.sessionId)
-  const items = session.cardio.length === 1 ? LEGS : UPPER
+  const items = session.id === 2 || session.id === 4 ? WARMUP_LEGS : WARMUP_UPPER
   const [checked, setChecked] = useState<Set<number>>(new Set())
   const now = useNow(500)
   const started = workout.warmupStartedAt
@@ -47,7 +35,7 @@ export function WarmupStep({ workout }: { workout: Workout }) {
           {remaining > 0 ? formatClock(remaining) : 'C’est bon ✨'}
         </p>
         <p className="text-xs font-bold">
-          {remaining > 0 ? 'cardio tout doux' : 'tu es bien chaude'}
+          {remaining > 0 ? 'mouvements doux' : 'tu es bien chaude'}
         </p>
         {!started && (
           <SecondaryButton
@@ -94,7 +82,10 @@ export function WarmupStep({ workout }: { workout: Workout }) {
         </ul>
       </Card>
 
-      <Tip>💡 Pour le 1er exercice, fais 1 ou 2 séries légères avant tes vraies séries.</Tip>
+      <Tip>
+        💡 Va à ton rythme, sans forcer. L’appli te proposera aussi des séries légères avant ton
+        premier exercice lourd.
+      </Tip>
 
       <PrimaryButton onClick={start}>Je suis prête 💪</PrimaryButton>
       <button type="button" onClick={start} className="text-sm font-bold underline">
