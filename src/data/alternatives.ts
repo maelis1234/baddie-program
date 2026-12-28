@@ -23,21 +23,9 @@ interface Alternative {
 const ALTERNATIVES: Alternative[] = [
   // Dos & épaules
   {
-    id: 'rowing-assis-poulie',
-    name: 'Rowing assis à la poulie basse',
-    replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],
-    tip: 'Dos droit, tire les coudes vers l’arrière et serre les omoplates.',
-  },
-  {
-    id: 'tirage-vertical-serre',
-    name: 'Tirage vertical prise serrée',
-    replaces: ['tirage-vertical'],
-    tip: 'Mains rapprochées, tire la barre vers le haut de la poitrine.',
-  },
-  {
     id: 'rowing-machine',
     name: 'Rowing à la machine',
-    replaces: ['rowing-un-bras', 'rowing-penche'],
+    replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],
     tip: 'Poitrine contre l’appui, tire sans hausser les épaules.',
   },
   {
@@ -46,28 +34,26 @@ const ALTERNATIVES: Alternative[] = [
     replaces: ['developpe-epaules'],
     tip: 'Dos bien calé, pousse sans verrouiller les coudes.',
   },
-  {
-    id: 'elevations-laterales-poulie',
-    name: 'Élévations latérales à la poulie',
-    replaces: ['elevations-laterales'],
-    tip: 'Un bras à la fois, monte jusqu’à l’épaule, pas plus haut.',
-  },
   // Bras
-  {
-    id: 'curl-poulie',
-    name: 'Curl biceps à la poulie',
-    machine: true,
-    replaces: ['curl-biceps'],
-    tip: 'Coudes collés au corps, monte et descends lentement.',
-  },
-  {
-    id: 'extension-triceps-poulie',
-    name: 'Extension triceps à la poulie haute',
-    machine: true,
-    replaces: ['kickback-triceps', 'extension-triceps'],
-    tip: 'Coudes fixes contre le corps, pousse vers le bas.',
-  },
   // Poitrine
+  {
+    id: 'elevations-laterales-assise',
+    name: 'Élévations latérales assise',
+    replaces: ['elevations-laterales'],
+    tip: 'Assise au bout d’un banc, dos droit : monte les haltères jusqu’aux épaules, sans élan.',
+  },
+  {
+    id: 'curl-marteau',
+    name: 'Curl marteau haltères',
+    replaces: ['curl-biceps'],
+    tip: 'Paumes face à face, coudes collés au corps, monte et descends sans balancer.',
+  },
+  {
+    id: 'extension-triceps-nuque',
+    name: 'Extension triceps au-dessus de la tête',
+    replaces: ['kickback-triceps', 'extension-triceps'],
+    tip: 'Un haltère tenu à deux mains au-dessus de la tête : plie les coudes vers l’arrière, puis tends les bras.',
+  },
   {
     id: 'chest-press-machine',
     name: 'Développé couché à la machine',
@@ -97,7 +83,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'pont-fessier-machine',
     name: 'Pont fessier à la machine',
-    replaces: ['hip-thrust', 'kickback-fessier'],
+    replaces: ['hip-thrust', 'step-down'],
     tip: 'Monte les hanches et marque une pause en haut.',
   },
   {
@@ -107,40 +93,22 @@ const ALTERNATIVES: Alternative[] = [
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
   },
   {
-    id: 'adduction-poulie',
-    name: 'Adduction à la poulie basse',
-    replaces: ['hip-adductor'],
-    tip: 'Sangle à la cheville, ramène la jambe devant l’autre.',
-  },
-  {
     id: 'squat-sumo-haltere',
     name: 'Squat sumo haltère',
-    replaces: ['leg-press-pieds-hauts'],
+    replaces: ['leg-press-pieds-hauts', 'hip-adductor'],
     tip: 'Pieds larges et tournés vers l’extérieur, descends en ouvrant les genoux.',
   },
   {
     id: 'kickback-machine',
     name: 'Kickback fessier à la machine',
-    replaces: ['kickback-fessier'],
+    replaces: ['step-down', 'abducteur'],
     tip: 'Pousse la jambe vers l’arrière sans cambrer le dos.',
-  },
-  {
-    id: 'abduction-poulie',
-    name: 'Abduction à la poulie basse',
-    replaces: ['abducteur'],
-    tip: 'Sangle à la cheville, écarte la jambe sur le côté.',
   },
   // Abdos
   {
-    id: 'crunch-poulie',
-    name: 'Crunch à la poulie haute',
-    replaces: ['crunch-machine'],
-    tip: 'Debout ou à genoux sur un tapis épais, enroule le buste vers le bas.',
-  },
-  {
     id: 'dead-bug',
     name: 'Dead bug',
-    replaces: ['planche'],
+    replaces: ['planche', 'crunch-machine'],
     tip: 'Allongée, bas du dos collé au sol, tends un bras et la jambe opposée.',
     bodyweight: true,
     timed: true,

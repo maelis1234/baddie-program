@@ -11,14 +11,11 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'tirage-vertical': 20,
   'rowing-un-bras': 8,
   'rowing-penche': 6,
-  'rowing-assis-poulie': 20,
-  'tirage-vertical-serre': 20,
   'rowing-machine': 20,
   // Épaules
   'developpe-epaules': 5,
   'developpe-epaules-machine': 10,
   'elevations-laterales': 3,
-  'elevations-laterales-poulie': 2.5,
   // Poitrine
   'developpe-couche': 6,
   'developpe-incline': 5,
@@ -27,19 +24,15 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'pec-deck': 15,
   // Bras (léger : 15 répétitions sans forcer)
   'curl-biceps': 5,
-  'curl-poulie': 5,
   'kickback-triceps': 3,
   'extension-triceps': 4,
-  'extension-triceps-poulie': 10,
   // Fessiers
   'hip-thrust': 20,
   'hip-thrust-smith': 20,
   'pont-fessier-machine': 20,
   'leg-press-pieds-hauts': 30,
-  'kickback-fessier': 5,
   'kickback-machine': 15,
   abducteur: 25,
-  'abduction-poulie': 5,
   'squat-sumo-haltere': 12,
   // Quadriceps
   'squat-smith': 10,
@@ -51,10 +44,12 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'leg-curl-allonge': 10,
   // Intérieur des cuisses
   'hip-adductor': 20,
-  'adduction-poulie': 5,
   // Abdos
   'crunch-machine': 15,
-  'crunch-poulie': 15,
+  'step-down': 4,
+  'elevations-laterales-assise': 3,
+  'curl-marteau': 5,
+  'extension-triceps-nuque': 5,
 }
 
 export function startingWeight(exerciseId: string): number | undefined {

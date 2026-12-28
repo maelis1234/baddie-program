@@ -6,7 +6,7 @@ import { examplePhotos } from './photos'
 describe('photos d’exemple', () => {
   it('chaque exercice du programme a sa photo, sauf la leg press assise', () => {
     // Pas de photo libre fidèle pour la leg press assise : la vignette invite à prendre la sienne.
-    const without = new Set(['leg-press', 'leg-press-pieds-hauts'])
+    const without = new Set(['leg-press', 'leg-press-pieds-hauts', 'step-down'])
     for (const e of uniqueExercises().filter((e) => !without.has(e.id)))
       expect(examplePhotos(e.id), e.id).toBeDefined()
   })

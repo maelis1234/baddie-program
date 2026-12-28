@@ -19,15 +19,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Genoux un peu fléchis, penche le buste vers l’avant à environ 45°, dos bien plat.',
     'Les bras pendent sous les épaules, paumes face à face.',
   ],
-  'rowing-assis-poulie': [
-    'Assieds-toi, pieds calés sur les appuis, genoux un peu fléchis.',
-    'Attrape la poignée en triangle, bras tendus.',
-    'Redresse le buste bien droit, épaules basses, sans te pencher en arrière.',
-  ],
-  'tirage-vertical-serre': [
-    'Mains rapprochées, paumes face à face ou vers toi.',
-    'Buste droit, légèrement penché en arrière, poitrine sortie.',
-  ],
   'rowing-machine': [
     'Poitrine collée contre l’appui, pieds à plat au sol.',
     'Attrape les poignées, bras tendus, épaules basses.',
@@ -45,10 +36,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Debout, pieds largeur de hanches, genoux souples.',
     'Un haltère dans chaque main, le long du corps, paumes vers toi.',
     'Penche-toi très légèrement vers l’avant, épaules basses, coudes à peine fléchis.',
-  ],
-  'elevations-laterales-poulie': [
-    'Mets-toi de profil, la poulie à côté de toi, et attrape la poignée avec la main la plus éloignée.',
-    'Le câble passe devant ton corps, l’autre main tient la machine pour la stabilité.',
   ],
   // Poitrine
   'developpe-couche': [
@@ -79,10 +66,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Un haltère dans chaque main, bras le long du corps, paumes vers l’avant.',
     'Colle les coudes contre tes côtes, épaules basses.',
   ],
-  'curl-poulie': [
-    'Debout face à la machine, à un petit pas, pieds largeur de hanches.',
-    'Bras tendus, coudes collés au corps, paumes vers le haut.',
-  ],
   'kickback-triceps': [
     'Pose un genou et une main sur le banc, comme pour le rowing.',
     'Monte le coude le long du corps, bras parallèle au sol.',
@@ -92,10 +75,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Allonge-toi sur le banc plat, pieds à plat.',
     'Tiens un haltère dans chaque main, bras tendus au-dessus de la poitrine, paumes face à face.',
     'Garde les coudes pointés vers le plafond.',
-  ],
-  'extension-triceps-poulie': [
-    'Debout face à la machine, buste légèrement penché vers l’avant.',
-    'Coudes collés au corps, avant-bras à l’horizontale au départ.',
   ],
   // Fessiers
   'hip-thrust': [
@@ -116,10 +95,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Pieds en haut de la plateforme, plus écartés que les hanches, pointes un peu ouvertes.',
     'Genoux dans l’axe des pieds : ils ne rentrent pas vers l’intérieur.',
   ],
-  'kickback-fessier': [
-    'Face à la machine, tiens-la à deux mains, buste légèrement penché.',
-    'Jambe d’appui un peu fléchie, abdos serrés.',
-  ],
   'kickback-machine': [
     'Avant-bras ou mains sur les poignées, dos plat.',
     'Jambe d’appui légèrement fléchie, abdos serrés.',
@@ -127,10 +102,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
   abducteur: [
     'Assieds-toi au fond, dos collé au dossier.',
     'Pose l’extérieur des genoux contre les coussins, attrape les poignées.',
-  ],
-  'abduction-poulie': [
-    'Mets-toi de profil, la machine à côté de toi, une main dessus.',
-    'Debout bien droite, jambe d’appui légèrement fléchie.',
   ],
   'squat-sumo-haltere': [
     'Pieds bien plus larges que les hanches, pointes ouvertes vers l’extérieur.',
@@ -173,18 +144,10 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Assieds-toi au fond, dos collé au dossier.',
     'Pose l’intérieur des genoux contre les coussins, attrape les poignées.',
   ],
-  'adduction-poulie': [
-    'Mets-toi de profil, la machine à côté de toi, et écarte-toi d’un pas.',
-    'Debout bien droite, une main sur la machine, jambe d’appui légèrement fléchie.',
-  ],
   // Abdos
   'crunch-machine': [
     'Cale tes pieds sous les boudins, dos contre le dossier.',
     'Attrape les poignées, coudes vers l’avant.',
-  ],
-  'crunch-poulie': [
-    'À genoux face à la machine, sur un tapis, à un petit pas.',
-    'Tiens la corde de chaque côté de la tête, hanches au-dessus des genoux.',
   ],
   planche: [
     'Avant-bras au sol, coudes sous les épaules, sur un tapis.',
@@ -205,6 +168,24 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Allongée sur le côté, avant-bras au sol, coude sous l’épaule.',
     'Genoux pliés à 90°, l’un sur l’autre.',
     'Soulève les hanches pour faire une ligne droite de la tête aux genoux.',
+  ],
+  'step-down': [
+    'Debout sur un pied au bord d’un banc bas ou d’une marche (20 à 30 cm pour commencer), l’autre jambe dans le vide.',
+    'Un haltère dans la main du côté de la jambe dans le vide, l’autre main sur un support si besoin.',
+    'Buste légèrement penché vers l’avant, genou d’appui dans l’axe du pied.',
+  ],
+  'elevations-laterales-assise': [
+    'Assieds-toi au bout d’un banc, pieds à plat, dos droit.',
+    'Un haltère dans chaque main, bras le long du corps, paumes vers toi.',
+  ],
+  'curl-marteau': [
+    'Debout, pieds largeur de hanches, genoux souples.',
+    'Un haltère dans chaque main, paumes face à face, coudes collés au corps.',
+  ],
+  'extension-triceps-nuque': [
+    'Debout ou assise, dos droit, abdos serrés.',
+    'Tiens un haltère à deux mains, bras tendus au-dessus de la tête.',
+    'Garde les coudes proches de la tête, pointés vers l’avant.',
   ],
 }
 
