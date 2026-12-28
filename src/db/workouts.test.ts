@@ -13,6 +13,7 @@ import {
   updateSet,
   startWorkout,
 } from './workouts'
+import { workoutSession } from '../data/alternatives'
 
 beforeEach(async () => {
   await Promise.all(db.tables.map((t) => t.clear()))
@@ -147,5 +148,26 @@ describe('corriger une séance', () => {
     expect((await db.workouts.get(id))?.effort).toBe(4)
     await saveWorkoutEffort(id, undefined)
     expect((await db.workouts.get(id))?.effort).toBeUndefined()
+  })
+})
+
+describe('semaine légère', () => {
+  it('la 7e semaine du programme, la séance passe en semaine légère', async () => {
+    const sixWeeksAgo = Date.now() - 6 * 7 * 24 * 3600 * 1000
+    await db.workouts.add({
+      sessionId: 1,
+      startedAt: sixWeeksAgo,
+      endedAt: sixWeeksAgo + 1,
+      phase: 'done',
+    })
+    await startWorkout(2)
+    const w = (await getActiveWorkout())!
+    expect(w.light).toBe(true)
+    expect(workoutSession(w).exercises[0]?.sets).toBe(2)
+  })
+
+  it('les autres semaines, la séance est normale', async () => {
+    await startWorkout(2)
+    expect((await getActiveWorkout())!.light).toBeUndefined()
   })
 })

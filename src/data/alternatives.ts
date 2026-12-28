@@ -1,5 +1,5 @@
 import type { Exercise, SessionTemplate } from './types'
-import { PROGRAM, getSession } from './program'
+import { PROGRAM, getSession, lightSession } from './program'
 import type { Workout } from '../db/db'
 
 /**
@@ -206,8 +206,11 @@ export function alternativesFor(exerciseId: string): Exercise[] {
 /** La séance telle qu'elle se déroule, avec les exercices remplacés. */
 const MACHINE_IDS = new Set(ALTERNATIVES.filter((a) => a.machine).map((a) => a.id))
 
-export function workoutSession(workout: Pick<Workout, 'sessionId' | 'swaps'>): SessionTemplate {
-  const session = getSession(workout.sessionId)
+export function workoutSession(
+  workout: Pick<Workout, 'sessionId' | 'swaps' | 'light'>,
+): SessionTemplate {
+  const base = getSession(workout.sessionId)
+  const session = workout.light ? lightSession(base) : base
   const swaps = workout.swaps ?? {}
   if (Object.keys(swaps).length === 0) return session
   return {
@@ -216,7 +219,8 @@ export function workoutSession(workout: Pick<Workout, 'sessionId' | 'swaps'>): S
       session.exercises.map((e) => {
         const altId = swaps[e.id]
         const alt = altId ? alternativesFor(e.id).find((a) => a.id === altId) : undefined
-        return alt ?? e
+        // Le remplaçant garde les séries de la séance (moitié en semaine légère).
+        return alt ? { ...alt, sets: e.sets } : e
       }),
     ),
   }

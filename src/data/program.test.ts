@@ -4,6 +4,7 @@ import {
   PROGRAM,
   exercisesByZone,
   getSession,
+  lightSession,
   totalSets,
   uniqueExercises,
 } from './program'
@@ -65,5 +66,12 @@ describe('programme', () => {
     const hipThrust = uniqueExercises().filter((e) => e.id === 'hip-thrust')
     expect(hipThrust).toHaveLength(1)
     expect(hipThrust[0]?.sessions).toEqual([2, 4])
+  })
+})
+
+describe('semaine légère', () => {
+  it('garde la moitié des séries, arrondie au-dessus', () => {
+    const light = lightSession(getSession(1))
+    expect(light.exercises.map((e) => e.sets)).toEqual([2, 2, 2, 2, 1, 1, 1])
   })
 })

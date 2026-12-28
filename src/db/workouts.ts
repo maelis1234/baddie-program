@@ -3,6 +3,7 @@ import type { SessionId } from '../data/types'
 import { getSession } from '../data/program'
 import { workoutSession } from '../data/alternatives'
 import { countSets, nextAfterSet } from '../lib/workout'
+import { isLightWeek, programWeek } from '../lib/schedule'
 
 /** La séance commencée et pas encore terminée, s'il y en a une. */
 export async function getActiveWorkout(): Promise<Workout | undefined> {
@@ -12,9 +13,12 @@ export async function getActiveWorkout(): Promise<Workout | undefined> {
 export async function startWorkout(sessionId: SessionId): Promise<number> {
   const active = await getActiveWorkout()
   if (active?.id !== undefined) return active.id
+  const first = await db.workouts.orderBy('startedAt').first()
+  const light = isLightWeek(programWeek(first?.startedAt))
   const id = await db.workouts.add({
     sessionId,
     startedAt: Date.now(),
+    ...(light ? { light: true } : {}),
     phase: 'warmup',
     currentExerciseId: getSession(sessionId).exercises[0]?.id,
   })

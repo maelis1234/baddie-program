@@ -285,6 +285,14 @@ export function getSession(id: SessionId): SessionTemplate {
   return session
 }
 
+/** La même séance en semaine légère : la moitié des séries (arrondie au-dessus), mêmes charges. */
+export function lightSession(session: SessionTemplate): SessionTemplate {
+  return {
+    ...session,
+    exercises: session.exercises.map((e) => ({ ...e, sets: Math.ceil(e.sets / 2) })),
+  }
+}
+
 export function totalSets(session: SessionTemplate): number {
   return session.exercises.reduce((sum, e) => sum + e.sets, 0)
 }

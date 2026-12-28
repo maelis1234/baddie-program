@@ -28,3 +28,10 @@ export function programWeek(firstWorkoutAt: number | undefined, now = new Date()
   const weeks = Math.round((current - first) / (7 * 24 * 3600 * 1000)) + 1
   return Math.max(1, weeks)
 }
+
+/** Semaine légère : après 6 semaines, la moitié des séries pour récupérer. */
+export const LIGHT_WEEK = 7
+
+export function isLightWeek(week: number): boolean {
+  return week === LIGHT_WEEK
+}

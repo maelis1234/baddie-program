@@ -18,6 +18,8 @@ export interface Workout {
   cardioMinutes?: number
   /** Exercices remplacés pendant la séance : identifiant du programme → remplaçant. */
   swaps?: Record<string, string>
+  /** Séance de la semaine légère : la moitié des séries. */
+  light?: boolean
   /** Séries d'échauffement cochées : « exerciceId:numéro ». */
   warmupDone?: string[]
   /** Effort ressenti sur la séance, de 1 (très facile) à 5 (très dur). */
