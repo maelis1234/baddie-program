@@ -187,6 +187,15 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Tiens un haltère à deux mains, bras tendus au-dessus de la tête.',
     'Garde les coudes proches de la tête, pointés vers l’avant.',
   ],
+  'rowing-assis-poulie': [
+    'Assieds-toi, pieds calés sur les appuis, genoux un peu fléchis.',
+    'Attrape la poignée en triangle, bras tendus.',
+    'Redresse le buste bien droit, épaules basses, sans te pencher en arrière.',
+  ],
+  'tirage-vertical-serre': [
+    'Mains rapprochées, paumes face à face ou vers toi.',
+    'Buste droit, légèrement penché en arrière, poitrine sortie.',
+  ],
 }
 
 export function setupOf(exerciseId: string): string[] {

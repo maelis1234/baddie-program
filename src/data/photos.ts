@@ -39,6 +39,8 @@ const EXERCISE_PHOTO: Record<string, string> = {
   'elevations-laterales-assise': 'seated_side_lateral_raise',
   'curl-marteau': 'hammer_curls',
   'extension-triceps-nuque': 'standing_dumbbell_triceps_extension',
+  'rowing-assis-poulie': 'seated_cable_rows',
+  'tirage-vertical-serre': 'close-grip_front_lat_pulldown',
 }
 
 export const PHOTO_CREDIT = 'Photo d’exemple : Free Exercise DB'

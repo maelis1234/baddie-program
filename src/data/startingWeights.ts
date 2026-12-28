@@ -50,6 +50,8 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'elevations-laterales-assise': 3,
   'curl-marteau': 5,
   'extension-triceps-nuque': 5,
+  'rowing-assis-poulie': 20,
+  'tirage-vertical-serre': 20,
 }
 
 export function startingWeight(exerciseId: string): number | undefined {

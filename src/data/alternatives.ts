@@ -23,6 +23,18 @@ interface Alternative {
 const ALTERNATIVES: Alternative[] = [
   // Dos & épaules
   {
+    id: 'rowing-assis-poulie',
+    name: 'Rowing assis à la poulie basse',
+    replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],
+    tip: 'Dos droit, tire les coudes vers l’arrière et serre les omoplates.',
+  },
+  {
+    id: 'tirage-vertical-serre',
+    name: 'Tirage vertical prise serrée',
+    replaces: ['tirage-vertical'],
+    tip: 'Mains rapprochées, tire la barre vers le haut de la poitrine.',
+  },
+  {
     id: 'rowing-machine',
     name: 'Rowing à la machine',
     replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],

@@ -102,6 +102,14 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   'elevations-laterales-assise': ['Un banc plat et deux haltères légers.'],
   'curl-marteau': ['Pas de machine : deux haltères légers au râtelier.'],
   'extension-triceps-nuque': ['Un seul haltère léger, et un banc si tu préfères la faire assise.'],
+  'rowing-assis-poulie': [
+    'Poulie basse, avec la poignée en triangle (prise serrée).',
+    'Pieds sur les cales, genoux légèrement fléchis quand tu tiens la poignée bras tendus.',
+  ],
+  'tirage-vertical-serre': [
+    'Remplace la barre par la poignée en triangle (mousqueton du câble).',
+    'Boudin des cuisses et siège comme pour le tirage vertical.',
+  ],
 }
 
 export const BREATHING: Record<string, string> = {
@@ -145,6 +153,9 @@ export const BREATHING: Record<string, string> = {
   'elevations-laterales-assise': 'Souffle en montant les bras, inspire en les redescendant.',
   'curl-marteau': 'Souffle en montant les haltères, inspire en les redescendant.',
   'extension-triceps-nuque': 'Inspire en pliant les coudes, souffle en tendant les bras.',
+  'tirage-vertical-serre': 'Souffle en tirant vers ta poitrine, inspire en remontant.',
+  'rowing-assis-poulie':
+    'Souffle en tirant la poignée vers ton ventre, inspire en tendant les bras.',
 }
 
 export function machineAdjustOf(exerciseId: string): string[] {

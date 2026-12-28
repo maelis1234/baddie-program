@@ -89,6 +89,8 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'elevations-laterales-assise': { primary: ['epaules'] },
   'curl-marteau': { primary: ['biceps'] },
   'extension-triceps-nuque': { primary: ['triceps'] },
+  'rowing-assis-poulie': { primary: ['dorsaux', 'haut-du-dos'], secondary: ['biceps'] },
+  'tirage-vertical-serre': { primary: ['dorsaux'], secondary: ['biceps'] },
 }
 
 export function musclesOf(exerciseId: string): Required<Targets> {
