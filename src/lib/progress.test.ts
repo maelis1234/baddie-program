@@ -7,7 +7,7 @@ const hack = getSession(2).exercises[0]!
 const planche = getSession(1).exercises.find((e) => e.id === 'planche')!
 const s = (p: Partial<SetLog>): SetLog => ({
   workoutId: 1,
-  exerciseId: 'hack-squat',
+  exerciseId: 'squat-goblet',
   setIndex: 0,
   weightKg: 40,
   reps: 10,
@@ -38,7 +38,7 @@ describe('progrès', () => {
   it('liste le dernier record de chaque exercice', () => {
     expect(latestRecords([hack, planche], sets)).toEqual([
       { exerciseId: 'planche', date: 40, value: 35, gain: 5 },
-      { exerciseId: 'hack-squat', date: 30, value: 40, gain: 2 },
+      { exerciseId: 'squat-goblet', date: 30, value: 40, gain: 2 },
     ])
   })
 

@@ -15,15 +15,19 @@ describe('remplacements', () => {
   })
 
   it('reprend les séries et la récup de l’exercice remplacé', () => {
-    const hack = PROGRAM[1]!.exercises[0]!
-    const goblet = alternativesFor('hack-squat').find((a) => a.id === 'squat-goblet')!
-    expect(goblet).toMatchObject({ sets: hack.sets, repsMin: hack.repsMin, restSec: hack.restSec })
+    const goblet = PROGRAM[1]!.exercises[0]!
+    const smith = alternativesFor('squat-goblet').find((a) => a.id === 'squat-smith')!
+    expect(smith).toMatchObject({
+      sets: goblet.sets,
+      repsMin: goblet.repsMin,
+      restSec: goblet.restSec,
+    })
   })
 
   it('applique les remplacements à la séance', () => {
-    const w = { sessionId: 2 as const, swaps: { 'hack-squat': 'squat-goblet' } }
-    expect(workoutSession(w).exercises[0]?.id).toBe('squat-goblet')
-    expect(originalOf(w, 'squat-goblet')).toBe('hack-squat')
+    const w = { sessionId: 2 as const, swaps: { 'squat-goblet': 'squat-smith' } }
+    expect(workoutSession(w).exercises[0]?.id).toBe('squat-smith')
+    expect(originalOf(w, 'squat-smith')).toBe('squat-goblet')
     expect(originalOf(w, 'leg-press')).toBe('leg-press')
   })
 })

@@ -42,15 +42,13 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'abduction-poulie': 5,
   'squat-sumo-haltere': 12,
   // Quadriceps
-  'hack-squat': 10,
   'squat-smith': 10,
   'squat-goblet': 12,
   'leg-press': 30,
-  'leg-press-pieds-bas': 30,
+  'leg-press-assise-pieds-bas': 25,
   'leg-extension': 15,
   // Ischios
   'souleve-roumain-barre': 15,
-  'leg-curl': 15,
   'leg-curl-allonge': 10,
   // Intérieur des cuisses
   'hip-adductor': 20,

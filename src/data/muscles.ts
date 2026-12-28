@@ -77,15 +77,13 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'abduction-poulie': { primary: ['fessiers'] },
   'squat-sumo-haltere': { primary: ['fessiers', 'adducteurs'], secondary: ['quadriceps'] },
   // Quadriceps
-  'hack-squat': { primary: ['quadriceps'], secondary: ['fessiers', 'adducteurs'] },
   'squat-smith': { primary: ['quadriceps'], secondary: ['fessiers'] },
   'squat-goblet': { primary: ['quadriceps', 'fessiers'], secondary: ['adducteurs', 'abdos'] },
   'leg-press': { primary: ['quadriceps'], secondary: ['fessiers'] },
-  'leg-press-pieds-bas': { primary: ['quadriceps'], secondary: ['fessiers'] },
+  'leg-press-assise-pieds-bas': { primary: ['quadriceps'], secondary: ['fessiers'] },
   'leg-extension': { primary: ['quadriceps'] },
   // Ischios
   'souleve-roumain-barre': { primary: ['ischios'], secondary: ['fessiers', 'lombaires'] },
-  'leg-curl': { primary: ['ischios'], secondary: ['mollets'] },
   'leg-curl-allonge': { primary: ['ischios'], secondary: ['mollets'] },
   // Intérieur des cuisses
   'hip-adductor': { primary: ['adducteurs'] },

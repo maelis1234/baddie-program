@@ -15,7 +15,7 @@ import {
 
 const set = (p: Partial<SetLog>): SetLog => ({
   workoutId: 1,
-  exerciseId: 'hack-squat',
+  exerciseId: 'squat-goblet',
   setIndex: 0,
   weightKg: 40,
   reps: 10,
@@ -23,13 +23,13 @@ const set = (p: Partial<SetLog>): SetLog => ({
   ...p,
 })
 
-const hackSquat = getSession(2).exercises[0]!
+const goblet = getSession(2).exercises[0]!
 
 describe('nextIncompleteExercise', () => {
   it('passe au suivant puis revient aux exercices sautés', () => {
     const s = getSession(2)
     const counts = countSets([0, 1, 2, 3].map((i) => set({ setIndex: i })))
-    expect(nextIncompleteExercise(s, counts, 'hack-squat')?.id).toBe('leg-press')
+    expect(nextIncompleteExercise(s, counts, 'squat-goblet')?.id).toBe('leg-press')
     expect(nextIncompleteExercise(s, counts, 'hip-adductor')?.id).toBe('hip-adductor')
   })
 
@@ -47,26 +47,26 @@ describe('suggestSet', () => {
 
   it('reprend la série précédente de la séance en cours', () => {
     const now = [set({ workoutId: 2, weightKg: 42.5, reps: 9 })]
-    expect(suggestSet(hackSquat, now, last)).toEqual({ weightKg: 42.5, reps: 9 })
+    expect(suggestSet(goblet, now, last)).toEqual({ weightKg: 42.5, reps: 9 })
   })
 
   it('propose +1 kg quand tout le haut de la fourchette est atteint', () => {
-    expect(suggestSet(hackSquat, [], last)).toEqual({ weightKg: 41, reps: 10 })
+    expect(suggestSet(goblet, [], last)).toEqual({ weightKg: 41, reps: 10 })
   })
 
   it('garde la charge si une série était en dessous', () => {
     const harder = last.map((s, i) => (i === 3 ? { ...s, reps: 8 } : s))
-    expect(suggestSet(hackSquat, [], harder).weightKg).toBe(40)
+    expect(suggestSet(goblet, [], harder).weightKg).toBe(40)
   })
 
   it('utilise la charge des réglages la première fois', () => {
-    expect(suggestSet(hackSquat, [], [], 30).weightKg).toBe(30)
+    expect(suggestSet(goblet, [], [], 30).weightKg).toBe(30)
   })
 
   it('monte au poids suivant de la machine quand ses poids sont notés', () => {
-    expect(suggestSet(hackSquat, [], last, undefined, [35, 40, 45]).weightKg).toBe(45)
+    expect(suggestSet(goblet, [], last, undefined, [35, 40, 45]).weightKg).toBe(45)
     const harder = last.map((s, i) => (i === 3 ? { ...s, reps: 8 } : s))
-    expect(suggestSet(hackSquat, [], harder, undefined, [35, 40, 45]).weightKg).toBe(40)
+    expect(suggestSet(goblet, [], harder, undefined, [35, 40, 45]).weightKg).toBe(40)
   })
 })
 
@@ -86,7 +86,7 @@ describe('findRecords', () => {
     const previous = [set({ weightKg: 40 }), set({ exerciseId: 'leg-press', weightKg: 80 })]
     const current = [set({ weightKg: 42.5 }), set({ exerciseId: 'leg-press', weightKg: 80 })]
     expect(findRecords(current, previous)).toEqual([
-      { exerciseId: 'hack-squat', weightKg: 42.5, gainKg: 2.5 },
+      { exerciseId: 'squat-goblet', weightKg: 42.5, gainKg: 2.5 },
     ])
   })
 })

@@ -30,7 +30,7 @@ describe('échauffement', () => {
   it('seulement pour le premier exercice lourd de chaque zone', () => {
     const quad = PROGRAM[1]!.exercises
     const withWarmup = quad.filter((e) => needsWarmup(quad, e.id, zoneOf)).map((e) => e.id)
-    expect(withWarmup).toEqual(['hack-squat', 'hip-thrust'])
+    expect(withWarmup).toEqual(['squat-goblet', 'hip-thrust'])
     const back = PROGRAM[0]!.exercises
     expect(back.filter((e) => needsWarmup(back, e.id, zoneOf)).map((e) => e.id)).toEqual([
       'tirage-vertical',
