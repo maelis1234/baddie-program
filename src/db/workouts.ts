@@ -2,7 +2,7 @@ import { db, type Measurement, type SetLog, type Workout } from './db'
 import type { SessionId } from '../data/types'
 import { getSession } from '../data/program'
 import { workoutSession } from '../data/alternatives'
-import { countSets, nextIncompleteExercise } from '../lib/workout'
+import { countSets, nextAfterSet } from '../lib/workout'
 
 /** La séance commencée et pas encore terminée, s'il y en a une. */
 export async function getActiveWorkout(): Promise<Workout | undefined> {
@@ -48,14 +48,14 @@ export async function logSet(
 
     const counts = countSets([...done, { ...set, workoutId, setIndex, doneAt: now }])
     const session = workoutSession(workout)
-    const next = nextIncompleteExercise(session, counts, set.exerciseId)
+    const { next, rest } = nextAfterSet(session, counts, set.exerciseId)
     if (!next) {
       await db.workouts.update(workoutId, { phase: 'cardio', restUntil: undefined })
       return
     }
     await db.workouts.update(workoutId, {
       currentExerciseId: next.id,
-      restUntil: now + restSec * 1000,
+      restUntil: rest ? now + restSec * 1000 : undefined,
     })
   })
 }

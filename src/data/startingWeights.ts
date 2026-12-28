@@ -19,8 +19,6 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'developpe-epaules-machine': 10,
   'elevations-laterales': 3,
   'elevations-laterales-poulie': 2.5,
-  oiseau: 2,
-  'oiseau-machine': 10,
   // Poitrine
   'developpe-couche': 6,
   'developpe-incline': 5,
@@ -51,7 +49,6 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'leg-press-pieds-bas': 30,
   'leg-extension': 15,
   // Ischios
-  'souleve-jambes-tendues': 8,
   'souleve-roumain-barre': 15,
   'leg-curl': 15,
   'leg-curl-allonge': 10,

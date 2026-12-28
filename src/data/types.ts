@@ -27,6 +27,11 @@ export interface Exercise {
   bodyweight?: boolean
   /** Exercice tenu en secondes (gainage) : repsMin / repsMax sont des secondes. */
   timed?: boolean
+  /**
+   * Superset : « a » s'enchaîne sans pause avec l'exercice suivant (« b »),
+   * puis on récupère après « b ».
+   */
+  superset?: 'a' | 'b'
   tip?: string
 }
 

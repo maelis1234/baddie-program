@@ -13,7 +13,7 @@ describe('muscles travaillés', () => {
     const { main, extra } = sessionMuscles(PROGRAM[1]!)
     expect(main[0]).toEqual({ muscle: 'quadriceps', intensity: 1 })
     expect(main.map((m) => m.muscle)).toContain('fessiers')
-    expect(extra.map((m) => m.muscle)).toContain('lombaires')
+    expect(extra.map((m) => m.muscle)).toContain('ischios')
   })
 
   it('un exercice : muscles principaux à fond, ceux qui aident à moitié', () => {

@@ -50,12 +50,6 @@ const ALTERNATIVES: Alternative[] = [
     replaces: ['elevations-laterales'],
     tip: 'Un bras à la fois, monte jusqu’à l’épaule, pas plus haut.',
   },
-  {
-    id: 'oiseau-machine',
-    name: 'Oiseau à la machine (pec deck inversé)',
-    replaces: ['oiseau'],
-    tip: 'Bras presque tendus, ouvre vers l’arrière en serrant le haut du dos.',
-  },
   // Bras
   {
     id: 'curl-poulie',
@@ -81,13 +75,6 @@ const ALTERNATIVES: Alternative[] = [
     name: 'Butterfly à la machine',
     replaces: ['ecarte'],
     tip: 'Coudes légèrement fléchis, rapproche les bras devant toi.',
-  },
-  {
-    id: 'pompes-mur',
-    name: 'Pompes contre le mur',
-    replaces: ['pompes-banc'],
-    tip: 'Mains un peu plus larges que les épaules, corps bien droit.',
-    bodyweight: true,
   },
   // Jambes
   {
@@ -117,7 +104,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'souleve-roumain-barre',
     name: 'Soulevé de terre roumain à la barre',
-    replaces: ['souleve-jambes-tendues'],
+    replaces: ['leg-curl'],
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
   },
   {

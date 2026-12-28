@@ -25,14 +25,31 @@ describe('programme', () => {
     }
   })
 
-  it('prévoit 30 min de cardio par séance', () => {
+  it('prévoit 20 min de cardio et 5 à 6 exercices par séance', () => {
     for (const session of PROGRAM) {
-      expect(session.cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(30)
+      expect(session.cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(20)
+      // Un superset compte pour un seul bloc.
+      const blocks = session.exercises.filter((e) => e.superset !== 'b').length
+      expect(blocks).toBeGreaterThanOrEqual(5)
+      expect(blocks).toBeLessThanOrEqual(6)
+    }
+  })
+
+  it('chaque superset « a » est suivi de son « b », avec le même nombre de séries', () => {
+    for (const session of PROGRAM) {
+      session.exercises.forEach((ex, i) => {
+        const next = session.exercises[i + 1]
+        if (ex.superset === 'a') {
+          expect(next?.superset, ex.id).toBe('b')
+          expect(next?.sets).toBe(ex.sets)
+        }
+        if (ex.superset === 'b') expect(session.exercises[i - 1]?.superset, ex.id).toBe('a')
+      })
     }
   })
 
   it('compte les séries d’une séance', () => {
-    expect(totalSets(getSession(2))).toBe(19)
+    expect(totalSets(getSession(2))).toBe(16)
   })
 
   it('associe une zone du corps à chaque exercice', () => {
