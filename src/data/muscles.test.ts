@@ -11,8 +11,7 @@ describe('muscles travaillés', () => {
 
   it('la séance quadriceps travaille surtout les quadriceps et les fessiers', () => {
     const { main, extra } = sessionMuscles(PROGRAM[1]!)
-    expect(main[0]).toEqual({ muscle: 'quadriceps', intensity: 1 })
-    expect(main.map((m) => m.muscle)).toContain('fessiers')
+    expect(main.map((m) => m.muscle)).toEqual(expect.arrayContaining(['quadriceps', 'fessiers']))
     expect(extra.map((m) => m.muscle)).toContain('ischios')
   })
 

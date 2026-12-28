@@ -152,16 +152,12 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Pieds bien à plat au milieu de la plateforme, écartés largeur de hanches.',
     'Genoux dans l’axe des pieds : ils ne rentrent pas vers l’intérieur.',
   ],
-  'leg-press-assise-pieds-bas': [
-    'Assieds-toi au fond, dos et fesses bien collés au dossier, mains sur les poignées.',
-    'Pieds en bas de la plateforme, écartés largeur de hanches, talons bien à plat.',
-    'Genoux dans l’axe des pieds. Si tes genoux tirent, remonte un peu les pieds.',
-  ],
-  'leg-extension': [
-    'Assieds-toi au fond, dos contre le dossier, et tiens les poignées.',
-    'Vérifie que tes genoux sont alignés avec l’axe de rotation de la machine (souvent un point rouge).',
-  ],
   // Ischios
+  'souleve-roumain': [
+    'Debout, pieds largeur de hanches, un haltère dans chaque main devant les cuisses.',
+    'Genoux légèrement fléchis : ils restent comme ça toute la série.',
+    'Épaules en arrière, dos droit, abdos serrés.',
+  ],
   'souleve-roumain-barre': [
     'Prends une barre légère, mains largeur d’épaules, paumes vers toi.',
     'Debout, pieds largeur de hanches, barre contre le haut des cuisses.',

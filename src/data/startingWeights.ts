@@ -45,9 +45,8 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'squat-smith': 10,
   'squat-goblet': 12,
   'leg-press': 30,
-  'leg-press-assise-pieds-bas': 25,
-  'leg-extension': 15,
   // Ischios
+  'souleve-roumain': 8,
   'souleve-roumain-barre': 15,
   'leg-curl-allonge': 10,
   // Intérieur des cuisses

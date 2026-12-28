@@ -33,7 +33,7 @@ const EXERCISE_PHOTO: Record<string, string> = {
   'squat-sumo-haltere': 'plie_dumbbell_squat',
   'squat-smith': 'smith_machine_squat',
   'squat-goblet': 'goblet_squat',
-  'leg-extension': 'leg_extensions',
+  'souleve-roumain': 'stiff-legged_dumbbell_deadlift',
   'souleve-roumain-barre': 'romanian_deadlift',
   'leg-curl-allonge': 'lying_leg_curls',
   'hip-adductor': 'thigh_adductor',

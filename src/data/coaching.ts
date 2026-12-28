@@ -86,14 +86,10 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Siège : avance-le ou recule-le pour qu’au départ, tes genoux soient pliés à 90° environ, pas plus.',
     'Charge : choisis le poids sur la pile avant de t’asseoir.',
   ],
-  'leg-press-assise-pieds-bas': [
-    'Siège : avance-le ou recule-le pour qu’au départ, tes genoux soient pliés à 90° environ, pas plus.',
-  ],
-  'leg-extension': [
-    'Dossier : le pli des genoux arrive au bord du siège.',
-    'Boudin : sa hauteur se règle pour arriver juste au-dessus des chevilles.',
-  ],
   // Ischios
+  'souleve-roumain': [
+    'Pas de machine : prends deux haltères au râtelier, et place-toi devant un miroir pour vérifier ton dos.',
+  ],
   'souleve-roumain-barre': [
     'Barre légère (souvent déjà chargée sur le râtelier), ou barre olympique sans disques.',
   ],
@@ -153,8 +149,7 @@ export const BREATHING: Record<string, string> = {
   'squat-smith': 'Inspire en descendant, souffle en remontant.',
   'squat-goblet': 'Inspire en descendant, souffle en remontant.',
   'leg-press': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
-  'leg-press-assise-pieds-bas': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
-  'leg-extension': 'Souffle en tendant les jambes, inspire en redescendant.',
+  'souleve-roumain': 'Inspire en descendant le buste, souffle en te redressant.',
   'souleve-roumain-barre': 'Inspire en descendant le buste, souffle en te redressant.',
   'leg-curl-allonge': 'Souffle en ramenant les talons vers tes fesses, inspire en revenant.',
   'hip-adductor': 'Souffle en serrant les jambes, inspire en les ouvrant doucement.',

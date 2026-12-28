@@ -80,9 +80,8 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'squat-smith': { primary: ['quadriceps'], secondary: ['fessiers'] },
   'squat-goblet': { primary: ['quadriceps', 'fessiers'], secondary: ['adducteurs', 'abdos'] },
   'leg-press': { primary: ['quadriceps'], secondary: ['fessiers'] },
-  'leg-press-assise-pieds-bas': { primary: ['quadriceps'], secondary: ['fessiers'] },
-  'leg-extension': { primary: ['quadriceps'] },
   // Ischios
+  'souleve-roumain': { primary: ['ischios', 'fessiers'], secondary: ['lombaires'] },
   'souleve-roumain-barre': { primary: ['ischios'], secondary: ['fessiers', 'lombaires'] },
   'leg-curl-allonge': { primary: ['ischios'], secondary: ['mollets'] },
   // Intérieur des cuisses

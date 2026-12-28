@@ -103,15 +103,8 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'souleve-roumain-barre',
     name: 'Soulevé de terre roumain à la barre',
-    replaces: ['leg-curl-allonge'],
+    replaces: ['leg-curl-allonge', 'souleve-roumain'],
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
-  },
-  {
-    id: 'leg-press-assise-pieds-bas',
-    name: 'Leg press assise pieds bas',
-    replaces: ['leg-extension'],
-    machine: true,
-    tip: 'Pieds bas et serrés, talons bien à plat. Jambes presque tendues en haut, sans verrouiller les genoux.',
   },
   {
     id: 'adduction-poulie',
