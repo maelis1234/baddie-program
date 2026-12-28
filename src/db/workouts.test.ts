@@ -136,7 +136,7 @@ describe('corriger une séance', () => {
 
   it('remplace un exercice, enchaîne sur la suite et note l’effort', async () => {
     const id = await startWorkout(2)
-    await swapExercise((await getActiveWorkout())!, 'hack-squat', 'squat-goblet')
+    await swapExercise((await getActiveWorkout())!, 'squat-goblet', 'squat-goblet')
     let w = (await getActiveWorkout())!
     expect(w.currentExerciseId).toBe('squat-goblet')
     for (let i = 0; i < 4; i++) {

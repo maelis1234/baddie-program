@@ -63,8 +63,8 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
     'Appui : il tombe sur le pli des hanches. Plateforme : tibias verticaux en haut.',
   ],
   'leg-press-pieds-hauts': [
-    'Dossier : incliné pour que tes genoux ne dépassent pas ta poitrine en bas du mouvement.',
-    'Sécurités : repère les deux poignées sur les côtés avant de commencer.',
+    'Siège : avance-le ou recule-le pour qu’au départ, tes genoux soient pliés à 90° environ, pas plus.',
+    'Charge : choisis le poids sur la pile avant de t’asseoir.',
   ],
   'kickback-fessier': ['Poulie tout en bas, avec la sangle de cheville.'],
   'kickback-machine': [
@@ -77,22 +77,17 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   'abduction-poulie': ['Poulie tout en bas, avec la sangle de cheville.'],
   'squat-sumo-haltere': ['Pas de machine : un haltère, que tu tiens par une extrémité.'],
   // Quadriceps
-  'hack-squat': [
-    'Appuis d’épaules : bien calés sur les épaules, sans toucher la nuque.',
-    'Sécurités : repère la poignée qui débloque la machine avant de charger.',
-  ],
   'squat-smith': [
     'Barre à hauteur du haut de la poitrine, pour passer dessous en fléchissant juste un peu.',
     'Butées de sécurité : un peu en dessous du point le plus bas de ton squat.',
   ],
   'squat-goblet': ['Pas de machine : un haltère, que tu tiens à la verticale contre ta poitrine.'],
   'leg-press': [
-    'Dossier : incliné pour que tes genoux ne dépassent pas ta poitrine en bas du mouvement.',
-    'Sécurités : repère les deux poignées sur les côtés avant de commencer.',
+    'Siège : avance-le ou recule-le pour qu’au départ, tes genoux soient pliés à 90° environ, pas plus.',
+    'Charge : choisis le poids sur la pile avant de t’asseoir.',
   ],
-  'leg-press-pieds-bas': [
-    'Dossier : comme pour la leg press classique.',
-    'Sécurités : repère les deux poignées sur les côtés avant de commencer.',
+  'leg-press-assise-pieds-bas': [
+    'Siège : avance-le ou recule-le pour qu’au départ, tes genoux soient pliés à 90° environ, pas plus.',
   ],
   'leg-extension': [
     'Dossier : le pli des genoux arrive au bord du siège.',
@@ -101,10 +96,6 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   // Ischios
   'souleve-roumain-barre': [
     'Barre légère (souvent déjà chargée sur le râtelier), ou barre olympique sans disques.',
-  ],
-  'leg-curl': [
-    'Dossier : tes genoux sont alignés avec l’axe de rotation de la machine.',
-    'Boudin du bas : sa hauteur se règle pour arriver juste au-dessus des talons.',
   ],
   'leg-curl-allonge': [
     'Boudin : règle la longueur du bras pour qu’il arrive juste au-dessus des talons.',
@@ -159,14 +150,12 @@ export const BREATHING: Record<string, string> = {
   abducteur: 'Souffle en écartant les jambes, inspire en les refermant doucement.',
   'abduction-poulie': 'Souffle en écartant la jambe, inspire en revenant.',
   'squat-sumo-haltere': 'Inspire en descendant, souffle en remontant.',
-  'hack-squat': 'Inspire en descendant, souffle en poussant pour remonter.',
   'squat-smith': 'Inspire en descendant, souffle en remontant.',
   'squat-goblet': 'Inspire en descendant, souffle en remontant.',
   'leg-press': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
-  'leg-press-pieds-bas': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
+  'leg-press-assise-pieds-bas': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',
   'leg-extension': 'Souffle en tendant les jambes, inspire en redescendant.',
   'souleve-roumain-barre': 'Inspire en descendant le buste, souffle en te redressant.',
-  'leg-curl': 'Souffle en pliant les jambes, inspire en revenant.',
   'leg-curl-allonge': 'Souffle en ramenant les talons vers tes fesses, inspire en revenant.',
   'hip-adductor': 'Souffle en serrant les jambes, inspire en les ouvrant doucement.',
   'adduction-poulie': 'Souffle en ramenant la jambe, inspire en revenant.',

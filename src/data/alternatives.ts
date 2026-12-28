@@ -83,15 +83,9 @@ const ALTERNATIVES: Alternative[] = [
   },
   // Jambes
   {
-    id: 'squat-goblet',
-    name: 'Squat goblet haltère',
-    replaces: ['hack-squat', 'leg-press'],
-    tip: 'Haltère contre la poitrine, descends profond en gardant le dos droit.',
-  },
-  {
     id: 'squat-smith',
     name: 'Squat à la Smith machine',
-    replaces: ['hack-squat', 'leg-press'],
+    replaces: ['squat-goblet', 'leg-press'],
     tip: 'Pieds un peu en avant de la barre, genoux dans l’axe des pieds.',
   },
   {
@@ -109,26 +103,21 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'souleve-roumain-barre',
     name: 'Soulevé de terre roumain à la barre',
-    replaces: ['leg-curl'],
+    replaces: ['leg-curl-allonge'],
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
   },
   {
-    id: 'leg-press-pieds-bas',
-    name: 'Leg press pieds bas',
-    replaces: ['leg-extension', 'leg-press'],
-    tip: 'Pieds bas et serrés sur la plateforme, descends sans décoller le bassin.',
+    id: 'leg-press-assise-pieds-bas',
+    name: 'Leg press assise pieds bas',
+    replaces: ['leg-extension'],
+    machine: true,
+    tip: 'Pieds bas et serrés, talons bien à plat. Jambes presque tendues en haut, sans verrouiller les genoux.',
   },
   {
     id: 'adduction-poulie',
     name: 'Adduction à la poulie basse',
     replaces: ['hip-adductor'],
     tip: 'Sangle à la cheville, ramène la jambe devant l’autre.',
-  },
-  {
-    id: 'leg-curl-allonge',
-    name: 'Leg curl allongé',
-    replaces: ['leg-curl'],
-    tip: 'Hanches collées au banc, ramène les talons vers les fesses.',
   },
   {
     id: 'squat-sumo-haltere',

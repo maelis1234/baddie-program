@@ -18,7 +18,7 @@ const workouts: Workout[] = [
 ]
 const sets: SetLog[] = [
   { workoutId: 2, exerciseId: 'leg-press', setIndex: 1, weightKg: 70, reps: 12, doneAt: 3 },
-  { workoutId: 2, exerciseId: 'hack-squat', setIndex: 0, weightKg: 40, reps: 10, doneAt: 1 },
+  { workoutId: 2, exerciseId: 'squat-goblet', setIndex: 0, weightKg: 40, reps: 10, doneAt: 1 },
   { workoutId: 2, exerciseId: 'leg-press', setIndex: 0, weightKg: 70, reps: 12, doneAt: 2 },
 ]
 
@@ -42,7 +42,7 @@ describe('historique', () => {
 
   it('range les séries dans l’ordre du programme', () => {
     const groups = setsByExercise(workouts[1]!, sets)
-    expect(groups.map((g) => g.exercise.id)).toEqual(['hack-squat', 'leg-press'])
+    expect(groups.map((g) => g.exercise.id)).toEqual(['squat-goblet', 'leg-press'])
     expect(groups[1]!.sets.map((s) => s.setIndex)).toEqual([0, 1])
   })
 
@@ -55,7 +55,7 @@ describe('résumé des séries', () => {
   const hack = getSession(2).exercises[0]!
   const s = (w: number, r: number): SetLog => ({
     workoutId: 1,
-    exerciseId: 'hack-squat',
+    exerciseId: 'squat-goblet',
     setIndex: 0,
     weightKg: w,
     reps: r,

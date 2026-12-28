@@ -21,21 +21,21 @@ describe('sauvegarde', () => {
     const workoutId = await source.workouts.add({ sessionId: 2, startedAt: 1, endedAt: 2 })
     await source.sets.add({
       workoutId: workoutId as number,
-      exerciseId: 'hack-squat',
+      exerciseId: 'squat-goblet',
       setIndex: 0,
       weightKg: 42.5,
       reps: 10,
       doneAt: 2,
     })
     await source.machineSettings.put({
-      exerciseId: 'hack-squat',
+      exerciseId: 'squat-goblet',
       settings: 'Siège 4',
       currentWeightKg: 42.5,
       updatedAt: 2,
     })
     await source.kore.add({ date: 3 })
     await source.photos.put({
-      exerciseId: 'hack-squat',
+      exerciseId: 'squat-goblet',
       dataUrl: 'data:image/jpeg;base64,AA',
       updatedAt: 3,
     })
@@ -48,10 +48,10 @@ describe('sauvegarde', () => {
     await importData(target, JSON.parse(JSON.stringify(backup)))
 
     expect(await target.sets.toArray()).toEqual(await source.sets.toArray())
-    expect(await target.machineSettings.get('hack-squat')).toMatchObject({ settings: 'Siège 4' })
+    expect(await target.machineSettings.get('squat-goblet')).toMatchObject({ settings: 'Siège 4' })
     expect(await target.measurements.count()).toBe(0)
     expect(await target.kore.count()).toBe(1)
-    expect(await target.photos.get('hack-squat')).toMatchObject({
+    expect(await target.photos.get('squat-goblet')).toMatchObject({
       dataUrl: 'data:image/jpeg;base64,AA',
     })
   })

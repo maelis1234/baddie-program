@@ -112,9 +112,9 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Pieds largeur de hanches, tibias verticaux quand tu es en haut.',
   ],
   'leg-press-pieds-hauts': [
-    'Dos et fesses bien collés au dossier.',
+    'Assieds-toi au fond, dos et fesses bien collés au dossier, mains sur les poignées.',
     'Pieds en haut de la plateforme, plus écartés que les hanches, pointes un peu ouvertes.',
-    'Déverrouille les sécurités, jambes presque tendues sans bloquer les genoux.',
+    'Genoux dans l’axe des pieds : ils ne rentrent pas vers l’intérieur.',
   ],
   'kickback-fessier': [
     'Face à la machine, tiens-la à deux mains, buste légèrement penché.',
@@ -138,11 +138,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Poitrine sortie, regard devant, genoux dans l’axe des pieds.',
   ],
   // Quadriceps
-  'hack-squat': [
-    'Dos et épaules bien collés contre le dossier et sous les appuis.',
-    'Pieds au milieu de la plateforme, largeur de hanches, pointes un peu ouvertes.',
-    'Déverrouille les sécurités, jambes presque tendues sans bloquer les genoux.',
-  ],
   'squat-smith': [
     'Barre posée sur le haut du dos, pas sur la nuque, mains un peu plus larges que les épaules.',
     'Pieds légèrement devant toi, largeur de hanches, puis déverrouille en tournant les poignets.',
@@ -153,14 +148,14 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Coudes vers le bas, poitrine sortie, regard devant.',
   ],
   'leg-press': [
-    'Dos et fesses bien collés au dossier.',
-    'Pieds au milieu de la plateforme, largeur de hanches.',
-    'Déverrouille les sécurités, jambes presque tendues sans bloquer les genoux.',
+    'Assieds-toi au fond, dos et fesses bien collés au dossier, mains sur les poignées.',
+    'Pieds bien à plat au milieu de la plateforme, écartés largeur de hanches.',
+    'Genoux dans l’axe des pieds : ils ne rentrent pas vers l’intérieur.',
   ],
-  'leg-press-pieds-bas': [
-    'Dos et fesses bien collés au dossier.',
-    'Pieds un peu plus bas sur la plateforme, largeur de hanches, talons bien à plat.',
-    'Déverrouille les sécurités. Si tes genoux tirent, remonte un peu les pieds.',
+  'leg-press-assise-pieds-bas': [
+    'Assieds-toi au fond, dos et fesses bien collés au dossier, mains sur les poignées.',
+    'Pieds en bas de la plateforme, écartés largeur de hanches, talons bien à plat.',
+    'Genoux dans l’axe des pieds. Si tes genoux tirent, remonte un peu les pieds.',
   ],
   'leg-extension': [
     'Assieds-toi au fond, dos contre le dossier, et tiens les poignées.',
@@ -171,10 +166,6 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Prends une barre légère, mains largeur d’épaules, paumes vers toi.',
     'Debout, pieds largeur de hanches, barre contre le haut des cuisses.',
     'Genoux légèrement fléchis, épaules en arrière, dos droit.',
-  ],
-  'leg-curl': [
-    'Le boudin du bas se place juste au-dessus des talons.',
-    'Baisse le boudin du haut sur tes cuisses, puis tiens les poignées.',
   ],
   'leg-curl-allonge': [
     'Allonge-toi sur le ventre, genoux juste après le bord du banc.',
