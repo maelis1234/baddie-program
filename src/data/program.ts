@@ -185,7 +185,7 @@ export const PROGRAM: SessionTemplate[] = [
       },
       {
         id: 'souleve-roumain',
-        name: 'Soulevé de terre roumain haltères',
+        name: 'RDL haltères (soulevé de terre roumain)',
         sets: 3,
         repsMin: 10,
         repsMax: 12,

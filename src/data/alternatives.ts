@@ -102,7 +102,7 @@ const ALTERNATIVES: Alternative[] = [
   },
   {
     id: 'souleve-roumain-barre',
-    name: 'Soulevé de terre roumain à la barre',
+    name: 'RDL à la barre (soulevé de terre roumain)',
     replaces: ['leg-curl-allonge', 'souleve-roumain'],
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
   },
