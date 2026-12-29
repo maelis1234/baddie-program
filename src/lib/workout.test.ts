@@ -111,7 +111,9 @@ describe('gainage', () => {
   it('affiche les séries en secondes et repart du dernier temps', () => {
     expect(formatSetResult(planche, { weightKg: 0, reps: 40 })).toBe('40 s')
     expect(suggestSet(planche, [], []).reps).toBe(60)
-    expect(suggestSet(planche, [], [set({ exerciseId: 'planche', reps: 40 })]).reps).toBe(40)
+    expect(suggestSet(planche, [], [set({ exerciseId: 'planche', reps: 70 })]).reps).toBe(70)
+    // Un ancien temps plus court (2 × 30 s) ne fait pas redescendre sous la minute.
+    expect(suggestSet(planche, [], [set({ exerciseId: 'planche', reps: 32 })]).reps).toBe(60)
   })
 })
 
