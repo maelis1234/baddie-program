@@ -27,7 +27,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'rowing-assis-poulie',
     name: 'Rowing assis à la poulie basse',
-    replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],
+    replaces: ['tirage-vertical', 'rowing-machine', 'rowing-penche'],
     tip: 'Dos droit, tire les coudes vers l’arrière et serre les omoplates.',
   },
   {
@@ -37,10 +37,11 @@ const ALTERNATIVES: Alternative[] = [
     tip: 'Mains rapprochées, tire la barre vers le haut de la poitrine.',
   },
   {
-    id: 'rowing-machine',
-    name: 'Seated row (rowing assis à la machine)',
-    replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],
-    tip: 'Poitrine contre l’appui, tire sans hausser les épaules.',
+    id: 'rowing-un-bras',
+    name: 'Rowing un bras haltère',
+    replaces: ['rowing-machine'],
+    perSide: true,
+    tip: 'Genou et main sur le banc, dos plat : tire l’haltère vers la hanche, coude près du corps.',
   },
   {
     id: 'developpe-epaules-machine',

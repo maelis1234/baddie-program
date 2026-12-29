@@ -89,7 +89,7 @@ export function suggestSet(
     return { weightKg: previousInWorkout.weightKg, reps: previousInWorkout.reps }
   }
   if (exercise.timed) {
-    return { weightKg: 0, reps: last.at(-1)?.reps ?? exercise.repsMin }
+    return { weightKg: 0, reps: Math.max(last.at(-1)?.reps ?? 0, exercise.repsMin) }
   }
   // Une charge enregistrée à 0 veut dire « pas encore notée ».
   const lastWeight = last[0]?.weightKg ?? (savedWeight || startingWeight(exercise.id) || 0)
