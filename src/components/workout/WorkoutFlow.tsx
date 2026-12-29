@@ -7,6 +7,7 @@ import { useNow, useWakeLock } from '../../lib/hooks'
 import {
   formatSetResult,
   countSets,
+  isExerciseDone,
   lastPerformance,
   nextIncompleteExercise,
   suggestSet,
@@ -60,13 +61,21 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
       done,
       lastFor(exercise.id),
       settingFor(exercise.id)?.currentWeightKg,
+      settingFor(exercise.id)?.availableWeights,
     )
     const nextSet = Math.min(done.length + 1, exercise.sets)
     const suggestion = `${formatSetResult(exercise, next)}${
       nextSet === exercise.sets ? ' · dernière série, tu gères 🔥' : ''
     }`
     screen = (
-      <RestStep workout={workout} next={exercise} nextSetNumber={nextSet} suggestion={suggestion} />
+      <RestStep
+        workout={workout}
+        next={exercise}
+        nextSetNumber={nextSet}
+        suggestion={suggestion}
+        setting={settingFor(exercise.id)}
+        choices={session.exercises.filter((e) => !isExerciseDone(e, counts))}
+      />
     )
   } else {
     screen = (

@@ -131,3 +131,18 @@ function PhotoPanel({
     </div>
   )
 }
+
+/** Petite vignette seule, sans toucher (dans une liste déjà cliquable). */
+export function ExerciseThumb({ exerciseId }: { exerciseId: string }) {
+  const own = useLiveQuery(() => db.photos.get(exerciseId), [exerciseId])
+  const src = own?.dataUrl ?? examplePhotos(exerciseId)?.[0]
+  return (
+    <span className="border-line/20 bg-bg rounded-button flex size-11 shrink-0 items-center justify-center overflow-hidden border">
+      {src ? (
+        <img src={src} alt="" className="size-full object-cover" />
+      ) : (
+        <span aria-hidden>📷</span>
+      )}
+    </span>
+  )
+}

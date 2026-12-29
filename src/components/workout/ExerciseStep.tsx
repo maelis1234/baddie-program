@@ -117,11 +117,14 @@ function ExerciseHeader({
   exercise,
   setting,
   doneCount,
+  firstTime,
 }: {
   workout: Workout
   exercise: Exercise
   setting?: MachineSetting
   doneCount: number
+  /** Jamais fait et aucun réglage noté : on met les consignes en avant. */
+  firstTime: boolean
 }) {
   const [panel, setPanel] = useState<Panel>()
   const close = () => setPanel(undefined)
@@ -191,6 +194,17 @@ function ExerciseHeader({
             </button>
           ))}
       </div>
+
+      {firstTime && (setup.length > 0 || adjust.length > 0) && (
+        <button
+          type="button"
+          onClick={() => setPanel('placement')}
+          className="border-line bg-lilac rounded-button mt-3 flex w-full items-center justify-between gap-2 border-2 px-3 py-2 text-left text-xs font-bold"
+        >
+          <span>📍 Première fois sur cette machine ? Voir comment la régler et te placer</span>
+          <span aria-hidden>›</span>
+        </button>
+      )}
 
       {panel === 'placement' && (
         <Sheet title="📍 Avant de commencer" onClose={close}>
@@ -340,6 +354,7 @@ function SetForm({
         exercise={exercise}
         setting={setting}
         doneCount={done.length}
+        firstTime={done.length === 0 && last.length === 0 && !setting?.settings}
       />
 
       {!lastLine && !exercise.bodyweight && !setting?.currentWeightKg && initial.weightKg > 0 && (
