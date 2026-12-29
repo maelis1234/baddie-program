@@ -38,7 +38,7 @@ const ALTERNATIVES: Alternative[] = [
   },
   {
     id: 'rowing-machine',
-    name: 'Rowing à la machine',
+    name: 'Seated row (rowing assis à la machine)',
     replaces: ['tirage-vertical', 'rowing-un-bras', 'rowing-penche'],
     tip: 'Poitrine contre l’appui, tire sans hausser les épaules.',
   },
