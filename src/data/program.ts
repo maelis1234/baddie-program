@@ -28,7 +28,7 @@ export const ZONE_EMOJI: Record<Zone, string> = {
 /** Zone principale travaillée par chaque exercice. */
 export const EXERCISE_ZONE: Record<string, Zone> = {
   'tirage-vertical': 'Dos',
-  'rowing-un-bras': 'Dos',
+  'rowing-machine': 'Dos',
   'rowing-penche': 'Dos',
   'developpe-epaules': 'Épaules',
   'elevations-laterales': 'Épaules',
@@ -101,13 +101,13 @@ export const PROGRAM: SessionTemplate[] = [
         restSec: 90,
       },
       {
-        id: 'rowing-un-bras',
-        name: 'Rowing un bras haltère',
+        id: 'rowing-machine',
+        name: 'Seated row (rowing assis à la machine)',
         sets: 3,
         repsMin: 10,
         repsMax: 12,
         restSec: 90,
-        perSide: true,
+        tip: 'Poitrine collée à l’appui, tire les poignées en ramenant les coudes vers l’arrière et serre les omoplates 1 s. Reviens doucement, sans hausser les épaules.',
       },
       {
         id: 'developpe-epaules',

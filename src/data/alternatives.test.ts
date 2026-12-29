@@ -47,9 +47,10 @@ describe('supersets et machines', () => {
 })
 
 describe('par côté', () => {
-  it('un rowing à la machine se fait à deux bras, même à la place du rowing un bras', () => {
-    const machine = alternativesFor('rowing-un-bras').find((a) => a.id === 'rowing-machine')!
-    expect(machine.perSide).toBe(false)
+  it('le seated row se fait à deux bras, le rowing un bras qui le remplace reste par bras', () => {
+    expect(PROGRAM[0]!.exercises.find((e) => e.id === 'rowing-machine')?.perSide).toBeFalsy()
+    const unBras = alternativesFor('rowing-machine').find((a) => a.id === 'rowing-un-bras')!
+    expect(unBras.perSide).toBe(true)
   })
 
   it('le gainage latéral sur le genou reste par côté', () => {
