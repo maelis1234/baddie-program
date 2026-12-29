@@ -45,3 +45,15 @@ describe('supersets et machines', () => {
     expect(session.exercises.find((e) => e.id === 'extension-triceps')?.superset).toBeUndefined()
   })
 })
+
+describe('par côté', () => {
+  it('un rowing à la machine se fait à deux bras, même à la place du rowing un bras', () => {
+    const machine = alternativesFor('rowing-un-bras').find((a) => a.id === 'rowing-machine')!
+    expect(machine.perSide).toBe(false)
+  })
+
+  it('le gainage latéral sur le genou reste par côté', () => {
+    const genou = alternativesFor('gainage-lateral').find((a) => a.id === 'gainage-lateral-genou')!
+    expect(genou.perSide).toBe(true)
+  })
+})

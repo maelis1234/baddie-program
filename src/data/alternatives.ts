@@ -18,6 +18,8 @@ interface Alternative {
   timed?: boolean
   /** Se fait sur une machine ou une poulie (pas aux poids libres). */
   machine?: boolean
+  /** Se fait un côté après l'autre (par jambe, par bras, par côté). */
+  perSide?: boolean
 }
 
 const ALTERNATIVES: Alternative[] = [
@@ -113,6 +115,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'kickback-machine',
     name: 'Kickback fessier à la machine',
+    perSide: true,
     replaces: ['step-down', 'abducteur'],
     tip: 'Pousse la jambe vers l’arrière sans cambrer le dos.',
   },
@@ -128,6 +131,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'gainage-lateral-genou',
     name: 'Gainage latéral sur le genou',
+    perSide: true,
     replaces: ['gainage-lateral'],
     tip: 'Genou du bas posé, hanches hautes et alignées.',
     bodyweight: true,
@@ -152,6 +156,8 @@ export function buildAlternative(alt: Alternative, original: Exercise): Exercise
     tip: alt.tip,
     bodyweight: alt.bodyweight ?? false,
     timed: alt.timed ?? false,
+    // « Par côté » ne se transmet pas : un rowing à la machine se fait à deux bras.
+    perSide: alt.perSide ?? false,
     light: original.light,
   }
 }
