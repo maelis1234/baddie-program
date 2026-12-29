@@ -110,7 +110,7 @@ describe('gainage', () => {
 
   it('affiche les séries en secondes et repart du dernier temps', () => {
     expect(formatSetResult(planche, { weightKg: 0, reps: 40 })).toBe('40 s')
-    expect(suggestSet(planche, [], []).reps).toBe(30)
+    expect(suggestSet(planche, [], []).reps).toBe(60)
     expect(suggestSet(planche, [], [set({ exerciseId: 'planche', reps: 40 })]).reps).toBe(40)
   })
 })

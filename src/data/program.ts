@@ -59,13 +59,13 @@ const CARDIO_HAUT: CardioBlock[] = [
 const PLANCHE: Exercise = {
   id: 'planche',
   name: 'Planche sur les avant-bras',
-  sets: 2,
-  repsMin: 30,
-  repsMax: 30,
+  sets: 1,
+  repsMin: 60,
+  repsMax: 60,
   restSec: 45,
   bodyweight: true,
   timed: true,
-  tip: 'Coudes sous les épaules, corps bien aligné, fesses et abdos serrés. Respire normalement.',
+  tip: 'Coudes sous les épaules, corps bien aligné, fesses et abdos serrés. Respire normalement. Si tu lâches avant la minute, pose les genoux quelques secondes et repars.',
 }
 
 const GAINAGE_LATERAL: Exercise = {
