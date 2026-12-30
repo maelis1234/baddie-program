@@ -62,8 +62,9 @@ export function HomePage() {
           {next.title}
         </h2>
         <p className="text-[13px]">
-          {next.exercises.length} exercices · {totalSets(next)} séries · ~
-          {light ? '45 min' : next.duration} avec cardio
+          {next.exercises.length > 0
+            ? `${next.exercises.length} exercices · ${totalSets(next)} séries · ~${light ? '45 min' : next.duration} avec cardio`
+            : `${next.cardio.reduce((sum, c) => sum + c.minutes, 0)} min de cardio`}
         </p>
         <Link to="/seance" search={{ s: next.id }} className={`${primaryButton} mt-1.5`}>
           {data.active ? 'Reprendre ma séance ▶️' : 'C’est parti 💪'}
