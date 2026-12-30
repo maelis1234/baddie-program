@@ -273,12 +273,12 @@ export const PROGRAM: SessionTemplate[] = [
   },
   {
     id: 4,
-    duration: '50 min',
-    title: 'Cardio & gainage',
+    duration: '40 min',
+    title: 'Cardio',
     shortTitle: 'Cardio',
     emoji: '🔥',
     cardio: CARDIO_DEDIE,
-    exercises: [PLANCHE, GAINAGE_LATERAL],
+    exercises: [],
   },
 ]
 

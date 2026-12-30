@@ -66,7 +66,7 @@ export function SeancePage() {
 
       <PrimaryButton onClick={() => startWorkout(session.id)}>Commencer la séance 💪</PrimaryButton>
 
-      <SessionMuscles session={session} />
+      {session.exercises.length > 0 && <SessionMuscles session={session} />}
 
       <Card hero>
         {session.exercises.some((e) => e.superset) && (

@@ -103,8 +103,8 @@ describe('formats', () => {
 describe('gainage', () => {
   const planche = getSession(2).exercises.find((e) => e.id === 'planche')!
 
-  it('est dans les séances 1 et 3, tenu en secondes', () => {
-    expect(getSession(4).exercises.map((e) => e.id)).toContain('gainage-lateral')
+  it('est dans les séances de muscu, tenu en secondes', () => {
+    expect(getSession(3).exercises.map((e) => e.id)).toContain('gainage-lateral')
     expect(planche.timed).toBe(true)
   })
 

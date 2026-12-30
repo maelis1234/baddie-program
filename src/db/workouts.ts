@@ -19,7 +19,8 @@ export async function startWorkout(sessionId: SessionId): Promise<number> {
     sessionId,
     startedAt: Date.now(),
     ...(light ? { light: true } : {}),
-    phase: 'warmup',
+    // Séance cardio seule : pas d'échauffement à part, on démarre directement le cardio.
+    phase: getSession(sessionId).exercises.length ? 'warmup' : 'cardio',
     currentExerciseId: getSession(sessionId).exercises[0]?.id,
   })
   return id as number
