@@ -4,10 +4,10 @@
  * Deux images : position de départ (0) et d'arrivée (1), dans public/exercices.
  */
 const EXERCISE_PHOTO: Record<string, string> = {
-  'tirage-vertical': 'wide-grip_lat_pulldown',
+  'tirage-vertical': 'lat_pulldown_machine',
   'rowing-un-bras': 'one-arm_dumbbell_row',
   'rowing-penche': 'bent_over_two-dumbbell_row',
-  'rowing-machine': 'leverage_iso_row',
+  'rowing-machine': 'seated_row_machine',
   'developpe-epaules': 'seated_dumbbell_press',
   'developpe-epaules-machine': 'machine_shoulder_military_press',
   'elevations-laterales': 'side_lateral_raise',
@@ -32,7 +32,7 @@ const EXERCISE_PHOTO: Record<string, string> = {
   'leg-curl-allonge': 'lying_leg_curls',
   'hip-adductor': 'thigh_adductor',
   'leg-press': 'leg_press_assise',
-  'crunch-machine': 'ab_crunch_machine',
+  'crunch-machine': 'crunch_machine_assis',
   planche: 'plank',
   'dead-bug': 'dead_bug',
   'gainage-lateral': 'side_bridge',
@@ -47,7 +47,12 @@ const EXERCISE_PHOTO: Record<string, string> = {
 export const PHOTO_CREDIT = 'Photo d’exemple : Free Exercise DB'
 
 /** Photos ajoutées par Maëlis, qui ne viennent pas de Free Exercise DB. */
-const OWN_PHOTOS = new Set(['leg_press_assise'])
+const OWN_PHOTOS = new Set([
+  'leg_press_assise',
+  'lat_pulldown_machine',
+  'seated_row_machine',
+  'crunch_machine_assis',
+])
 
 /** Mention à afficher sous la photo d'exemple d'un exercice. */
 export function photoCredit(exerciseId: string): string {
