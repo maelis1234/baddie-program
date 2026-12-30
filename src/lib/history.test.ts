@@ -12,8 +12,8 @@ import {
 
 const day = (d: number, h = 10) => new Date(2027, 0, d, h).getTime()
 const workouts: Workout[] = [
-  { id: 1, sessionId: 1, startedAt: day(4), endedAt: day(4, 11) },
-  { id: 2, sessionId: 2, startedAt: day(12), endedAt: day(12, 11) },
+  { id: 1, sessionId: 2, startedAt: day(4), endedAt: day(4, 11) },
+  { id: 2, sessionId: 1, startedAt: day(12), endedAt: day(12, 11) },
   { id: 3, sessionId: 3, startedAt: day(14) }, // en cours : pas dans l'historique
 ]
 const sets: SetLog[] = [
@@ -26,9 +26,9 @@ describe('historique', () => {
   it('mélange séances terminées et cours Kore, du plus récent au plus ancien', () => {
     const h = buildHistory(workouts, sets, [{ id: 9, date: day(10) }])
     expect(h.map((e) => (e.kind === 'seance' ? `S${e.workout.sessionId}` : 'Kore'))).toEqual([
-      'S2',
-      'Kore',
       'S1',
+      'Kore',
+      'S2',
     ])
     expect(h[0]?.kind === 'seance' && h[0].sets).toHaveLength(3)
   })
@@ -52,7 +52,7 @@ describe('historique', () => {
 })
 
 describe('résumé des séries', () => {
-  const hack = getSession(2).exercises[0]!
+  const hack = getSession(1).exercises.find((e) => e.id === 'squat-goblet')!
   const s = (w: number, r: number): SetLog => ({
     workoutId: 1,
     exerciseId: 'squat-goblet',

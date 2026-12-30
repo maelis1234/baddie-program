@@ -26,13 +26,25 @@ describe('programme', () => {
     }
   })
 
-  it('prévoit 20 min de cardio et 5 à 6 exercices par séance', () => {
-    for (const session of PROGRAM) {
+  it('prévoit 20 min de cardio et 5 à 6 exercices de muscu par séance, plus le gainage', () => {
+    for (const session of PROGRAM.filter((s) => s.id !== 4)) {
       expect(session.cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(20)
-      // Un superset compte pour un seul bloc.
-      const blocks = session.exercises.filter((e) => e.superset !== 'b').length
+      // Un superset compte pour un seul bloc ; le gainage est à part.
+      const blocks = session.exercises.filter((e) => e.superset !== 'b' && !e.timed).length
       expect(blocks).toBeGreaterThanOrEqual(5)
       expect(blocks).toBeLessThanOrEqual(6)
+    }
+  })
+
+  it('la séance 4 est un cardio dédié de 40 min', () => {
+    expect(getSession(4).cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(40)
+  })
+
+  it('finit chaque séance par 1 min de planche et 1 min de gainage de chaque côté', () => {
+    for (const session of PROGRAM) {
+      const [planche, lateral] = session.exercises.slice(-2)
+      expect(planche).toMatchObject({ id: 'planche', sets: 1, repsMin: 60 })
+      expect(lateral).toMatchObject({ id: 'gainage-lateral', sets: 1, repsMin: 60, perSide: true })
     }
   })
 
@@ -50,7 +62,7 @@ describe('programme', () => {
   })
 
   it('compte les séries d’une séance', () => {
-    expect(totalSets(getSession(2))).toBe(16)
+    expect(totalSets(getSession(1))).toBe(18)
   })
 
   it('associe une zone du corps à chaque exercice', () => {
@@ -62,16 +74,16 @@ describe('programme', () => {
     expect(exercisesByZone()[0]?.zone).toBe('Dos')
   })
 
-  it('liste le hip thrust une seule fois, pour les séances 2 et 4', () => {
-    const hipThrust = uniqueExercises().filter((e) => e.id === 'hip-thrust')
-    expect(hipThrust).toHaveLength(1)
-    expect(hipThrust[0]?.sessions).toEqual([2, 4])
+  it('liste le gainage une seule fois, pour les 4 séances', () => {
+    const planche = uniqueExercises().filter((e) => e.id === 'planche')
+    expect(planche).toHaveLength(1)
+    expect(planche[0]?.sessions).toEqual([1, 2, 3, 4])
   })
 })
 
 describe('semaine légère', () => {
   it('garde la moitié des séries, arrondie au-dessus', () => {
-    const light = lightSession(getSession(1))
-    expect(light.exercises.map((e) => e.sets)).toEqual([2, 2, 2, 2, 1, 1, 1])
+    const light = lightSession(getSession(2))
+    expect(light.exercises.map((e) => e.sets)).toEqual([2, 2, 2, 2, 2, 1, 1, 1, 1])
   })
 })

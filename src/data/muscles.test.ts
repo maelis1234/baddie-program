@@ -9,10 +9,10 @@ describe('muscles travaillés', () => {
     for (const id of ids) expect(EXERCISE_MUSCLES[id]?.primary.length, id).toBeGreaterThan(0)
   })
 
-  it('la séance quadriceps travaille surtout les quadriceps et les fessiers', () => {
-    const { main, extra } = sessionMuscles(PROGRAM[1]!)
-    expect(main.map((m) => m.muscle)).toEqual(expect.arrayContaining(['quadriceps', 'fessiers']))
-    expect(extra.map((m) => m.muscle)).toContain('ischios')
+  it('la séance bas du corps travaille surtout les fessiers, puis quadriceps et ischios', () => {
+    const { main, extra } = sessionMuscles(PROGRAM[0]!)
+    expect(main.map((m) => m.muscle)).toContain('fessiers')
+    expect(extra.map((m) => m.muscle)).toEqual(expect.arrayContaining(['quadriceps', 'ischios']))
   })
 
   it('un exercice : muscles principaux à fond, ceux qui aident à moitié', () => {

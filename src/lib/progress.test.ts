@@ -3,8 +3,8 @@ import { getSession } from '../data/program'
 import type { SetLog } from '../db/db'
 import { bestPerWorkout, formatMinutes, latestRecords, totalGain } from './progress'
 
-const hack = getSession(2).exercises[0]!
-const planche = getSession(1).exercises.find((e) => e.id === 'planche')!
+const hack = getSession(1).exercises.find((e) => e.id === 'squat-goblet')!
+const planche = getSession(2).exercises.find((e) => e.id === 'planche')!
 const s = (p: Partial<SetLog>): SetLog => ({
   workoutId: 1,
   exerciseId: 'squat-goblet',

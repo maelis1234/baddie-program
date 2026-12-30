@@ -18,7 +18,7 @@ afterEach(async () => {
 describe('sauvegarde', () => {
   it('exporte puis restaure toutes les données', async () => {
     const source = freshDb()
-    const workoutId = await source.workouts.add({ sessionId: 2, startedAt: 1, endedAt: 2 })
+    const workoutId = await source.workouts.add({ sessionId: 1, startedAt: 1, endedAt: 2 })
     await source.sets.add({
       workoutId: workoutId as number,
       exerciseId: 'squat-goblet',
@@ -62,6 +62,25 @@ describe('sauvegarde', () => {
     const json = JSON.parse(JSON.stringify(old))
     expect('photos' in json.tables).toBe(false)
     await expect(importData(freshDb(), json)).resolves.toBeUndefined()
+  })
+
+  it('une sauvegarde d’avant le nouveau programme garde le haut du corps en haut du corps', async () => {
+    const backup = await exportData(freshDb())
+    const old = {
+      ...backup,
+      version: 1,
+      tables: {
+        ...backup.tables,
+        workouts: [
+          { id: 1, sessionId: 1, startedAt: 1, endedAt: 2 },
+          { id: 2, sessionId: 2, startedAt: 3, endedAt: 4 },
+          { id: 3, sessionId: 3, startedAt: 5, endedAt: 6 },
+        ],
+      },
+    }
+    const target = freshDb()
+    await importData(target, old)
+    expect((await target.workouts.toArray()).map((w) => w.sessionId)).toEqual([2, 1, 3])
   })
 
   it('refuse un fichier qui n’est pas une sauvegarde', async () => {

@@ -66,7 +66,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'extension-triceps-nuque',
     name: 'Extension triceps au-dessus de la tête',
-    replaces: ['kickback-triceps', 'extension-triceps'],
+    replaces: ['kickback-triceps'],
     tip: 'Un haltère tenu à deux mains au-dessus de la tête : plie les coudes vers l’arrière, puis tends les bras.',
   },
   {
@@ -79,8 +79,20 @@ const ALTERNATIVES: Alternative[] = [
     id: 'pec-deck',
     name: 'Butterfly à la machine',
     machine: true,
-    replaces: ['ecarte'],
+    replaces: ['developpe-incline'],
     tip: 'Coudes légèrement fléchis, rapproche les bras devant toi.',
+  },
+  {
+    id: 'ecarte',
+    name: 'Écarté haltères sur banc',
+    replaces: ['developpe-incline'],
+    tip: 'Coudes légèrement fléchis, ouvre les bras jusqu’à sentir la poitrine s’étirer, puis referme.',
+  },
+  {
+    id: 'extension-triceps',
+    name: 'Extension triceps allongée aux haltères',
+    replaces: ['kickback-triceps'],
+    tip: 'Allongée sur le banc, coudes pointés vers le plafond : plie vers le front, puis tends les bras.',
   },
   // Jambes
   {
@@ -108,9 +120,15 @@ const ALTERNATIVES: Alternative[] = [
     tip: 'Barre près des jambes, recule les fesses, dos plat.',
   },
   {
+    id: 'leg-press-pieds-hauts',
+    name: 'Leg press assise pieds hauts',
+    replaces: ['leg-press'],
+    tip: 'Pieds hauts sur la plateforme : pousse avec les talons, sans verrouiller les genoux. Plus de fessiers et d’ischios.',
+  },
+  {
     id: 'squat-sumo-haltere',
     name: 'Squat sumo haltère',
-    replaces: ['leg-press-pieds-hauts', 'hip-adductor'],
+    replaces: ['hip-adductor'],
     tip: 'Pieds larges et tournés vers l’extérieur, descends en ouvrant les genoux.',
   },
   {

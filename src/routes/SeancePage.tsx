@@ -2,7 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { PROGRAM, getSession, lightSession } from '../data/program'
-import { isLightWeek, nextSessionId, programWeek } from '../lib/schedule'
+import { isLightWeek, nextSessionId, programWeek, startOfWeek } from '../lib/schedule'
 import { Card, PrimaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SessionMuscles } from '../components/SessionMuscles'
@@ -18,13 +18,15 @@ const route = getRouteApi('/seance')
 export function SeancePage() {
   const { s: chosen } = route.useSearch()
   const last = useLiveQuery(async () => {
-    const done = await db.workouts
-      .orderBy('startedAt')
+    const weekStart = startOfWeek(new Date()).getTime()
+    const doneThisWeek = await db.workouts
+      .where('startedAt')
+      .aboveOrEqual(weekStart)
       .filter((w) => !!w.endedAt)
-      .last()
+      .toArray()
     const first = await db.workouts.orderBy('startedAt').first()
     return {
-      sessionId: done?.sessionId,
+      doneThisWeek: doneThisWeek.map((w) => w.sessionId),
       active: await getActiveWorkout(),
       light: isLightWeek(programWeek(first?.startedAt)),
     }
@@ -32,7 +34,7 @@ export function SeancePage() {
 
   if (!last) return <DumbbellLoader />
   if (last.active) return <WorkoutFlow workout={last.active} />
-  const suggested = nextSessionId(last.sessionId)
+  const suggested = nextSessionId(last.doneThisWeek)
   const base = getSession(chosen ?? suggested)
   const session = last.light ? lightSession(base) : base
 
