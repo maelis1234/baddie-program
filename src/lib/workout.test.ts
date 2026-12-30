@@ -143,3 +143,13 @@ describe('superset', () => {
     })
   })
 })
+
+describe('gainage enchaîné', () => {
+  it('passe de la planche au gainage latéral sans récup', () => {
+    const s = getSession(1)
+    const counts = new Map([['planche', 1]])
+    const { next, rest } = nextAfterSet(s, counts, 'planche')
+    expect(next?.id).toBe('gainage-lateral')
+    expect(rest).toBe(false)
+  })
+})

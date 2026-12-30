@@ -62,6 +62,7 @@ const PLANCHE: Exercise = {
   restSec: 45,
   bodyweight: true,
   timed: true,
+  superset: 'a',
   tip: 'Coudes sous les épaules, corps bien aligné, fesses et abdos serrés. Respire normalement. Si tu lâches avant la minute, pose les genoux quelques secondes et repars.',
 }
 
@@ -75,7 +76,8 @@ const GAINAGE_LATERAL: Exercise = {
   perSide: true,
   bodyweight: true,
   timed: true,
-  tip: 'Coude sous l’épaule, hanches hautes. Pose le genou du bas si c’est trop dur.',
+  superset: 'b',
+  tip: 'Enchaîne direct après la planche : 1 min sur le côté gauche, puis tourne-toi sur le côté droit au signal. Coude sous l’épaule, hanches hautes. Pose le genou du bas si c’est trop dur.',
 }
 
 const CARDIO_JAMBES: CardioBlock[] = [{ machine: 'tapis', minutes: 20, label: 'Tapis incliné' }]
