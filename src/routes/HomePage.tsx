@@ -33,13 +33,12 @@ export function HomePage() {
   if (!data) return <DumbbellLoader />
 
   const done = data.workouts.filter((w) => w.endedAt)
-  const last = done.at(-1)
   const week = programWeek(data.workouts[0]?.startedAt)
   const light = data.active ? !!data.active.light : isLightWeek(week)
-  const nextBase = getSession(data.active?.sessionId ?? nextSessionId(last?.sessionId))
-  const next = light ? lightSession(nextBase) : nextBase
   const weekStart = startOfWeek(new Date()).getTime()
   const doneThisWeek = new Set(done.filter((w) => w.startedAt >= weekStart).map((w) => w.sessionId))
+  const nextBase = getSession(data.active?.sessionId ?? nextSessionId(doneThisWeek))
+  const next = light ? lightSession(nextBase) : nextBase
   const sessionsThisWeek = countThisWeek(done.map((w) => w.startedAt))
   const koreThisWeek = countThisWeek(data.kore.map((k) => k.date))
   const progress = Math.min(sessionsThisWeek, WEEKLY_SESSIONS) / WEEKLY_SESSIONS

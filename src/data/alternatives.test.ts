@@ -15,7 +15,7 @@ describe('remplacements', () => {
   })
 
   it('reprend les séries et la récup de l’exercice remplacé', () => {
-    const goblet = PROGRAM[1]!.exercises.find((e) => e.id === 'squat-goblet')!
+    const goblet = PROGRAM[0]!.exercises.find((e) => e.id === 'squat-goblet')!
     const smith = alternativesFor('squat-goblet').find((a) => a.id === 'squat-smith')!
     expect(smith).toMatchObject({
       sets: goblet.sets,
@@ -25,7 +25,7 @@ describe('remplacements', () => {
   })
 
   it('applique les remplacements à la séance', () => {
-    const w = { sessionId: 2 as const, swaps: { 'squat-goblet': 'squat-smith' } }
+    const w = { sessionId: 1 as const, swaps: { 'squat-goblet': 'squat-smith' } }
     expect(workoutSession(w).exercises[1]?.id).toBe('squat-smith')
     expect(originalOf(w, 'squat-smith')).toBe('squat-goblet')
     expect(originalOf(w, 'leg-press')).toBe('leg-press')
@@ -35,12 +35,12 @@ describe('remplacements', () => {
 describe('supersets et machines', () => {
   it('les supersets du programme se font aux poids libres', () => {
     expect(
-      workoutSession({ sessionId: 1 }).exercises.find((e) => e.id === 'curl-biceps')?.superset,
+      workoutSession({ sessionId: 2 }).exercises.find((e) => e.id === 'curl-biceps')?.superset,
     ).toBe('a')
   })
 
   it('un superset redevient deux exercices séparés si l’un passe sur une machine', () => {
-    const session = workoutSession({ sessionId: 3, swaps: { ecarte: 'pec-deck' } })
+    const session = workoutSession({ sessionId: 4, swaps: { ecarte: 'pec-deck' } })
     expect(session.exercises.find((e) => e.id === 'pec-deck')?.superset).toBeUndefined()
     expect(session.exercises.find((e) => e.id === 'extension-triceps')?.superset).toBeUndefined()
   })
@@ -48,7 +48,7 @@ describe('supersets et machines', () => {
 
 describe('par côté', () => {
   it('le seated row se fait à deux bras, le rowing un bras qui le remplace reste par bras', () => {
-    expect(PROGRAM[0]!.exercises.find((e) => e.id === 'rowing-machine')?.perSide).toBeFalsy()
+    expect(PROGRAM[1]!.exercises.find((e) => e.id === 'rowing-machine')?.perSide).toBeFalsy()
     const unBras = alternativesFor('rowing-machine').find((a) => a.id === 'rowing-un-bras')!
     expect(unBras.perSide).toBe(true)
   })

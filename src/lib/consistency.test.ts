@@ -17,8 +17,8 @@ describe('régularité', () => {
   it('marque les jours de muscu (séances terminées) et de Kore', () => {
     const grid = consistencyGrid(
       [
-        { sessionId: 1, startedAt: at(11, 14), endedAt: at(11, 14) + 1 },
-        { sessionId: 2, startedAt: at(11, 16) },
+        { sessionId: 2, startedAt: at(11, 14), endedAt: at(11, 14) + 1 },
+        { sessionId: 1, startedAt: at(11, 16) },
       ],
       [{ date: at(11, 15) }],
       now,
@@ -32,7 +32,7 @@ describe('régularité', () => {
   it('compte les semaines d’affilée avec 3 séances ou plus', () => {
     const days = [7, 9, 11, 14, 16, 18]
     const workouts = days.map((d) => ({
-      sessionId: 1 as const,
+      sessionId: 2 as const,
       startedAt: at(11, d),
       endedAt: at(11, d) + 1,
     }))

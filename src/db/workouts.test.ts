@@ -21,18 +21,18 @@ beforeEach(async () => {
 
 describe('séance en cours', () => {
   it('démarre une séance et la retrouve après fermeture', async () => {
-    const id = await startWorkout(1)
-    expect(await startWorkout(2)).toBe(id)
+    const id = await startWorkout(2)
+    expect(await startWorkout(1)).toBe(id)
     const active = await getActiveWorkout()
     expect(active).toMatchObject({
-      sessionId: 1,
+      sessionId: 2,
       phase: 'warmup',
       currentExerciseId: 'tirage-vertical',
     })
   })
 
   it('enregistre une série, lance le repos et retient la charge', async () => {
-    const id = await startWorkout(1)
+    const id = await startWorkout(2)
     const w = (await getActiveWorkout())!
     await logSet(w, { exerciseId: 'tirage-vertical', weightKg: 25, reps: 10 }, 90)
     const after = (await getActiveWorkout())!
@@ -47,7 +47,7 @@ describe('séance en cours', () => {
       settings: 'siège 4',
       availableWeights: [5, 10, 15, 20, 25],
     })
-    await startWorkout(1)
+    await startWorkout(2)
     const w = (await getActiveWorkout())!
     await logSet(w, { exerciseId: 'tirage-vertical', weightKg: 25, reps: 10 }, 90)
     expect(await db.machineSettings.get('tirage-vertical')).toMatchObject({
@@ -58,9 +58,9 @@ describe('séance en cours', () => {
   })
 
   it('passe au cardio quand toutes les séries sont faites', async () => {
-    await startWorkout(2)
+    await startWorkout(1)
     let w = (await getActiveWorkout())!
-    const exercises = (await import('../data/program')).getSession(2).exercises
+    const exercises = (await import('../data/program')).getSession(1).exercises
     for (const ex of exercises) {
       for (let i = 0; i < ex.sets; i++) {
         await logSet(w, { exerciseId: ex.id, weightKg: 10, reps: 10 }, 60)
@@ -73,7 +73,7 @@ describe('séance en cours', () => {
   })
 
   it('abandonne une séance sans laisser de séries', async () => {
-    const id = await startWorkout(3)
+    const id = await startWorkout(4)
     await logSet(
       (await getActiveWorkout())!,
       { exerciseId: 'developpe-couche', weightKg: 8, reps: 10 },
@@ -102,7 +102,7 @@ describe('réglages machine', () => {
 
 describe('corriger une séance', () => {
   it('annule la dernière série et revient sur son exercice, sans récup', async () => {
-    const id = await startWorkout(1)
+    const id = await startWorkout(2)
     await logSet(
       (await getActiveWorkout())!,
       { exerciseId: 'tirage-vertical', weightKg: 25, reps: 10 },
@@ -116,7 +116,7 @@ describe('corriger une séance', () => {
   })
 
   it('corrige une série et renumérote après une suppression', async () => {
-    const id = await startWorkout(1)
+    const id = await startWorkout(2)
     for (const reps of [10, 9, 8]) {
       await logSet(
         (await getActiveWorkout())!,
@@ -135,7 +135,7 @@ describe('corriger une séance', () => {
   })
 
   it('remplace un exercice, enchaîne sur la suite et note l’effort', async () => {
-    const id = await startWorkout(2)
+    const id = await startWorkout(1)
     await swapExercise((await getActiveWorkout())!, 'squat-goblet', 'squat-goblet')
     let w = (await getActiveWorkout())!
     expect(w.currentExerciseId).toBe('squat-goblet')
@@ -155,19 +155,19 @@ describe('semaine légère', () => {
   it('la 7e semaine du programme, la séance passe en semaine légère', async () => {
     const sixWeeksAgo = Date.now() - 6 * 7 * 24 * 3600 * 1000
     await db.workouts.add({
-      sessionId: 1,
+      sessionId: 2,
       startedAt: sixWeeksAgo,
       endedAt: sixWeeksAgo + 1,
       phase: 'done',
     })
-    await startWorkout(2)
+    await startWorkout(1)
     const w = (await getActiveWorkout())!
     expect(w.light).toBe(true)
     expect(workoutSession(w).exercises[0]?.sets).toBe(2)
   })
 
   it('les autres semaines, la séance est normale', async () => {
-    await startWorkout(2)
+    await startWorkout(1)
     expect((await getActiveWorkout())!.light).toBeUndefined()
   })
 })

@@ -10,7 +10,7 @@ describe('muscles travaillés', () => {
   })
 
   it('la séance bas du corps travaille surtout les fessiers, puis quadriceps et ischios', () => {
-    const { main, extra } = sessionMuscles(PROGRAM[1]!)
+    const { main, extra } = sessionMuscles(PROGRAM[0]!)
     expect(main.map((m) => m.muscle)).toContain('fessiers')
     expect(extra.map((m) => m.muscle)).toEqual(expect.arrayContaining(['quadriceps', 'ischios']))
   })

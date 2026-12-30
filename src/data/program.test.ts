@@ -27,7 +27,7 @@ describe('programme', () => {
   })
 
   it('prévoit 20 min de cardio et 5 à 6 exercices de muscu par séance, plus le gainage', () => {
-    for (const session of PROGRAM.filter((s) => s.id !== 3)) {
+    for (const session of PROGRAM.filter((s) => s.id !== 4)) {
       expect(session.cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(20)
       // Un superset compte pour un seul bloc ; le gainage est à part.
       const blocks = session.exercises.filter((e) => e.superset !== 'b' && !e.timed).length
@@ -36,8 +36,8 @@ describe('programme', () => {
     }
   })
 
-  it('la séance 3 est un cardio dédié de 40 min', () => {
-    expect(getSession(3).cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(40)
+  it('la séance 4 est un cardio dédié de 40 min', () => {
+    expect(getSession(4).cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(40)
   })
 
   it('finit chaque séance par 1 min de planche et 1 min de gainage de chaque côté', () => {
@@ -62,7 +62,7 @@ describe('programme', () => {
   })
 
   it('compte les séries d’une séance', () => {
-    expect(totalSets(getSession(2))).toBe(18)
+    expect(totalSets(getSession(1))).toBe(18)
   })
 
   it('associe une zone du corps à chaque exercice', () => {
@@ -83,7 +83,7 @@ describe('programme', () => {
 
 describe('semaine légère', () => {
   it('garde la moitié des séries, arrondie au-dessus', () => {
-    const light = lightSession(getSession(1))
+    const light = lightSession(getSession(2))
     expect(light.exercises.map((e) => e.sets)).toEqual([2, 2, 2, 2, 2, 1, 1, 1, 1])
   })
 })

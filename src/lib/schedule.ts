@@ -1,9 +1,14 @@
 import type { SessionId } from '../data/types'
 
-/** Les séances s'enchaînent dans l'ordre 1 → 2 → 3 → 4 → 1. */
-export function nextSessionId(lastCompleted: SessionId | undefined): SessionId {
-  if (!lastCompleted) return 1
-  return ((lastCompleted % 4) + 1) as SessionId
+const ORDER: SessionId[] = [1, 2, 3, 4]
+
+/**
+ * Prochaine séance : la première de la semaine (1 → 2 → 3 → 4) pas encore faite.
+ * Une nouvelle semaine repart de la séance 1.
+ */
+export function nextSessionId(doneThisWeek: Iterable<SessionId>): SessionId {
+  const done = new Set(doneThisWeek)
+  return ORDER.find((id) => !done.has(id)) ?? 1
 }
 
 /** Début de la semaine (lundi 00:00, heure locale). */

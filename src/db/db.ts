@@ -94,7 +94,23 @@ export class BaddieDB extends Dexie {
       kore: '++id, date',
     })
     this.version(2).stores({ photos: 'exerciseId' })
+    // Décembre 2026 : la séance « haut du corps » passe de 1 à 2, le « bas du corps » de 2 à 1.
+    this.version(3)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<Workout>('workouts')
+          .toCollection()
+          .modify((w) => {
+            w.sessionId = swapHautBas(w.sessionId)
+          }),
+      )
   }
+}
+
+/** Ancien numéro de séance → nouveau : 1 et 2 échangent leur place. */
+export function swapHautBas(id: SessionId): SessionId {
+  return id === 1 ? 2 : id === 2 ? 1 : id
 }
 
 export const db = new BaddieDB()

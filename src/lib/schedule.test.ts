@@ -3,13 +3,18 @@ import { countThisWeek, nextSessionId, programWeek, startOfWeek } from './schedu
 import { LOADER_MESSAGES, pickRandom } from './messages'
 
 describe('nextSessionId', () => {
-  it('commence par la séance 1', () => {
-    expect(nextSessionId(undefined)).toBe(1)
+  it('commence la semaine par la séance 1', () => {
+    expect(nextSessionId([])).toBe(1)
   })
-  it('enchaîne 1 → 2 → 3 → 4 → 1', () => {
-    expect(nextSessionId(1)).toBe(2)
-    expect(nextSessionId(3)).toBe(4)
-    expect(nextSessionId(4)).toBe(1)
+
+  it('propose la première séance pas encore faite cette semaine', () => {
+    expect(nextSessionId([1])).toBe(2)
+    expect(nextSessionId([1, 2, 3])).toBe(4)
+    expect(nextSessionId([2])).toBe(1)
+  })
+
+  it('repart de la séance 1 quand la semaine est complète', () => {
+    expect(nextSessionId([1, 2, 3, 4])).toBe(1)
   })
 })
 

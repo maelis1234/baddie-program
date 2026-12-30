@@ -23,18 +23,18 @@ const set = (p: Partial<SetLog>): SetLog => ({
   ...p,
 })
 
-const goblet = getSession(2).exercises.find((e) => e.id === 'squat-goblet')!
+const goblet = getSession(1).exercises.find((e) => e.id === 'squat-goblet')!
 
 describe('nextIncompleteExercise', () => {
   it('passe au suivant puis revient aux exercices sautés', () => {
-    const s = getSession(2)
+    const s = getSession(1)
     const counts = countSets([0, 1, 2, 3].map((i) => set({ setIndex: i })))
     expect(nextIncompleteExercise(s, counts, 'squat-goblet')?.id).toBe('souleve-roumain')
     expect(nextIncompleteExercise(s, counts, 'abducteur')?.id).toBe('abducteur')
   })
 
   it('renvoie undefined quand tout est fait', () => {
-    const s = getSession(2)
+    const s = getSession(1)
     const all = s.exercises.flatMap((e) =>
       Array.from({ length: e.sets }, (_, i) => set({ exerciseId: e.id, setIndex: i })),
     )
@@ -101,10 +101,10 @@ describe('formats', () => {
 })
 
 describe('gainage', () => {
-  const planche = getSession(1).exercises.find((e) => e.id === 'planche')!
+  const planche = getSession(2).exercises.find((e) => e.id === 'planche')!
 
   it('est dans les séances 1 et 3, tenu en secondes', () => {
-    expect(getSession(3).exercises.map((e) => e.id)).toContain('gainage-lateral')
+    expect(getSession(4).exercises.map((e) => e.id)).toContain('gainage-lateral')
     expect(planche.timed).toBe(true)
   })
 
@@ -118,7 +118,7 @@ describe('gainage', () => {
 })
 
 describe('superset', () => {
-  const s1 = getSession(1)
+  const s1 = getSession(2)
   const counts = (entries: [string, number][]) => new Map(entries)
   const before = s1.exercises
     .filter((e) => !e.superset && e.id !== 'planche')
