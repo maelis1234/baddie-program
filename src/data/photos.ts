@@ -31,6 +31,7 @@ const EXERCISE_PHOTO: Record<string, string> = {
   'souleve-roumain-barre': 'romanian_deadlift',
   'leg-curl-allonge': 'lying_leg_curls',
   'hip-adductor': 'thigh_adductor',
+  'leg-press': 'leg_press_assise',
   'crunch-machine': 'ab_crunch_machine',
   planche: 'plank',
   'dead-bug': 'dead_bug',
@@ -44,6 +45,14 @@ const EXERCISE_PHOTO: Record<string, string> = {
 }
 
 export const PHOTO_CREDIT = 'Photo d’exemple : Free Exercise DB'
+
+/** Photos ajoutées par Maëlis, qui ne viennent pas de Free Exercise DB. */
+const OWN_PHOTOS = new Set(['leg_press_assise'])
+
+/** Mention à afficher sous la photo d'exemple d'un exercice. */
+export function photoCredit(exerciseId: string): string {
+  return OWN_PHOTOS.has(EXERCISE_PHOTO[exerciseId] ?? '') ? 'Photo d’exemple' : PHOTO_CREDIT
+}
 
 /** Les deux images d'exemple (départ, arrivée), ou rien si l'exercice n'en a pas. */
 export function examplePhotos(exerciseId: string): [string, string] | undefined {

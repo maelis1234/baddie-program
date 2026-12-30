@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { deleteMachinePhoto, saveMachinePhoto } from '../../db/workouts'
-import { PHOTO_CREDIT, examplePhotos } from '../../data/photos'
+import { examplePhotos, photoCredit } from '../../data/photos'
 import { resizePhoto } from '../../lib/photo'
 import { Sheet } from '../Sheet'
 
@@ -73,7 +73,7 @@ function PhotoPanel({
             </span>
           </div>
           <figcaption className="mt-1 text-[11px] opacity-70">
-            {PHOTO_CREDIT}. La machine de ta salle peut être un peu différente.
+            {photoCredit(exerciseId)}. La machine de ta salle peut être un peu différente.
           </figcaption>
         </figure>
       ) : (
