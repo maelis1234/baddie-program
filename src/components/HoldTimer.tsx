@@ -1,15 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFrameNow, vibrate } from '../lib/hooks'
+import { playRestEnd } from '../lib/sound'
 import { formatClock } from '../lib/workout'
 import { PrimaryButton } from './ui'
 
-/** Chrono pour le gainage : on lance, on tient, on arrête et la durée est reprise. */
+/**
+ * Chrono pour le gainage : on lance, on tient, on arrête et la durée est reprise.
+ * « Par côté » : un seul chrono pour les deux côtés, avec un signal pour changer de côté
+ * à mi-parcours ; la durée enregistrée est celle d'un côté.
+ */
 export function HoldTimer({
   target,
+  perSide = false,
   onStop,
   onRunningChange,
 }: {
   target: number
+  perSide?: boolean
   onStop: (seconds: number) => void
   onRunningChange?: (running: boolean) => void
 }) {
@@ -17,7 +24,20 @@ export function HoldTimer({
   const now = useFrameNow(!!startedAt)
   const exact = startedAt ? Math.max(0, (now - startedAt) / 1000) : 0
   const elapsed = Math.floor(exact)
-  const reached = elapsed >= target
+  const total = perSide ? target * 2 : target
+  const reached = elapsed >= total
+  const secondSide = perSide && elapsed >= target
+
+  // Signal (son + vibration) au moment de changer de côté.
+  const switched = useRef(false)
+  useEffect(() => {
+    if (!startedAt) switched.current = false
+    else if (secondSide && !switched.current) {
+      switched.current = true
+      vibrate([200, 100, 200])
+      playRestEnd()
+    }
+  }, [startedAt, secondSide])
 
   if (!startedAt) {
     return (
@@ -48,23 +68,30 @@ export function HoldTimer({
         role="progressbar"
         aria-label="Objectif de temps"
         aria-valuemin={0}
-        aria-valuemax={target}
-        aria-valuenow={Math.min(elapsed, target)}
+        aria-valuemax={total}
+        aria-valuenow={Math.min(elapsed, total)}
         className="border-line bg-bg h-4 w-full overflow-hidden rounded-full border-2"
       >
         <div
           className="bg-primary-soft h-full"
-          style={{ width: `${Math.min(100, (exact / target) * 100)}%` }}
+          style={{ width: `${Math.min(100, (exact / total) * 100)}%` }}
         />
       </div>
+      {perSide && !reached && (
+        <p className="text-lg font-black">{secondSide ? 'Côté droit 🔄' : 'Côté gauche'}</p>
+      )}
       <p className="text-base font-black">
-        {reached ? 'Objectif atteint ✨ tu peux arrêter' : `Objectif : ${target} s, tiens bon 💪`}
+        {reached
+          ? 'Objectif atteint ✨ tu peux arrêter'
+          : perSide
+            ? `Objectif : ${target} s de chaque côté, tiens bon 💪`
+            : `Objectif : ${target} s, tiens bon 💪`}
       </p>
       <PrimaryButton
         className="mt-auto py-4! text-lg!"
         onClick={() => {
           vibrate(150)
-          onStop(Math.max(1, elapsed))
+          onStop(Math.max(1, perSide ? Math.round(elapsed / 2) : elapsed))
           setStartedAt(undefined)
           onRunningChange?.(false)
         }}

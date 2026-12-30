@@ -457,7 +457,12 @@ function SetForm({
             </div>
           )}
           {exercise.timed && (
-            <HoldTimer target={exercise.repsMin} onStop={setReps} onRunningChange={setHolding} />
+            <HoldTimer
+              target={exercise.repsMin}
+              perSide={exercise.perSide}
+              onStop={setReps}
+              onRunningChange={setHolding}
+            />
           )}
           {!holding && (
             <PrimaryButton
