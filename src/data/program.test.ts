@@ -40,8 +40,12 @@ describe('programme', () => {
     expect(getSession(4).cardio.reduce((sum, c) => sum + c.minutes, 0)).toBe(40)
   })
 
-  it('finit chaque séance par 1 min de planche et 1 min de gainage de chaque côté', () => {
-    for (const session of PROGRAM) {
+  it('la séance cardio ne contient que du cardio', () => {
+    expect(getSession(4).exercises).toEqual([])
+  })
+
+  it('finit chaque séance de muscu par 1 min de planche et 1 min de gainage de chaque côté', () => {
+    for (const session of PROGRAM.filter((s) => s.id !== 4)) {
       const [planche, lateral] = session.exercises.slice(-2)
       expect(planche).toMatchObject({ id: 'planche', sets: 1, repsMin: 60 })
       expect(lateral).toMatchObject({ id: 'gainage-lateral', sets: 1, repsMin: 60, perSide: true })
@@ -74,10 +78,10 @@ describe('programme', () => {
     expect(exercisesByZone()[0]?.zone).toBe('Dos')
   })
 
-  it('liste le gainage une seule fois, pour les 4 séances', () => {
+  it('liste le gainage une seule fois, pour les 3 séances de muscu', () => {
     const planche = uniqueExercises().filter((e) => e.id === 'planche')
     expect(planche).toHaveLength(1)
-    expect(planche[0]?.sessions).toEqual([1, 2, 3, 4])
+    expect(planche[0]?.sessions).toEqual([1, 2, 3])
   })
 })
 

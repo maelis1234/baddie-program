@@ -52,7 +52,7 @@ export function WorkoutFlow({ workout }: { workout: Workout }) {
   let screen
   if (workout.phase === 'warmup') {
     screen = <WarmupStep workout={workout} />
-  } else if (workout.phase === 'cardio') {
+  } else if (workout.phase === 'cardio' || session.exercises.length === 0) {
     screen = <CardioStep workout={workout} />
   } else if (workout.restUntil && workout.restUntil > now) {
     const done = data.sets.filter((s) => s.exerciseId === exercise.id)

@@ -125,7 +125,7 @@ export function CardioStep({ workout }: { workout: Workout }) {
           )}
         </div>
       )}
-      {elapsedSec === 0 && (
+      {elapsedSec === 0 && session.exercises.length > 0 && (
         <button
           type="button"
           onClick={() => void undoLastSet(workout)}

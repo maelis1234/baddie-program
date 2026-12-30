@@ -171,3 +171,10 @@ describe('semaine légère', () => {
     expect((await getActiveWorkout())!.light).toBeUndefined()
   })
 })
+
+describe('séance cardio seule', () => {
+  it('démarre directement sur le cardio, sans échauffement ni exercice', async () => {
+    const id = await startWorkout(4)
+    expect(await db.workouts.get(id)).toMatchObject({ phase: 'cardio' })
+  })
+})
