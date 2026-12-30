@@ -23,14 +23,14 @@ const set = (p: Partial<SetLog>): SetLog => ({
   ...p,
 })
 
-const goblet = getSession(2).exercises[0]!
+const goblet = getSession(2).exercises.find((e) => e.id === 'squat-goblet')!
 
 describe('nextIncompleteExercise', () => {
   it('passe au suivant puis revient aux exercices sautés', () => {
     const s = getSession(2)
     const counts = countSets([0, 1, 2, 3].map((i) => set({ setIndex: i })))
-    expect(nextIncompleteExercise(s, counts, 'squat-goblet')?.id).toBe('leg-press')
-    expect(nextIncompleteExercise(s, counts, 'hip-adductor')?.id).toBe('hip-adductor')
+    expect(nextIncompleteExercise(s, counts, 'squat-goblet')?.id).toBe('souleve-roumain')
+    expect(nextIncompleteExercise(s, counts, 'abducteur')?.id).toBe('abducteur')
   })
 
   it('renvoie undefined quand tout est fait', () => {

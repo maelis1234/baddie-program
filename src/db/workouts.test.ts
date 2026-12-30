@@ -139,11 +139,11 @@ describe('corriger une séance', () => {
     await swapExercise((await getActiveWorkout())!, 'squat-goblet', 'squat-goblet')
     let w = (await getActiveWorkout())!
     expect(w.currentExerciseId).toBe('squat-goblet')
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       await logSet(w, { exerciseId: 'squat-goblet', weightKg: 12, reps: 10 }, 120)
       w = (await getActiveWorkout())!
     }
-    expect(w.currentExerciseId).toBe('leg-press')
+    expect(w.currentExerciseId).toBe('souleve-roumain')
     await saveWorkoutEffort(id, 4)
     expect((await db.workouts.get(id))?.effort).toBe(4)
     await saveWorkoutEffort(id, undefined)
