@@ -68,33 +68,35 @@ export function SeancePage() {
 
       {session.exercises.length > 0 && <SessionMuscles session={session} />}
 
-      <Card hero>
-        {session.exercises.some((e) => e.superset) && (
-          <p className="mb-1 text-[11px]">
-            🔗 = superset : les deux exercices s’enchaînent sans pause.
-          </p>
-        )}
-        <ol className="divide-line flex flex-col divide-y-2">
-          {session.exercises.map((ex) => (
-            <li key={ex.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
-              <span className="font-bold">
-                {ex.superset && (
-                  <span aria-label="En superset" className="mr-1">
-                    🔗
-                  </span>
-                )}
-                {ex.name}
-              </span>
-              <span className="shrink-0 text-xs">
-                {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
-                {ex.timed ? ' s' : ''}
-                {ex.perSide ? ' /côté' : ''} ·{' '}
-                {ex.superset === 'a' ? 'sans pause' : `récup ${ex.restSec} s`}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Card>
+      {session.exercises.length > 0 && (
+        <Card hero>
+          {session.exercises.some((e) => e.superset) && (
+            <p className="mb-1 text-[11px]">
+              🔗 = superset : les deux exercices s’enchaînent sans pause.
+            </p>
+          )}
+          <ol className="divide-line flex flex-col divide-y-2">
+            {session.exercises.map((ex) => (
+              <li key={ex.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
+                <span className="font-bold">
+                  {ex.superset && (
+                    <span aria-label="En superset" className="mr-1">
+                      🔗
+                    </span>
+                  )}
+                  {ex.name}
+                </span>
+                <span className="shrink-0 text-xs">
+                  {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
+                  {ex.timed ? ' s' : ''}
+                  {ex.perSide ? ' /côté' : ''} ·{' '}
+                  {ex.superset === 'a' ? 'sans pause' : `récup ${ex.restSec} s`}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
 
       <Card>
         <p className="text-[13px] font-black">Cardio 🔥</p>
