@@ -3,9 +3,9 @@ import {
   keepThisDevice,
   listCopies,
   restoreCopy,
-  saveToCloud,
   signIn,
   signOut,
+  syncNow,
   useCloud,
   type CloudCopy,
   type DeviceChoice,
@@ -38,7 +38,14 @@ function copyDetails(copy: CloudCopy): string {
     .join(' · ')
 }
 
-/** Sauvegarde en ligne : connexion, copie manuelle et restauration. */
+/** Sur l'accueil : visible seulement quand il faut choisir entre deux versions. */
+export function CloudChoiceBanner() {
+  const { choice } = useCloud()
+  if (!choice) return null
+  return <CloudCard />
+}
+
+/** Synchronisation : connexion, synchro manuelle et restauration. */
 export function CloudCard() {
   const cloud = useCloud()
   const [restoring, setRestoring] = useState(false)
@@ -47,13 +54,13 @@ export function CloudCard() {
 
   return (
     <Card className="flex flex-col gap-2 p-3!">
-      <h2 className="text-sm">Sauvegarde en ligne ☁️</h2>
+      <h2 className="text-sm">Mes appareils ☁️</h2>
       {!cloud.email ? (
         <LoginForm />
       ) : cloud.choice ? (
         <ChooseData
           choice={cloud.choice}
-          saving={cloud.saving}
+          saving={cloud.syncing}
           error={cloud.error}
           onOther={() => setRestoring(true)}
           onDone={setMessage}
@@ -61,23 +68,24 @@ export function CloudCard() {
       ) : (
         <>
           <p className="text-[11px]">
-            Une copie part toute seule après chaque séance. Connectée avec {cloud.email}.
+            Ton téléphone et ton ordinateur se mettent à jour tout seuls quand tu ouvres l’appli.
+            Connectée avec {cloud.email}.
           </p>
           <p className="text-xs font-bold">
-            {cloud.lastSavedAt
-              ? `Dernière copie : ${formatDateTime(cloud.lastSavedAt)}`
-              : 'Pas encore de copie en ligne'}
+            {cloud.lastSyncAt
+              ? `À jour : ${formatDateTime(cloud.lastSyncAt)} ✨`
+              : 'Pas encore synchronisé'}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <SecondaryButton
               className="py-1.5! text-xs!"
-              disabled={cloud.saving}
+              disabled={cloud.syncing}
               onClick={() => {
                 setMessage(undefined)
-                void saveToCloud({ force: true })
+                void syncNow()
               }}
             >
-              {cloud.saving ? 'Envoi…' : 'Sauvegarder'}
+              {cloud.syncing ? 'Un instant…' : 'Synchroniser'}
             </SecondaryButton>
             <SecondaryButton
               className="py-1.5! text-xs!"
@@ -117,7 +125,7 @@ export function CloudCard() {
 const field =
   'border-line bg-surface rounded-button w-full border-2 px-3 py-2 text-base font-normal'
 
-/** Première connexion sur un appareil : on choisit quelles données garder avant tout envoi. */
+/** Données différentes entre l'appareil et le compte : on choisit avant tout envoi. */
 function ChooseData({
   choice,
   saving,
@@ -150,20 +158,24 @@ function ChooseData({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-black">Quelles séances veux-tu voir sur cet appareil ?</p>
+      <p className="text-sm font-black">
+        {choice.reason === 'conflict'
+          ? 'Tes séances ne sont pas les mêmes ici et sur ton autre appareil. Lesquelles veux-tu garder ?'
+          : 'Quelles séances veux-tu voir sur cet appareil ?'}
+      </p>
       <PrimaryButton
         disabled={disabled}
         className="py-2! text-sm!"
         onClick={() => void takeAccountData()}
       >
-        Celles de mon compte ☁️
+        {choice.reason === 'conflict' ? 'Celles de l’autre appareil ☁️' : 'Celles de mon compte ☁️'}
         <span className="block text-[11px] font-bold">
           {details && `${details} · `}
           {formatDateTime(choice.copy.created_at)}
         </span>
       </PrimaryButton>
       <SecondaryButton disabled={disabled} onClick={() => void keepThisDevice()}>
-        Celles déjà sur cet appareil
+        {choice.reason === 'conflict' ? 'Celles de cet appareil' : 'Celles déjà sur cet appareil'}
         <span className="block text-[11px]">{formatCount(choice.localWorkouts)}</span>
       </SecondaryButton>
       <p className="text-[11px]">
@@ -213,7 +225,8 @@ function LoginForm() {
   return (
     <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-2">
       <p className="text-[11px]">
-        Connecte-toi pour garder une copie de tes données en ligne après chaque séance.
+        Connecte-toi pour retrouver tes séances sur ton téléphone et ton ordinateur, et garder une
+        copie en ligne.
       </p>
       <label className="flex flex-col gap-1 text-xs font-bold">
         E-mail
@@ -280,7 +293,7 @@ function RestoreSheet({ onClose, onDone }: { onClose: () => void; onDone: () => 
             <p>
               Revenir à la copie du <strong>{formatDateTime(chosen.created_at)}</strong> ? Elle
               remplacera ce qu’il y a sur ton téléphone. L’état actuel est d’abord sauvegardé en
-              ligne.
+              ligne. Tes autres appareils suivront.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <SecondaryButton disabled={busy} onClick={() => setChosen(undefined)}>
