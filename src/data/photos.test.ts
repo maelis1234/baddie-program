@@ -4,9 +4,8 @@ import { allAlternatives } from './alternatives'
 import { examplePhotos } from './photos'
 
 describe('photos d’exemple', () => {
-  it('chaque exercice du programme a sa photo, sauf le step-down', () => {
-    // Pas de photo libre fidèle pour le step-down : la vignette invite à prendre la sienne.
-    const without = new Set(['leg-press-pieds-hauts', 'step-down'])
+  it('chaque exercice du programme a son image', () => {
+    const without = new Set(['leg-press-pieds-hauts'])
     for (const e of uniqueExercises().filter((e) => !without.has(e.id)))
       expect(examplePhotos(e.id), e.id).toBeDefined()
   })

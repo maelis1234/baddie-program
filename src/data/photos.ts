@@ -20,6 +20,7 @@ const EXERCISE_PHOTO: Record<string, string> = {
   'kickback-triceps': 'tricep_dumbbell_kickback',
   'extension-triceps': 'lying_dumbbell_tricep_extension',
   'hip-thrust': 'hip_thrust_machine',
+  'step-down': 'step_down',
   'hip-thrust-femmes': 'barbell_hip_thrust',
   'hip-thrust-smith': 'barbell_hip_thrust',
   'pont-fessier-machine': 'barbell_glute_bridge',
@@ -56,7 +57,7 @@ const OWN_PHOTOS = new Set([
 ])
 
 /** Dessins faits pour l'appli (départ et arrivée). */
-const DRAWINGS = new Set(['hip_thrust_machine'])
+const DRAWINGS = new Set(['hip_thrust_machine', 'step_down'])
 
 /** Mention à afficher sous la photo d'exemple d'un exercice. */
 export function photoCredit(exerciseId: string): string {
