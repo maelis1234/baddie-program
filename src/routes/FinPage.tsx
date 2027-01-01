@@ -5,6 +5,7 @@ import { workoutSession } from '../data/alternatives'
 import { findRecords, formatDuration, formatKg } from '../lib/workout'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { CopyRecapButton } from '../components/CopyRecapButton'
 import { EffortPicker } from '../components/workout/EffortPicker'
 
 const route = getRouteApi('/fin')
@@ -90,6 +91,8 @@ export function FinPage() {
       )}
 
       <EffortPicker workout={workout} />
+
+      <CopyRecapButton workout={workout} sets={sets} />
 
       <Link to="/" className={primaryButton}>
         Retour à l’accueil 🏠
