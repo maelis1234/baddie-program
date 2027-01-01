@@ -244,7 +244,7 @@ export const PROGRAM: SessionTemplate[] = [
       },
       {
         id: 'step-down',
-        name: 'Step-down latéral haltères',
+        name: 'Step-down latéral haltère',
         sets: 2,
         repsMin: 10,
         repsMax: 12,

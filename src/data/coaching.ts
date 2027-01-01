@@ -101,7 +101,7 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   'gainage-lateral': ['Un tapis de sol.'],
   'gainage-lateral-genou': ['Un tapis de sol.'],
   'step-down': [
-    'Un banc bas ou une marche stable, collé contre un mur ou une machine, et deux haltères légers.',
+    'Un banc bas ou une marche stable, à côté d’un support fixe (montant de rack, machine), et un haltère léger.',
   ],
   'elevations-laterales-assise': ['Un banc plat et deux haltères légers.'],
   'curl-marteau': ['Pas de machine : deux haltères légers au râtelier.'],

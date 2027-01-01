@@ -48,7 +48,7 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'hip-adductor': 20,
   // Abdos
   'crunch-machine': 15,
-  'step-down': 3,
+  'step-down': 4,
   'elevations-laterales-assise': 3,
   'curl-marteau': 5,
   'extension-triceps-nuque': 5,
