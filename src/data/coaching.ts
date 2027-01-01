@@ -41,8 +41,12 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   'extension-triceps': ['Banc plat, et deux haltères légers.'],
   // Fessiers
   'hip-thrust': [
-    'Machine à hip thrust : règle l’appui pour qu’il tombe sur le pli des hanches.',
-    'Au banc : bord du banc sous les omoplates, et un coussin sous la barre.',
+    'Appui : règle-le pour qu’il tombe sur le pli des hanches.',
+    'Charge : la machine (Matrix) pèse déjà 23 kg à vide. Note 23 + les disques des deux côtés.',
+  ],
+  'hip-thrust-femmes': [
+    'Appui : règle-le pour qu’il tombe sur le pli des hanches.',
+    'Charge : cherche le poids à vide écrit sur la machine, et ajoute-le aux disques des deux côtés.',
   ],
   'hip-thrust-smith': [
     'Barre de la Smith à hauteur des hanches quand tu es assise au sol, avec un coussin.',
@@ -131,6 +135,7 @@ export const BREATHING: Record<string, string> = {
   'kickback-triceps': 'Souffle en tendant le bras vers l’arrière, inspire en revenant.',
   'extension-triceps': 'Inspire en descendant les haltères, souffle en tendant les bras.',
   'hip-thrust': 'Souffle en montant les hanches, inspire en redescendant.',
+  'hip-thrust-femmes': 'Souffle en montant les hanches, inspire en redescendant.',
   'hip-thrust-smith': 'Souffle en montant les hanches, inspire en redescendant.',
   'pont-fessier-machine': 'Souffle en montant les hanches, inspire en redescendant.',
   'leg-press-pieds-hauts': 'Inspire en pliant les jambes, souffle en poussant la plateforme.',

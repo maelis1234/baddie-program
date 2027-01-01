@@ -78,9 +78,14 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
   ],
   // Fessiers
   'hip-thrust': [
-    'Assieds-toi au sol, le haut du dos (sous les omoplates) contre le bord du banc.',
-    'Pose la barre ou le poids sur le pli des hanches, avec un coussin.',
-    'Pieds à plat, écartés largeur de hanches, assez loin pour avoir les tibias verticaux en haut.',
+    'Haut du dos contre le dossier, pieds à plat sur la plateforme.',
+    'Appui bien posé sur le pli des hanches.',
+    'Pieds largeur de hanches, tibias verticaux quand tu es en haut.',
+  ],
+  'hip-thrust-femmes': [
+    'Haut du dos contre le dossier, pieds à plat sur la plateforme.',
+    'Appui bien posé sur le pli des hanches.',
+    'Pieds largeur de hanches, tibias verticaux quand tu es en haut.',
   ],
   'hip-thrust-smith': [
     'Haut du dos contre le banc, barre sur le pli des hanches avec un coussin.',
