@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { SessionId } from '../data/types'
+import type { CardioMachine, SessionId } from '../data/types'
 
 export interface Workout {
   id?: number
@@ -16,6 +16,8 @@ export interface Workout {
   restUntil?: number
   /** Minutes de cardio réalisées. */
   cardioMinutes?: number
+  /** Machines utilisées, dans l'ordre, avec leurs réglages. */
+  cardio?: CardioPart[]
   /** Exercices remplacés pendant la séance : identifiant du programme → remplaçant. */
   swaps?: Record<string, string>
   /** Séance de la semaine légère : la moitié des séries. */
@@ -27,6 +29,15 @@ export interface Workout {
   /** Chrono cardio : temps déjà écoulé et heure de reprise (si en marche). */
   cardioElapsedMs?: number
   cardioResumedAt?: number
+}
+
+/** Un passage sur une machine de cardio. */
+export interface CardioPart {
+  machine: CardioMachine
+  /** Temps de cardio déjà fait en arrivant sur la machine. */
+  fromMs: number
+  /** Réglages notés : pente, vitesse, niveau… selon la machine. */
+  values: Record<string, number>
 }
 
 export type WorkoutPhase = 'warmup' | 'exercises' | 'cardio' | 'done'

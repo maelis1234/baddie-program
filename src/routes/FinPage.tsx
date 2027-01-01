@@ -2,6 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { workoutSession } from '../data/alternatives'
+import { describeCardio } from '../lib/cardio'
 import { findRecords, formatDuration, formatKg } from '../lib/workout'
 import { Card, primaryButton } from '../components/ui'
 import { DumbbellLoader } from '../components/DumbbellLoader'
@@ -89,6 +90,12 @@ export function FinPage() {
           </ul>
         </Card>
       )}
+
+      {describeCardio(workout).map((line) => (
+        <p key={line} className="text-center text-xs font-bold">
+          🔥 {line}
+        </p>
+      ))}
 
       <EffortPicker workout={workout} />
 

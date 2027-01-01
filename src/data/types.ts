@@ -35,8 +35,11 @@ export interface Exercise {
   tip?: string
 }
 
+export type CardioMachine = 'tapis' | 'stepper' | 'velo'
+
 export interface CardioBlock {
-  machine: 'stepper' | 'tapis'
+  /** Machine proposée : on peut en choisir une autre pendant la séance. */
+  machine: CardioMachine
   minutes: number
   label: string
 }

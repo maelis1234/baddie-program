@@ -17,6 +17,7 @@ import {
 import { formatDuration, formatSetResult } from '../lib/workout'
 import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
+import { CardioHistory } from '../components/CardioHistory'
 import { CopyRecapButton } from '../components/CopyRecapButton'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SetEditor } from '../components/SetEditor'
@@ -235,6 +236,7 @@ function SeanceItem({
               doneIds={entry.sets.map((s) => s.exerciseId)}
             />
           ))}
+          {!!entry.workout.cardioMinutes && <CardioHistory workout={entry.workout} />}
           <li className="lg:col-span-2">
             <CopyRecapButton workout={entry.workout} sets={entry.sets} />
           </li>
