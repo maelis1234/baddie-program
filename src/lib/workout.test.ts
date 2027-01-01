@@ -10,6 +10,7 @@ import {
   formatSetResult,
   lastPerformance,
   nextIncompleteExercise,
+  nextWeight,
   suggestSet,
 } from './workout'
 
@@ -50,8 +51,8 @@ describe('suggestSet', () => {
     expect(suggestSet(goblet, now, last)).toEqual({ weightKg: 42.5, reps: 9 })
   })
 
-  it('propose +1 kg quand tout le haut de la fourchette est atteint', () => {
-    expect(suggestSet(goblet, [], last)).toEqual({ weightKg: 41, reps: 10 })
+  it('monte d’un cran quand tout le haut de la fourchette est atteint', () => {
+    expect(suggestSet(goblet, [], last)).toEqual({ weightKg: 45, reps: 10 })
   })
 
   it('garde la charge si une série était en dessous', () => {
@@ -67,6 +68,52 @@ describe('suggestSet', () => {
     expect(suggestSet(goblet, [], last, undefined, [35, 40, 45]).weightKg).toBe(45)
     const harder = last.map((s, i) => (i === 3 ? { ...s, reps: 8 } : s))
     expect(suggestSet(goblet, [], harder, undefined, [35, 40, 45]).weightKg).toBe(40)
+  })
+})
+
+describe('nextWeight', () => {
+  /** Séries « charge × reps » d'une séance passée. */
+  const sets = (...list: [number, number][]) =>
+    list.map(([weightKg, reps], i) => set({ weightKg, reps, setIndex: i }))
+  const ex = (id: string) =>
+    [...getSession(1).exercises, ...getSession(2).exercises].find((e) => e.id === id)!
+
+  it('part de la charge la plus lourde réussie, pas de la première série', () => {
+    const next = nextWeight(goblet, sets([12, 14], [12, 14], [14, 10]))
+    expect(next).toEqual({ weightKg: 14, move: 'same' })
+    expect(nextWeight(ex('leg-press'), sets([45, 12], [45, 12], [49, 10])).weightKg).toBe(49)
+  })
+
+  it('ignore une charge essayée mais trop lourde', () => {
+    const next = nextWeight(ex('tirage-vertical'), sets([20, 12], [25, 13], [32, 5], [27, 8]))
+    expect(next).toEqual({ weightKg: 25, move: 'same' })
+  })
+
+  it('monte d’un cran adapté à la charge', () => {
+    const rdl = ex('souleve-roumain')
+    expect(nextWeight(rdl, sets([8, 12], [8, 12], [8, 12])).weightKg).toBe(9)
+    expect(nextWeight(rdl, sets([12, 12], [12, 12], [12, 13]))).toEqual({
+      weightKg: 14,
+      move: 'up',
+    })
+    const hip = sets([23, 10], [23, 10], [23, 10], [23, 10])
+    expect(nextWeight(ex('hip-thrust'), hip, undefined, [23, 28, 33]).weightKg).toBe(28)
+  })
+
+  it('baisse d’un cran si aucune série n’était proche du minimum', () => {
+    const curl = ex('curl-biceps')
+    expect(nextWeight(curl, sets([6, 10], [6, 8]))).toEqual({ weightKg: 5, move: 'down' })
+    expect(nextWeight(curl, sets([6, 14], [6, 12])).move).toBe('same')
+  })
+
+  it('allège pendant la séance quand la série est bien trop lourde', () => {
+    const lat = ex('tirage-vertical')
+    expect(suggestSet(lat, sets([32, 5]), [])).toEqual({ weightKg: 30, reps: 10 })
+    expect(suggestSet(lat, sets([27, 9]), [])).toEqual({ weightKg: 27, reps: 9 })
+  })
+
+  it('ne prend pas 0 kg pour une vraie charge', () => {
+    expect(nextWeight(ex('hip-thrust'), sets([0, 10]))).toEqual({ weightKg: 23, move: 'first' })
   })
 })
 

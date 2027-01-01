@@ -70,9 +70,53 @@ export function lastPerformance(history: SetLog[], currentWorkoutId?: number): S
     .sort((a, b) => a.setIndex - b.setIndex)
 }
 
-/** Vrai si toutes les séries de la dernière fois ont atteint le haut de la fourchette. */
-export function shouldIncrease(exercise: Exercise, last: SetLog[]): boolean {
-  return last.length >= exercise.sets && last.every((s) => s.reps >= exercise.repsMax)
+export type WeightMove = 'first' | 'up' | 'same' | 'down'
+
+/** Un cran de charge quand les poids de la machine ne sont pas notés : plus c'est lourd, plus il est grand. */
+function defaultStep(weightKg: number): number {
+  if (weightKg < 10) return 1
+  return weightKg < 40 ? 2 : 5
+}
+
+function moveWeight(weightKg: number, direction: 1 | -1, available?: number[]): number {
+  const from = snapWeight(weightKg, available)
+  if (available?.length) return stepWeight(from, direction, available)
+  return Math.max(1, from + direction * defaultStep(from))
+}
+
+/**
+ * Charge à proposer, d'après la dernière séance de l'exercice :
+ * - on part de la charge la plus lourde faite dans la fourchette de répétitions ;
+ * - un cran de plus si toutes les séries ont été faites à cette charge, en haut de la fourchette ;
+ * - un cran de moins si aucune série n'était proche du minimum de répétitions.
+ */
+export function nextWeight(
+  exercise: Exercise,
+  last: SetLog[],
+  savedWeight?: number,
+  available?: number[],
+): { weightKg: number; move: WeightMove } {
+  if (exercise.bodyweight) return { weightKg: 0, move: last.length ? 'same' : 'first' }
+  // Une charge à 0 veut dire « pas encore notée ».
+  const sets = last.filter((s) => s.weightKg > 0)
+  if (sets.length === 0) {
+    const weightKg = savedWeight || startingWeight(exercise.id) || 0
+    return { weightKg: snapWeight(weightKg, available), move: 'first' }
+  }
+  const heaviest = (list: SetLog[]) => Math.max(...list.map((s) => s.weightKg))
+  const inRange = sets.filter((s) => s.reps >= exercise.repsMin)
+  // Une répétition de moins, c'est de la fatigue : pas une raison de baisser.
+  const almost = sets.filter((s) => s.reps >= exercise.repsMin - 1)
+  if (almost.length === 0) {
+    const lightest = Math.min(...sets.map((s) => s.weightKg))
+    return { weightKg: moveWeight(lightest, -1, available), move: 'down' }
+  }
+  const best = heaviest(inRange.length ? inRange : almost)
+  const atBest = sets.filter((s) => s.weightKg === best)
+  if (atBest.length >= exercise.sets && atBest.every((s) => s.reps >= exercise.repsMax)) {
+    return { weightKg: moveWeight(best, 1, available), move: 'up' }
+  }
+  return { weightKg: snapWeight(best, available), move: 'same' }
 }
 
 /** Valeurs proposées pour la prochaine série. */
@@ -84,20 +128,34 @@ export function suggestSet(
   /** Poids qui existent vraiment sur la machine, s'ils sont notés. */
   available?: number[],
 ): { weightKg: number; reps: number } {
-  const previousInWorkout = doneThisWorkout.at(-1)
-  if (previousInWorkout) {
-    return { weightKg: previousInWorkout.weightKg, reps: previousInWorkout.reps }
+  const previous = doneThisWorkout.at(-1)
+  if (previous) {
+    // Bien en dessous des répétitions visées : on allège tout de suite.
+    const tooHeavy =
+      !exercise.timed &&
+      !exercise.bodyweight &&
+      previous.weightKg > 0 &&
+      previous.reps < exercise.repsMin - 1
+    return tooHeavy
+      ? { weightKg: moveWeight(previous.weightKg, -1, available), reps: exercise.repsMin }
+      : { weightKg: previous.weightKg, reps: previous.reps }
   }
   if (exercise.timed) {
     // Gainage : on propose toujours l'objectif, comme le compte à rebours.
     return { weightKg: 0, reps: exercise.repsMin }
   }
-  // Une charge enregistrée à 0 veut dire « pas encore notée ».
-  const lastWeight = last[0]?.weightKg ?? (savedWeight || startingWeight(exercise.id) || 0)
-  const weightKg = shouldIncrease(exercise, last)
-    ? stepWeight(snapWeight(lastWeight, available), 1, available)
-    : snapWeight(lastWeight, available)
+  const { weightKg } = nextWeight(exercise, last, savedWeight, available)
   return { weightKg, reps: exercise.repsMax }
+}
+
+/** Pourquoi cette charge, en une phrase. */
+export function explainWeight({ weightKg, move }: { weightKg: number; move: WeightMove }): string {
+  if (move === 'up') return `Tout est validé : on monte à ${formatKg(weightKg)} 🔥`
+  if (move === 'down')
+    return `C’était un peu lourd : on passe à ${formatKg(weightKg)} pour faire toutes tes reps.`
+  if (move === 'same')
+    return `On reste à ${formatKg(weightKg)}, jusqu’à valider toutes les séries en haut de la fourchette.`
+  return ''
 }
 
 /** Charge max par exercice. */

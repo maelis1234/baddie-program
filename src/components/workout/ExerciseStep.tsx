@@ -10,12 +10,13 @@ import { needsWarmup, warmupKey, warmupSets } from '../../lib/warmup'
 import { BodyMap, BodyMapLegend } from '../BodyMap'
 import { logSet, swapExercise, updateWorkout } from '../../db/workouts'
 import {
+  explainWeight,
   formatKg,
   formatSetResult,
   isExerciseDone,
+  nextWeight,
   repsLabel,
   repsLabelFor,
-  shouldIncrease,
   suggestSet,
   WEIGHT_STEP_KG,
 } from '../../lib/workout'
@@ -340,6 +341,12 @@ function SetForm({
   const [holding, setHolding] = useState(false)
   const [editingIndex, setEditingIndex] = useState<number>()
   const finished = done.length >= exercise.sets
+  const advice =
+    last.length > 0 && done.length === 0 && !exercise.bodyweight
+      ? explainWeight(
+          nextWeight(exercise, last, setting?.currentWeightKg, setting?.availableWeights),
+        )
+      : ''
   const lastLine = last[0]
     ? `La dernière fois : ${last.map((s) => formatSetResult(exercise, s)).join(' · ')}`
     : undefined
@@ -365,7 +372,7 @@ function SetForm({
       {lastLine && !holding && (
         <p className="text-xs">
           ✨ {lastLine}
-          {shouldIncrease(exercise, last) && !exercise.bodyweight ? '. Monte d’un cran !' : ''}
+          {advice && <span className="mt-1 block font-bold">{advice}</span>}
         </p>
       )}
 
