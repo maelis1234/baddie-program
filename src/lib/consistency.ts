@@ -15,7 +15,10 @@ function dayKey(t: number) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
 
-/** Les `weeks` dernières semaines (lundi → dimanche), la semaine en cours en dernier. */
+/**
+ * `weeks` semaines (lundi → dimanche), à partir de la première activité : le calendrier se remplit
+ * de gauche à droite. Une fois plein, il avance et la semaine en cours reste en dernier.
+ */
 export function consistencyGrid(
   workouts: Workout[],
   kore: KoreClass[],
@@ -24,7 +27,16 @@ export function consistencyGrid(
 ): DayCell[][] {
   const muscu = new Set(workouts.filter((w) => w.endedAt).map((w) => dayKey(w.startedAt)))
   const koreDays = new Set(kore.map((k) => dayKey(k.date)))
-  const first = startOfWeek(new Date(now)).getTime() - (weeks - 1) * 7 * DAY
+  const current = startOfWeek(new Date(now)).getTime()
+  const firstActivity = Math.min(
+    now,
+    ...workouts.filter((w) => w.endedAt).map((w) => w.startedAt),
+    ...kore.map((k) => k.date),
+  )
+  const first = Math.max(
+    startOfWeek(new Date(firstActivity)).getTime(),
+    current - (weeks - 1) * 7 * DAY,
+  )
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
       // Midi : évite les décalages au changement d'heure.
@@ -41,8 +53,14 @@ export function consistencyGrid(
   )
 }
 
+/** Les semaines déjà commencées : la dernière est la semaine en cours. */
+export function startedWeeks(grid: DayCell[][]): DayCell[][] {
+  return grid.filter((week) => !week[0]!.future)
+}
+
 /** Semaines d'affilée (en remontant depuis la dernière semaine finie) avec au moins `min` séances. */
-export function weekStreak(grid: DayCell[][], min = 3): number {
+export function weekStreak(allWeeks: DayCell[][], min = 3): number {
+  const grid = startedWeeks(allWeeks)
   let streak = 0
   for (let w = grid.length - 2; w >= 0; w--) {
     const count = grid[w]!.filter((d) => d.muscu).length
