@@ -7,6 +7,7 @@ import { downloadJson } from '../lib/storage'
 import { useTheme, type ThemePreference } from '../lib/theme'
 import { Card, PrimaryButton, SecondaryButton } from '../components/ui'
 import { applyUpdate, buildLabel, checkForUpdate, useUpdateAvailable } from '../lib/pwa'
+import { CloudCard } from '../components/CloudCard'
 import { MachineSettingsEditor } from '../components/MachineSettingsEditor'
 import { startingWeight } from '../data/startingWeights'
 import { Sheet } from '../components/Sheet'
@@ -234,6 +235,8 @@ export function ReglagesPage() {
           {sound ? 'Activé' : 'Coupé'}
         </button>
       </Card>
+
+      <CloudCard />
 
       <Card className="flex flex-col gap-2 p-3!">
         <h2 className="text-sm">Mes données 💾</h2>
