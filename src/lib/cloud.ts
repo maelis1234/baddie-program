@@ -1,23 +1,46 @@
 import { useSyncExternalStore } from 'react'
-import { liveQuery } from 'dexie'
-import { db } from '../db/db'
-import { exportData, importData, type Backup } from '../db/backup'
+import Dexie from 'dexie'
+import { db, TABLE_NAMES, type SetLog, type Workout } from '../db/db'
+import { exportData, importData, isBackup, type Backup } from '../db/backup'
 import { supabase } from './supabase'
 
 /**
- * Sauvegarde en ligne. Le téléphone reste la référence : on envoie une copie complète
- * des données quand elles ont changé, et on garde plusieurs copies pour revenir en arrière.
+ * Synchronisation entre appareils. Chaque appareil garde ses données en local et retient la
+ * dernière copie en ligne avec laquelle il était d'accord :
+ * - rien n'a changé ici et il y a plus récent en ligne : on récupère ;
+ * - des changements ici et rien de nouveau en ligne : on envoie ;
+ * - des changements des deux côtés : on demande lequel garder.
  */
 const TABLE = 'sauvegardes'
+/** Empreinte des données à la dernière synchro. */
 const SIGNATURE_KEY = 'baddie-cloud-signature'
-/** Délai minimum entre deux envois automatiques. */
-const MIN_DELAY_MS = 60_000
-const KEEP_RECENT = 10
+/** Copie en ligne correspondant à la dernière synchro. */
+const COPY_KEY = 'baddie-cloud-copy'
+/** Attente après une modification, pour regrouper les changements rapprochés. */
+const CHANGE_DELAY_MS = 4000
+/** Délai minimum entre deux vérifications au retour sur l'appli. */
+const MIN_DELAY_MS = 5000
+const KEEP_RECENT = 20
 const KEEP_DAYS = 60
 
 export interface CloudCopy {
   id: number
   created_at: string
+  /** Appareil qui a envoyé la copie (absent sur les toutes premières copies). */
+  device?: string | null
+  /** Nombre de séances terminées dans la copie. */
+  workouts?: number | null
+  /** Copie de sécurité, faite juste avant une restauration. */
+  safety?: boolean | null
+}
+
+/** Les données de l'appareil et celles du compte sont différentes : à elle de choisir. */
+export interface DeviceChoice {
+  /** « first » : appareil jamais relié. « conflict » : modifié des deux côtés. */
+  reason: 'first' | 'conflict'
+  copy: CloudCopy
+  /** Nombre de séances terminées sur cet appareil. */
+  localWorkouts: number
 }
 
 export interface CloudState {
@@ -26,12 +49,15 @@ export interface CloudState {
   /** Faux tant qu'on ne sait pas si elle est connectée. */
   ready: boolean
   email?: string
-  lastSavedAt?: number
-  saving: boolean
+  /** Dernière fois où l'appareil et le compte étaient d'accord. */
+  lastSyncAt?: number
+  syncing: boolean
   error?: string
+  /** Tant qu'elle n'a pas choisi, rien n'est envoyé depuis cet appareil. */
+  choice?: DeviceChoice
 }
 
-let state: CloudState = { available: !!supabase, ready: !supabase, saving: false }
+let state: CloudState = { available: !!supabase, ready: !supabase, syncing: false }
 const listeners = new Set<() => void>()
 
 function setState(changes: Partial<CloudState>) {
@@ -67,35 +93,73 @@ function toMessage(error: unknown): string {
     return 'Supabase refuse l’accès à la table : vérifie les règles (policies).'
   if (/invalid api key/i.test(text)) return 'La clé Supabase n’est pas la bonne dans Vercel.'
   if (/fetch|network|load failed/i.test(text)) return 'Pas de connexion à Supabase pour le moment.'
-  return text || 'La sauvegarde en ligne n’a pas marché.'
+  return text || 'La synchronisation n’a pas marché.'
 }
 
-/** Empreinte courte des données, pour n'envoyer une copie que si quelque chose a changé. */
+/** JSON aux clés triées : Supabase ne garde pas l'ordre des champs. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  )
+}
+
+/** Empreinte courte des données : identique sur deux appareils qui ont les mêmes données. */
 export function signatureOf(backup: Backup): string {
-  const text = JSON.stringify(backup.tables)
+  const text = stableJson(TABLE_NAMES.map((name) => backup.tables[name] ?? []))
   let h = 0x811c9dc5
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
   return `${text.length}-${(h >>> 0).toString(36)}`
 }
 
-function readSignature(): string | null {
+/** Dernière synchro de cet appareil, ou undefined s'il n'a jamais été relié au compte. */
+function readSynced(): { signature: string; copyId: number } | undefined {
   try {
-    return localStorage.getItem(SIGNATURE_KEY)
+    const signature = localStorage.getItem(SIGNATURE_KEY)
+    const copyId = Number(localStorage.getItem(COPY_KEY))
+    return signature && copyId ? { signature, copyId } : undefined
   } catch {
-    return null
+    return undefined
   }
 }
 
-function writeSignature(value: string | null) {
+function forgetSynced() {
   try {
-    if (value === null) localStorage.removeItem(SIGNATURE_KEY)
-    else localStorage.setItem(SIGNATURE_KEY, value)
+    localStorage.removeItem(SIGNATURE_KEY)
+    localStorage.removeItem(COPY_KEY)
   } catch {
-    // stockage indisponible : on enverra simplement une copie de plus
+    // stockage indisponible : rien à oublier
   }
 }
 
-/** Copies à supprimer : on garde les 10 dernières, puis la dernière de chaque jour pendant 60 jours. */
+/** L'appareil et le compte sont d'accord sur cette copie. */
+function markSynced(backup: Backup, copyId: number) {
+  try {
+    localStorage.setItem(SIGNATURE_KEY, signatureOf(backup))
+    localStorage.setItem(COPY_KEY, String(copyId))
+  } catch {
+    // stockage indisponible : l'appli redemandera quoi garder
+  }
+  setState({ lastSyncAt: Date.now(), error: undefined, choice: undefined })
+}
+
+/** « iPhone », « Mac »… pour reconnaître d'où vient une copie. */
+export function deviceName(userAgent: string, touchPoints = 0): string {
+  if (/iPhone/.test(userAgent)) return 'iPhone'
+  // Un iPad récent se présente comme un Mac, mais avec un écran tactile.
+  if (/iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) return 'iPad'
+  if (/Android/.test(userAgent)) return 'Android'
+  if (/Macintosh/.test(userAgent)) return 'Mac'
+  if (/Windows/.test(userAgent)) return 'PC Windows'
+  return 'Ordinateur'
+}
+
+function countFinished(backup: Backup): number {
+  return (backup.tables.workouts as Workout[]).filter((w) => !!w.endedAt).length
+}
+
+/** Copies à supprimer : on garde les 20 dernières, puis la dernière de chaque jour pendant 60 jours. */
 export function copiesToDelete(copies: CloudCopy[], now = Date.now()): number[] {
   const sorted = [...copies].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
   const days = new Set<string>()
@@ -115,17 +179,40 @@ export function copiesToDelete(copies: CloudCopy[], now = Date.now()): number[] 
 export async function listCopies(): Promise<CloudCopy[]> {
   const { data, error } = await client()
     .from(TABLE)
-    .select('id, created_at')
+    .select(
+      'id, created_at, device:data->meta->device, workouts:data->meta->workouts, safety:data->meta->safety',
+    )
     .order('created_at', { ascending: false })
   if (error) throw new Error(toMessage(error), { cause: error })
   return data as CloudCopy[]
 }
 
-async function upload(backup: Backup) {
-  const { error } = await client().from(TABLE).insert({ data: backup })
+/** La copie qui fait foi : la plus récente, sans compter les copies de sécurité. */
+function latestOf(copies: CloudCopy[]): CloudCopy | undefined {
+  return copies.find((c) => !c.safety)
+}
+
+async function download(id: number): Promise<Backup> {
+  const { data, error } = await client().from(TABLE).select('data').eq('id', id).single()
   if (error) throw new Error(toMessage(error), { cause: error })
-  writeSignature(signatureOf(backup))
-  setState({ lastSavedAt: Date.now(), error: undefined })
+  const backup = (data as { data: unknown }).data
+  if (!isBackup(backup)) throw new Error('Cette copie en ligne est illisible.')
+  return backup
+}
+
+/** Envoie une copie et renvoie son numéro. */
+async function upload(backup: Backup, safety = false): Promise<number> {
+  const meta = {
+    device: deviceName(navigator.userAgent, navigator.maxTouchPoints),
+    workouts: countFinished(backup),
+    safety,
+  }
+  const { data, error } = await client()
+    .from(TABLE)
+    .insert({ data: { ...backup, meta } })
+    .select('id')
+    .single()
+  if (error) throw new Error(toMessage(error), { cause: error })
   // Le ménage est secondaire : s'il échoue, la copie est quand même enregistrée.
   try {
     const old = copiesToDelete(await listCopies())
@@ -133,55 +220,157 @@ async function upload(backup: Backup) {
   } catch {
     // on réessaiera à la prochaine copie
   }
+  return (data as { id: number }).id
 }
 
-let running: Promise<void> | undefined
-let lastAttempt = 0
+function isEmpty(backup: Backup): boolean {
+  return TABLE_NAMES.every((name) => (backup.tables[name] ?? []).length === 0)
+}
 
-/** Envoie une copie. En automatique : seulement si les données ont changé et ne sont pas vides. */
-export async function saveToCloud({ force = false } = {}): Promise<void> {
-  if (!supabase || !state.email) return
-  if (running) {
-    await running
-    if (!force) return
+/** La séance en cours ici (et toutes ses séries) existe-t-elle aussi dans l'autre version ? */
+function keepsActiveWorkout(local: Backup, remote: Backup): boolean {
+  const active = (local.tables.workouts as Workout[]).filter((w) => !w.endedAt).map((w) => w.id)
+  const remoteWorkouts = new Set((remote.tables.workouts as Workout[]).map((w) => w.id))
+  const remoteSets = new Set((remote.tables.sets as SetLog[]).map((x) => x.id))
+  return (
+    active.every((id) => remoteWorkouts.has(id)) &&
+    (local.tables.sets as SetLog[])
+      .filter((x) => active.includes(x.workoutId))
+      .every((x) => remoteSets.has(x.id))
+  )
+}
+
+function ask(reason: DeviceChoice['reason'], copy: CloudCopy, local: Backup, remote: Backup) {
+  setState({
+    error: undefined,
+    choice: {
+      reason,
+      copy: { ...copy, workouts: countFinished(remote) },
+      localWorkouts: countFinished(local),
+    },
+  })
+}
+
+/** Remplace les données locales, sauf si elles ont bougé pendant le téléchargement. */
+async function pull(remote: Backup, copyId: number, expected: string) {
+  if (signatureOf(await exportData(db)) !== expected) {
+    again = true
+    return
   }
-  running = (async () => {
-    setState({ saving: true })
+  await importData(db, remote)
+  markSynced(await exportData(db), copyId)
+}
+
+async function syncOnce() {
+  const synced = readSynced()
+  const local = await exportData(db)
+  const signature = signatureOf(local)
+  const latest = latestOf(await listCopies())
+  const changedHere = signature !== synced?.signature
+
+  if (!latest || latest.id === synced?.copyId) {
+    // Rien de nouveau en ligne. On n'envoie jamais tout seul une appli vide.
+    if (!changedHere) setState({ lastSyncAt: Date.now(), error: undefined, choice: undefined })
+    else if (local.tables.workouts.length > 0) markSynced(local, await upload(local))
+    return
+  }
+
+  const remote = await download(latest.id)
+  if (signatureOf(remote) === signature) return markSynced(local, latest.id)
+  if (!synced) {
+    if (isEmpty(local)) return pull(remote, latest.id, signature)
+    return ask('first', latest, local, remote)
+  }
+  if (changedHere || !keepsActiveWorkout(local, remote))
+    return ask('conflict', latest, local, remote)
+  return pull(remote, latest.id, signature)
+}
+
+/** Une seule opération à la fois : les autres attendent leur tour. */
+let queue: Promise<unknown> = Promise.resolve()
+function inTurn<T>(action: () => Promise<T>): Promise<T> {
+  const result = queue.then(async () => {
+    setState({ syncing: true })
     try {
-      const backup = await exportData(db)
-      // Jamais de copie automatique d'une appli vide : elle ne sert à rien.
-      const empty = backup.tables.workouts.length === 0
-      if (!force && (empty || signatureOf(backup) === readSignature())) return
-      await upload(backup)
+      return await action()
+    } finally {
+      setState({ syncing: false })
+    }
+  })
+  queue = result.catch(() => undefined)
+  return result
+}
+
+let waiting: Promise<void> | undefined
+let again = false
+
+/** Met d'accord cet appareil et le compte. */
+export function syncNow(): Promise<void> {
+  if (!supabase || !state.email) return Promise.resolve()
+  waiting ??= inTurn(async () => {
+    waiting = undefined
+    try {
+      again = false
+      await syncOnce()
+      if (again) changed()
     } catch (e) {
       setState({ error: toMessage(e) })
-    } finally {
-      setState({ saving: false })
     }
-  })()
-  try {
-    await running
-  } finally {
-    running = undefined
-  }
+  })
+  return waiting
 }
 
-function autoSave(now = Date.now()) {
-  if (now - lastAttempt < MIN_DELAY_MS) return
-  lastAttempt = now
-  void saveToCloud()
+/** Garde les données de cet appareil : elles deviennent la dernière copie du compte. */
+export function keepThisDevice(): Promise<void> {
+  return inTurn(async () => {
+    try {
+      const local = await exportData(db)
+      markSynced(local, await upload(local))
+    } catch (e) {
+      setState({ error: toMessage(e) })
+    }
+  })
 }
 
-/** Remplace les données du téléphone par une copie, après avoir mis l'état actuel à l'abri. */
-export async function restoreCopy(id: number): Promise<void> {
-  const current = await exportData(db)
-  if (current.tables.workouts.length > 0 && signatureOf(current) !== readSignature()) {
-    await upload(current)
-  }
-  const { data, error } = await client().from(TABLE).select('data').eq('id', id).single()
-  if (error) throw new Error(toMessage(error), { cause: error })
-  await importData(db, (data as { data: unknown }).data)
-  writeSignature(signatureOf(await exportData(db)))
+/** Revient à une copie, après avoir mis l'état actuel à l'abri. Les autres appareils suivront. */
+export function restoreCopy(id: number): Promise<void> {
+  return inTurn(async () => {
+    const current = await exportData(db)
+    const copy = await download(id)
+    if (!isEmpty(current) && signatureOf(current) !== readSynced()?.signature) {
+      await upload(current, true)
+    }
+    await importData(db, copy)
+    const restored = await exportData(db)
+    // Une ancienne copie redevient la plus récente, sinon la synchro annulerait la restauration.
+    const isLatest = latestOf(await listCopies())?.id === id
+    markSynced(restored, isLatest ? id : await upload(restored))
+  })
+}
+
+let changeTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Une donnée vient de changer ici : on envoie dès que ça se calme. */
+function changed() {
+  clearTimeout(changeTimer)
+  changeTimer = setTimeout(() => void syncIfChanged(), CHANGE_DELAY_MS)
+}
+
+async function syncIfChanged() {
+  clearTimeout(changeTimer)
+  changeTimer = undefined
+  if (!state.email || state.choice) return
+  // Rien de différent (par exemple juste après une récupération) : pas la peine d'appeler Supabase.
+  if (signatureOf(await exportData(db)) === readSynced()?.signature) return
+  await syncNow()
+}
+
+let lastCheck = 0
+function check() {
+  const now = Date.now()
+  if (now - lastCheck < MIN_DELAY_MS) return
+  lastCheck = now
+  void syncNow()
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
@@ -193,39 +382,29 @@ export async function signOut(): Promise<void> {
   await client().auth.signOut({ scope: 'local' })
 }
 
-/** À lancer une fois au démarrage : suit la connexion et sauvegarde automatiquement. */
+/** À lancer une fois au démarrage : suit la connexion et synchronise automatiquement. */
 export function startCloud() {
   if (!supabase) return
   supabase.auth.onAuthStateChange((event, session) => {
     const email = session?.user.email
-    const changed = email !== state.email
-    if (event === 'SIGNED_OUT') writeSignature(null)
+    const isNew = email !== state.email
+    if (event === 'SIGNED_OUT') forgetSynced()
     setState({
       ready: true,
       email,
-      ...(changed ? { lastSavedAt: undefined, error: undefined } : {}),
+      ...(isNew ? { lastSyncAt: undefined, error: undefined, choice: undefined } : {}),
     })
-    if (!email || !changed) return
     // Supabase demande de ne pas l'appeler directement dans ce callback.
-    setTimeout(() => {
-      listCopies()
-        .then(([last]) => last && setState({ lastSavedAt: Date.parse(last.created_at) }))
-        .catch((e: unknown) => setState({ error: toMessage(e) }))
-        .finally(() => autoSave())
-    }, 0)
+    if (email && isNew) setTimeout(() => void syncNow(), 0)
   })
 
-  // Quand l'appli passe en arrière-plan, revient, ou retrouve le réseau.
-  document.addEventListener('visibilitychange', () => autoSave())
-  window.addEventListener('online', () => autoSave())
-
-  // À la fin de chaque séance, sans attendre.
-  let finished: number | undefined
-  liveQuery(() => db.workouts.filter((w) => !!w.endedAt).count()).subscribe({
-    next: (count) => {
-      if (finished !== undefined && count > finished) void saveToCloud()
-      finished = count
-    },
-    error: () => undefined,
+  // Retour sur l'appli : on regarde s'il y a plus récent. Départ : on envoie sans attendre.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') check()
+    else void syncIfChanged()
   })
+  window.addEventListener('focus', check)
+  window.addEventListener('online', check)
+
+  Dexie.on('storagemutated', changed)
 }

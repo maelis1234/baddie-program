@@ -41,8 +41,9 @@ src/
 
 Tout est stocké en local sur l'appareil, et l'appli marche sans réseau.
 
-**Sauvegarde en ligne (facultative, Supabase)** : une copie complète part après chaque séance, et on
-peut revenir à une ancienne copie (Réglages → Sauvegarde en ligne).
+**Synchronisation (facultative, Supabase)** : les appareils connectés au même compte se mettent à jour
+à l'ouverture, et on peut revenir à une ancienne copie (Réglages → Mes appareils). Si deux appareils
+ont changé chacun de leur côté, l'appli demande lequel garder : elle ne fusionne pas.
 
 1. Exécuter `supabase/schema.sql` dans le SQL Editor de Supabase.
 2. Créer son compte dans Authentication → Users.

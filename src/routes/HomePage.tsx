@@ -12,6 +12,7 @@ import {
 } from '../lib/schedule'
 import { LightWeekNote } from './SeancePage'
 import { Card, ProgressBar, primaryButton } from '../components/ui'
+import { CloudChoiceBanner } from '../components/CloudCard'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 
 const WEEKLY_SESSIONS = 4
@@ -51,6 +52,8 @@ export function HomePage() {
           Semaine {week}/12
         </span>
       </header>
+
+      <CloudChoiceBanner />
 
       {light && <LightWeekNote />}
 
