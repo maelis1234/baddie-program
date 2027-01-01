@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../db/db'
+import { db, type SetLog } from '../db/db'
+import type { Exercise } from '../data/types'
 import { getSession } from '../data/program'
 import {
   buildHistory,
@@ -9,14 +10,15 @@ import {
   formatDay,
   formatWeek,
   groupByWeek,
+  otherExercises,
   setsByExercise,
-  summarizeSets,
 } from '../lib/history'
-import { formatDuration } from '../lib/workout'
+import { formatDuration, formatSetResult } from '../lib/workout'
 import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
 import { CopyRecapButton } from '../components/CopyRecapButton'
 import { DumbbellLoader } from '../components/DumbbellLoader'
+import { SetEditor } from '../components/SetEditor'
 import { SwipeRow } from '../components/SwipeRow'
 import { cancelWorkout } from '../db/workouts'
 
@@ -212,16 +214,58 @@ function SeanceItem({
       )}
       {open && (
         <ul className="border-line flex flex-col gap-2 border-t-2 px-3 py-2.5">
-          {setsByExercise(entry.workout, entry.sets).map(({ exercise, sets }) => (
-            <li key={exercise.id}>
-              <strong className="block">{exercise.name}</strong>
-              {summarizeSets(exercise, sets)}
-            </li>
+          <li className="opacity-70">Touche une série pour la corriger ✏️</li>
+          {[
+            ...setsByExercise(entry.workout, entry.sets),
+            ...otherExercises(entry.workout, entry.sets),
+          ].map(({ exercise, sets }) => (
+            <ExerciseSets key={exercise.id} exercise={exercise} sets={sets} />
           ))}
           <li>
             <CopyRecapButton workout={entry.workout} sets={entry.sets} />
           </li>
         </ul>
+      )}
+    </li>
+  )
+}
+
+/** Les séries d'un exercice : toucher une série ouvre sa correction. */
+function ExerciseSets({ exercise, sets }: { exercise: Exercise; sets: SetLog[] }) {
+  const [editingId, setEditingId] = useState<number>()
+  const setting = useLiveQuery(() => db.machineSettings.get(exercise.id), [exercise.id])
+  const index = sets.findIndex((s) => s.id === editingId)
+  const editing = sets[index]
+  return (
+    <li>
+      <strong className="block">{exercise.name}</strong>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {sets.map((s, i) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-expanded={s.id === editingId}
+            aria-label={`Série ${i + 1} : ${formatSetResult(exercise, s)}. Corriger`}
+            onClick={() => setEditingId(s.id === editingId ? undefined : s.id)}
+            className={`border-line rounded-button border-2 px-2.5 py-2 font-bold ${
+              s.id === editingId ? 'bg-lilac text-on-accent' : 'bg-surface'
+            }`}
+          >
+            {formatSetResult(exercise, s)}
+          </button>
+        ))}
+      </div>
+      {editing && (
+        <div className="border-line rounded-card mt-2 border-2 p-3">
+          <SetEditor
+            key={editing.id}
+            exercise={exercise}
+            set={editing}
+            index={index}
+            values={setting?.availableWeights}
+            onClose={() => setEditingId(undefined)}
+          />
+        </div>
       )}
     </li>
   )

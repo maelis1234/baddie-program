@@ -1,5 +1,5 @@
 import type { SetLog, Workout } from '../db/db'
-import { workoutSession } from '../data/alternatives'
+import { allAlternatives, workoutSession } from '../data/alternatives'
 import type { Exercise } from '../data/types'
 import { startOfWeek } from './schedule'
 import { formatKg, formatSetResult } from './workout'
@@ -66,6 +66,17 @@ export function setsByExercise(workout: Workout, sets: SetLog[]) {
         .sort((a, b) => a.setIndex - b.setIndex),
     }))
     .filter((g) => g.sets.length > 0)
+}
+
+/** Les séries d'exercices qui ne sont plus dans le programme. */
+export function otherExercises(workout: Workout, sets: SetLog[]) {
+  const known = new Set(workoutSession(workout).exercises.map((e) => e.id))
+  const ids = [...new Set(sets.map((s) => s.exerciseId))].filter((id) => !known.has(id))
+  const alternatives = allAlternatives()
+  return ids.map((id) => ({
+    exercise: alternatives.find((e) => e.id === id) ?? ({ id, name: id } as Exercise),
+    sets: sets.filter((s) => s.exerciseId === id).sort((a, b) => a.setIndex - b.setIndex),
+  }))
 }
 
 export function formatDay(t: number): string {
