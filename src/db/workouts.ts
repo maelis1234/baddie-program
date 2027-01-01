@@ -191,3 +191,26 @@ export async function saveMachinePhoto(exerciseId: string, dataUrl: string) {
 export async function deleteMachinePhoto(exerciseId: string) {
   await db.photos.delete(exerciseId)
 }
+
+/** Corrige l'exercice d'une séance passée : ses séries gardent leurs charges et répétitions. */
+export async function changeExercise(
+  workoutId: number,
+  fromId: string,
+  toId: string,
+  /** Exercice du programme dont il prend la place. */
+  slotId: string,
+) {
+  await db.transaction('rw', db.workouts, db.sets, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) return
+    const swaps = { ...(workout.swaps ?? {}) }
+    if (toId === slotId) delete swaps[slotId]
+    else swaps[slotId] = toId
+    await db.workouts.update(workoutId, { swaps })
+    await db.sets
+      .where('workoutId')
+      .equals(workoutId)
+      .filter((s) => s.exerciseId === fromId)
+      .modify({ exerciseId: toId })
+  })
+}

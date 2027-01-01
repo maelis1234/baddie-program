@@ -59,3 +59,43 @@ it('demande confirmation avant de supprimer une série', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Touche encore/ }))
   await waitFor(async () => expect(await db.sets.count()).toBe(1))
 })
+
+it('change l’exercice en gardant charges et répétitions', async () => {
+  await db.sets.clear()
+  await db.workouts.update(1, { sessionId: 2 })
+  await db.sets.bulkAdd([
+    {
+      id: 5,
+      workoutId: 1,
+      exerciseId: 'rowing-un-bras',
+      setIndex: 0,
+      weightKg: 18,
+      reps: 12,
+      doneAt: 1,
+    },
+    {
+      id: 6,
+      workoutId: 1,
+      exerciseId: 'rowing-un-bras',
+      setIndex: 1,
+      weightKg: 25,
+      reps: 12,
+      doneAt: 2,
+    },
+  ])
+  const before = await db.sets.toArray()
+  render(<HistoriquePage />)
+  fireEvent.click(await screen.findByRole('button', { name: /Séance 2/ }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Changer Rowing un bras haltère' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Seated row/ }))
+  await waitFor(async () =>
+    expect(await db.sets.toArray()).toEqual(
+      before.map((s) => ({ ...s, exerciseId: 'rowing-machine' })),
+    ),
+  )
+  // Et on peut revenir en arrière.
+  fireEvent.click(await screen.findByRole('button', { name: /^Changer Seated row/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^Rowing un bras/ }))
+  await waitFor(async () => expect(await db.sets.toArray()).toEqual(before))
+  expect((await db.workouts.get(1))?.swaps).toEqual({ 'rowing-machine': 'rowing-un-bras' })
+})

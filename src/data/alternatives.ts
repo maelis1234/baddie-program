@@ -240,3 +240,37 @@ export function allAlternatives(): (Exercise & { replaces: string[] })[] {
     return original ? [{ ...buildAlternative(a, original), replaces: a.replaces }] : []
   })
 }
+
+/**
+ * Pour corriger une séance passée : la place de l'exercice dans la séance, et ceux qu'on peut
+ * mettre à sa place (même type de mesure, et pas déjà faits dans la séance).
+ */
+export function corrections(
+  workout: Pick<Workout, 'sessionId' | 'swaps'>,
+  exerciseId: string,
+  doneIds: string[],
+): { slotId?: string; options: Exercise[] } {
+  const slots = getSession(workout.sessionId).exercises
+  const original = originalOf(workout, exerciseId)
+  const slot =
+    slots.find((e) => e.id === original) ??
+    // Exercice retiré du programme : il reprend la place, encore vide, de celui qu'il remplaçait.
+    slots.find(
+      (e) =>
+        !doneIds.includes(e.id) &&
+        !workout.swaps?.[e.id] &&
+        alternativesFor(e.id).some((a) => a.id === exerciseId),
+    )
+  if (!slot) return { options: [] }
+  const all = [slot, ...alternativesFor(slot.id)]
+  const current = all.find((e) => e.id === exerciseId)
+  return {
+    slotId: slot.id,
+    options: all.filter(
+      (e) =>
+        !doneIds.includes(e.id) &&
+        !!e.timed === !!current?.timed &&
+        !!e.bodyweight === !!current?.bodyweight,
+    ),
+  }
+}
