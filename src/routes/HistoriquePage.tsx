@@ -15,6 +15,7 @@ import {
 import { formatDuration } from '../lib/workout'
 import { effortLabel } from '../lib/effort'
 import { Card, primaryButton } from '../components/ui'
+import { CopyRecapButton } from '../components/CopyRecapButton'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SwipeRow } from '../components/SwipeRow'
 import { cancelWorkout } from '../db/workouts'
@@ -217,6 +218,9 @@ function SeanceItem({
               {summarizeSets(exercise, sets)}
             </li>
           ))}
+          <li>
+            <CopyRecapButton workout={entry.workout} sets={entry.sets} />
+          </li>
         </ul>
       )}
     </li>
