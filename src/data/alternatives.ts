@@ -102,6 +102,13 @@ const ALTERNATIVES: Alternative[] = [
     tip: 'Pieds un peu en avant de la barre, genoux dans l’axe des pieds.',
   },
   {
+    // Autre machine, autre poids à vide : sa progression est suivie à part.
+    id: 'hip-thrust-femmes',
+    name: 'Hip thrust · salle femmes',
+    replaces: ['hip-thrust'],
+    tip: 'Menton rentré, pousse dans les talons et serre fort les fesses 1 s en haut, sans creuser le bas du dos.',
+  },
+  {
     id: 'hip-thrust-smith',
     name: 'Hip thrust à la Smith machine',
     replaces: ['hip-thrust'],
@@ -110,7 +117,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     id: 'pont-fessier-machine',
     name: 'Pont fessier à la machine',
-    replaces: ['hip-thrust', 'step-down'],
+    replaces: ['step-down'],
     tip: 'Monte les hanches et marque une pause en haut.',
   },
   {

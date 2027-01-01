@@ -98,7 +98,7 @@ export const PROGRAM: SessionTemplate[] = [
     exercises: [
       {
         id: 'hip-thrust',
-        name: 'Hip thrust',
+        name: 'Hip thrust · salle mixte',
         sets: 4,
         repsMin: 8,
         repsMax: 10,

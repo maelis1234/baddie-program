@@ -63,6 +63,7 @@ export const EXERCISE_MUSCLES: Record<string, Targets> = {
   'extension-triceps': { primary: ['triceps'] },
   // Fessiers
   'hip-thrust': { primary: ['fessiers'], secondary: ['ischios'] },
+  'hip-thrust-femmes': { primary: ['fessiers'], secondary: ['ischios'] },
   'hip-thrust-smith': { primary: ['fessiers'], secondary: ['ischios'] },
   'pont-fessier-machine': { primary: ['fessiers'], secondary: ['ischios'] },
   'leg-press-pieds-hauts': { primary: ['fessiers', 'ischios'], secondary: ['quadriceps'] },

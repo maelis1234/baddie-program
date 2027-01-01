@@ -27,7 +27,9 @@ export const STARTING_WEIGHTS: Record<string, number> = {
   'kickback-triceps': 3,
   'extension-triceps': 4,
   // Fessiers
-  'hip-thrust': 20,
+  // Matrix Magnum Glute Trainer : 23 kg à vide.
+  'hip-thrust': 23,
+  'hip-thrust-femmes': 20,
   'hip-thrust-smith': 20,
   'pont-fessier-machine': 20,
   'leg-press-pieds-hauts': 30,

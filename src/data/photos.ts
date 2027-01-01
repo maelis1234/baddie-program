@@ -20,6 +20,7 @@ const EXERCISE_PHOTO: Record<string, string> = {
   'kickback-triceps': 'tricep_dumbbell_kickback',
   'extension-triceps': 'lying_dumbbell_tricep_extension',
   'hip-thrust': 'barbell_hip_thrust',
+  'hip-thrust-femmes': 'barbell_hip_thrust',
   'hip-thrust-smith': 'barbell_hip_thrust',
   'pont-fessier-machine': 'barbell_glute_bridge',
   'kickback-machine': 'glute_kickback',
