@@ -5,12 +5,14 @@ import { router } from './router'
 import { requestPersistentStorage } from './lib/storage'
 import { startPwa } from './lib/pwa'
 import { applyTheme } from './lib/theme'
+import { startCloud } from './lib/cloud'
 import { db } from './db/db'
 import './styles.css'
 
 applyTheme()
 void requestPersistentStorage()
 startPwa()
+startCloud()
 
 // Base de données illisible : écran de secours plutôt qu'un chargement sans fin.
 db.open().catch((error: unknown) => window.__baddieCrash?.(error))

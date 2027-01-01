@@ -39,8 +39,16 @@ src/
 
 ## Données
 
-Tout est stocké en local sur l'appareil. Pense à exporter une sauvegarde de temps en temps
-(Réglages → Mes données). Une synchronisation en ligne (Supabase) pourra être ajoutée plus tard.
+Tout est stocké en local sur l'appareil, et l'appli marche sans réseau.
+
+**Sauvegarde en ligne (facultative, Supabase)** : une copie complète part après chaque séance, et on
+peut revenir à une ancienne copie (Réglages → Sauvegarde en ligne).
+
+1. Exécuter `supabase/schema.sql` dans le SQL Editor de Supabase.
+2. Créer son compte dans Authentication → Users.
+3. Renseigner les variables de `.env.example` dans `.env.local` et dans Vercel, puis redéployer.
+
+Sans ces variables, l'appli reste 100 % locale. L'export JSON (Réglages → Mes données) reste utile.
 
 ## Déploiement
 
