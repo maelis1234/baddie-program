@@ -1,3 +1,4 @@
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { stepWeight } from '../lib/weights'
 
 export function Stepper({
@@ -24,8 +25,12 @@ export function Stepper({
   const list = values?.length ? values : undefined
   const down = list ? stepWeight(value, -1, list) : Math.max(min, value - step)
   const up = list ? stepWeight(value, 1, list) : value + step
+  const canGoDown = list ? down < value : value - step >= min
+  const canGoUp = !list || up > value
+  const downHold = useHold(canGoDown, () => onChange(down))
+  const upHold = useHold(canGoUp, () => onChange(up))
   const lg = size === 'lg'
-  const btn = `border-line bg-surface flex items-center justify-center rounded-button border-2 font-black active:bg-primary-light disabled:opacity-40 ${
+  const btn = `touch-manipulation select-none [-webkit-touch-callout:none] border-line bg-surface flex items-center justify-center rounded-button border-2 font-black active:bg-primary-light disabled:opacity-40 ${
     lg ? 'size-11 text-2xl' : 'size-7 text-base'
   }`
   return (
@@ -40,8 +45,8 @@ export function Stepper({
           type="button"
           className={btn}
           aria-label={`${label} : moins`}
-          disabled={list ? down >= value : value - step < min}
-          onClick={() => onChange(down)}
+          disabled={!canGoDown}
+          {...downHold}
         >
           −
         </button>
@@ -55,12 +60,49 @@ export function Stepper({
           type="button"
           className={btn}
           aria-label={`${label} : plus`}
-          disabled={!!list && up <= value}
-          onClick={() => onChange(up)}
+          disabled={!canGoUp}
+          {...upHold}
         >
           +
         </button>
       </div>
     </div>
   )
+}
+
+/** Un toucher avance d'un cran ; rester appuyé fait défiler. */
+function useHold(enabled: boolean, action: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const held = useRef(false)
+  const run = useEffectEvent(() => {
+    if (enabled) action()
+    return enabled
+  })
+  const stop = () => clearTimeout(timer.current)
+  useEffect(() => stop, [])
+  // Relit la dernière valeur à chaque cran : useEffectEvent ne s'appelle que depuis un effet.
+  const tick = useRef<() => void>(undefined)
+  useEffect(() => {
+    tick.current = () => {
+      held.current = true
+      // Arrivé au bout, on s'arrête (un bouton désactivé ne signale pas toujours qu'on le relâche).
+      if (!run()) return
+      timer.current = setTimeout(() => tick.current?.(), 90)
+    }
+  }, [])
+  return {
+    onPointerDown: () => {
+      stop()
+      held.current = false
+      timer.current = setTimeout(() => tick.current?.(), 450)
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onClick: () => {
+      // Le toucher qui termine un appui long ne compte pas en plus.
+      if (held.current) held.current = false
+      else action()
+    },
+  }
 }

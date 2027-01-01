@@ -447,7 +447,7 @@ function SetForm({
                 size="lg"
                 label={repsLabelFor(exercise)}
                 value={reps}
-                step={exercise.timed ? 5 : 1}
+                step={1}
                 min={1}
                 onChange={setReps}
               />

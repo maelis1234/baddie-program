@@ -36,13 +36,7 @@ export function SetEditor({
             onChange={setWeight}
           />
         )}
-        <Stepper
-          label={repsLabelFor(exercise)}
-          value={reps}
-          step={exercise.timed ? 5 : 1}
-          min={1}
-          onChange={setReps}
-        />
+        <Stepper label={repsLabelFor(exercise)} value={reps} step={1} min={1} onChange={setReps} />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <SecondaryButton className="py-1.5! text-xs!" onClick={onClose}>

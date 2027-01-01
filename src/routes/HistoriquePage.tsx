@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type SetLog } from '../db/db'
+import { db, type SetLog, type Workout } from '../db/db'
 import type { Exercise } from '../data/types'
+import { corrections } from '../data/alternatives'
 import { getSession } from '../data/program'
 import {
   buildHistory,
@@ -19,8 +20,9 @@ import { Card, primaryButton } from '../components/ui'
 import { CopyRecapButton } from '../components/CopyRecapButton'
 import { DumbbellLoader } from '../components/DumbbellLoader'
 import { SetEditor } from '../components/SetEditor'
+import { Sheet } from '../components/Sheet'
 import { SwipeRow } from '../components/SwipeRow'
-import { cancelWorkout } from '../db/workouts'
+import { cancelWorkout, changeExercise } from '../db/workouts'
 
 export function HistoriquePage() {
   const data = useLiveQuery(async () => {
@@ -219,7 +221,13 @@ function SeanceItem({
             ...setsByExercise(entry.workout, entry.sets),
             ...otherExercises(entry.workout, entry.sets),
           ].map(({ exercise, sets }) => (
-            <ExerciseSets key={exercise.id} exercise={exercise} sets={sets} />
+            <ExerciseSets
+              key={exercise.id}
+              workout={entry.workout}
+              exercise={exercise}
+              sets={sets}
+              doneIds={entry.sets.map((s) => s.exerciseId)}
+            />
           ))}
           <li>
             <CopyRecapButton workout={entry.workout} sets={entry.sets} />
@@ -231,14 +239,62 @@ function SeanceItem({
 }
 
 /** Les séries d'un exercice : toucher une série ouvre sa correction. */
-function ExerciseSets({ exercise, sets }: { exercise: Exercise; sets: SetLog[] }) {
+function ExerciseSets({
+  workout,
+  exercise,
+  sets,
+  doneIds,
+}: {
+  workout: Workout
+  exercise: Exercise
+  sets: SetLog[]
+  /** Exercices déjà faits dans la séance. */
+  doneIds: string[]
+}) {
+  const [changing, setChanging] = useState(false)
+  const { slotId, options } = corrections(workout, exercise.id, doneIds)
   const [editingId, setEditingId] = useState<number>()
   const setting = useLiveQuery(() => db.machineSettings.get(exercise.id), [exercise.id])
   const index = sets.findIndex((s) => s.id === editingId)
   const editing = sets[index]
   return (
     <li>
-      <strong className="block">{exercise.name}</strong>
+      <div className="flex items-baseline justify-between gap-3">
+        <strong>{exercise.name}</strong>
+        {slotId && options.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setChanging(true)}
+            aria-label={`Changer ${exercise.name}`}
+            className="shrink-0 font-bold underline underline-offset-2"
+          >
+            Changer 🔄
+          </button>
+        )}
+      </div>
+      {changing && slotId && (
+        <Sheet title="🔄 Quel exercice as-tu fait ?" onClose={() => setChanging(false)}>
+          <p className="text-sm">
+            Tes charges et tes répétitions sont gardées, seul l’exercice change.
+          </p>
+          <ul className="divide-line/20 mt-2 flex flex-col divide-y text-sm">
+            {options.map((o) => (
+              <li key={o.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChanging(false)
+                    void changeExercise(workout.id as number, exercise.id, o.id, slotId)
+                  }}
+                  className="flex w-full justify-between py-2.5 text-left font-bold"
+                >
+                  {o.name} <span aria-hidden>›</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {sets.map((s, i) => (
           <button
