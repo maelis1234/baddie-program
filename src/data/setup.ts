@@ -175,9 +175,9 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
     'Soulève les hanches pour faire une ligne droite de la tête aux genoux.',
   ],
   'step-down': [
-    'Debout sur un pied au bord d’un banc bas ou d’une marche (20 à 30 cm pour commencer), l’autre jambe dans le vide.',
-    'Un haltère dans la main du côté de la jambe dans le vide, l’autre main sur un support si besoin.',
-    'Buste légèrement penché vers l’avant, genou d’appui dans l’axe du pied.',
+    'Debout de côté sur un banc bas ou une marche (20 cm pour commencer), un pied entièrement posé près du bord, l’autre jambe dans le vide à côté.',
+    'Un haltère dans chaque main, bras le long du corps. Commence sans haltère si l’équilibre est difficile.',
+    'Poitrine haute, abdos serrés, genou d’appui dans l’axe du pied. Finis un côté avant de changer.',
   ],
   'elevations-laterales-assise': [
     'Assieds-toi au bout d’un banc, pieds à plat, dos droit.',

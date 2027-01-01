@@ -183,8 +183,18 @@ export async function saveWorkoutEffort(id: number, effort: number | undefined) 
 }
 
 /** Remplace la photo d'exemple par celle de sa machine. */
-export async function saveMachinePhoto(exerciseId: string, dataUrl: string) {
-  await db.photos.put({ exerciseId, dataUrl, updatedAt: Date.now() })
+export async function saveMachinePhoto(
+  exerciseId: string,
+  dataUrl: string,
+  position: 'start' | 'end' = 'start',
+) {
+  await db.transaction('rw', db.photos, async () => {
+    const saved = await db.photos.get(exerciseId)
+    // Sans photo de départ, la première ajoutée en tient lieu.
+    const photo =
+      position === 'end' && saved ? { ...saved, endDataUrl: dataUrl } : { ...saved, dataUrl }
+    await db.photos.put({ ...photo, exerciseId, updatedAt: Date.now() })
+  })
 }
 
 /** Revient à la photo d'exemple. */
