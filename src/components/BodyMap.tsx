@@ -130,7 +130,7 @@ function Figure({ parts, map, label }: { parts: Part[]; map: MuscleMap; label: s
           </g>
         ))}
       </svg>
-      <figcaption className="text-[11px] font-bold">{label}</figcaption>
+      <figcaption className="text-[0.6875rem] font-bold">{label}</figcaption>
     </figure>
   )
 }
@@ -148,7 +148,7 @@ export function BodyMap({ map, className = '' }: { map: MuscleMap; className?: s
 /** Légende des couleurs de la silhouette. */
 export function BodyMapLegend() {
   return (
-    <p className="mt-3 flex justify-center gap-4 text-[11px]">
+    <p className="mt-3 flex justify-center gap-4 text-[0.6875rem]">
       <span className="flex items-center gap-1.5">
         <span className="bg-primary size-3 rounded-full" /> Travaille fort
       </span>

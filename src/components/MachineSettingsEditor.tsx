@@ -107,7 +107,7 @@ export function MachineSettingsEditor({
                     type="button"
                     onClick={() => setAvailable(available.filter((v) => v !== w))}
                     aria-label={`Retirer ${formatWeights([w])} kg`}
-                    className="border-line bg-primary-light text-on-accent rounded-full border-2 px-2 py-0.5 text-[11px] font-bold"
+                    className="border-line bg-primary-light text-on-accent rounded-full border-2 px-2 py-0.5 text-[0.6875rem] font-bold"
                   >
                     {formatWeights([w])} ✕
                   </button>
@@ -115,7 +115,7 @@ export function MachineSettingsEditor({
               ))}
             </ul>
           )}
-          <p className="text-[11px]">
+          <p className="text-[0.6875rem]">
             {available.length > 0
               ? `${available.length} poids : le + et le − sauteront de l’un à l’autre.`
               : 'Ajoute-les un par un. Sans liste, le + et le − avancent de 1 kg.'}{' '}

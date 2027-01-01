@@ -35,7 +35,7 @@ export function FinPage() {
   const { workout, sets, previous } = data
   if (!workout?.endedAt) {
     return (
-      <div className="flex flex-col gap-4 px-5 pt-10">
+      <div className="flex flex-col gap-4 px-5 pt-10 lg:mx-auto lg:w-full lg:max-w-2xl">
         <p className="text-center">Pas de séance terminée à afficher 🎀</p>
         <Link to="/" className={primaryButton}>
           Retour à l’accueil 🏠
@@ -48,7 +48,7 @@ export function FinPage() {
   const nameOf = (id: string) => session.exercises.find((e) => e.id === id)?.name ?? id
   const records = findRecords(sets, previous)
   return (
-    <div className="flex flex-col gap-4 px-5 pt-8 pb-6">
+    <div className="flex flex-col gap-4 px-5 pt-8 pb-6 lg:mx-auto lg:w-full lg:max-w-2xl">
       <div className="flex flex-col items-center gap-2 text-center">
         <span aria-hidden className="animate-lift text-6xl">
           🎉
@@ -67,14 +67,14 @@ export function FinPage() {
         ].map(([value, label]) => (
           <Card key={label} className="flex flex-col items-center px-2 py-3">
             <span className="font-display text-xl font-black">{value}</span>
-            <span className="text-[11px] font-bold">{label}</span>
+            <span className="text-[0.6875rem] font-bold">{label}</span>
           </Card>
         ))}
       </div>
 
       {records.length > 0 && (
         <Card hero>
-          <p className="text-[13px] font-black">Nouveau record 🏆</p>
+          <p className="text-[0.8125rem] font-black">Nouveau record 🏆</p>
           <ul className="mt-2 flex flex-col gap-1.5 text-sm">
             {records.map((r) => (
               <li key={r.exerciseId}>

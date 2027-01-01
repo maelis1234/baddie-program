@@ -9,12 +9,12 @@ export function SessionMuscles({ session }: { session: SessionTemplate }) {
   const cardio = session.cardio.reduce((n, c) => n + c.minutes, 0)
   return (
     <Card>
-      <h2 className="text-[13px] font-black">Muscles travaillés 🎯</h2>
+      <h2 className="text-[0.8125rem] font-black">Muscles travaillés 🎯</h2>
       <div className="mt-3 flex items-start gap-4">
         <BodyMap map={map} className="w-[46%] shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div>
-            <p className="text-[11px] font-bold">Tu travailles</p>
+            <p className="text-[0.6875rem] font-bold">Tu travailles</p>
             <ul className="mt-1.5 flex flex-col gap-1.5">
               {main.map(({ muscle, intensity }) => (
                 <li key={muscle}>
@@ -29,7 +29,7 @@ export function SessionMuscles({ session }: { session: SessionTemplate }) {
             </ul>
           </div>
           <div>
-            <p className="text-[11px] font-bold">En plus</p>
+            <p className="text-[0.6875rem] font-bold">En plus</p>
             <p className="mt-1 text-xs leading-relaxed">
               {extra.map((l) => MUSCLE_LABEL[l.muscle]).join(', ')}
               {extra.length ? ' · ' : ''}

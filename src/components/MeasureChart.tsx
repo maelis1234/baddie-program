@@ -38,7 +38,7 @@ export function MeasureChart({
   const step = (W - PAD.left - PAD.right) / (points.length - 1)
 
   return (
-    <figure className="flex flex-col gap-1">
+    <figure className="flex flex-col gap-1 lg:mx-auto lg:w-full lg:max-w-md">
       <p className="text-xs font-bold" aria-live="polite">
         {formatShortDate(current.date)} : {formatNumber(current.value)} {unit}
       </p>

@@ -62,6 +62,16 @@
     color: var(--ink);
     -webkit-tap-highlight-color: transparent;
   }
+  /* Sur ordinateur, tout est un peu plus grand (tailles et espacements sont en rem). */
+  @media (width >= 64rem) {
+    html {
+      font-size: 17px;
+    }
+  }
+  button:not(:disabled),
+  label:has(input[type='file']) {
+    cursor: pointer;
+  }
   body {
     margin: 0;
     font-family: var(--font-sans);

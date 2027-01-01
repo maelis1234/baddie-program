@@ -39,73 +39,82 @@ export function SeancePage() {
   const session = last.light ? lightSession(base) : base
 
   return (
-    <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
-      <nav aria-label="Choisir une séance" className="grid grid-cols-4 gap-2">
-        {PROGRAM.map((s) => (
-          <Link
-            key={s.id}
-            to="/seance"
-            search={{ s: s.id }}
-            aria-current={s.id === session.id ? 'page' : undefined}
-            className={`border-line rounded-full border-2 py-1.5 text-center text-xs font-bold ${
-              s.id === session.id ? 'bg-primary text-on-accent font-black' : 'bg-surface'
-            }`}
-          >
-            S{s.id} {s.emoji}
-          </Link>
-        ))}
-      </nav>
-      <header>
-        <p className="text-xs font-bold">
-          Séance {session.id} {session.emoji}
-        </p>
-        <h1 className="text-xl">{session.title}</h1>
-      </header>
+    <div className="flex flex-col gap-4 px-5 pt-6 pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start lg:gap-x-8">
+      <div className="flex flex-col gap-4 lg:gap-5">
+        <nav aria-label="Choisir une séance" className="grid grid-cols-4 gap-2">
+          {PROGRAM.map((s) => (
+            <Link
+              key={s.id}
+              to="/seance"
+              search={{ s: s.id }}
+              aria-current={s.id === session.id ? 'page' : undefined}
+              className={`border-line rounded-full border-2 py-1.5 text-center text-xs font-bold ${
+                s.id === session.id ? 'bg-primary text-on-accent font-black' : 'bg-surface'
+              }`}
+            >
+              S{s.id} {s.emoji}
+            </Link>
+          ))}
+        </nav>
+        <header>
+          <p className="text-xs font-bold">
+            Séance {session.id} {session.emoji}
+          </p>
+          <h1 className="text-xl lg:text-3xl">{session.title}</h1>
+        </header>
 
-      {last.light && <LightWeekNote />}
+        {last.light && <LightWeekNote />}
 
-      <PrimaryButton onClick={() => startWorkout(session.id)}>Commencer la séance 💪</PrimaryButton>
+        <PrimaryButton onClick={() => startWorkout(session.id)}>
+          Commencer la séance 💪
+        </PrimaryButton>
 
-      {session.exercises.length > 0 && <SessionMuscles session={session} />}
+        {session.exercises.length > 0 && <SessionMuscles session={session} />}
+      </div>
 
-      {session.exercises.length > 0 && (
-        <Card hero>
-          {session.exercises.some((e) => e.superset) && (
-            <p className="mb-1 text-[11px]">
-              🔗 = superset : les deux exercices s’enchaînent sans pause.
-            </p>
-          )}
-          <ol className="divide-line flex flex-col divide-y-2">
-            {session.exercises.map((ex) => (
-              <li key={ex.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
-                <span className="font-bold">
-                  {ex.superset && (
-                    <span aria-label="En superset" className="mr-1">
-                      🔗
-                    </span>
-                  )}
-                  {ex.name}
-                </span>
-                <span className="shrink-0 text-xs">
-                  {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
-                  {ex.timed ? ' s' : ''}
-                  {ex.perSide ? ' /côté' : ''} ·{' '}
-                  {ex.superset === 'a' ? 'sans pause' : `récup ${ex.restSec} s`}
-                </span>
-              </li>
-            ))}
-          </ol>
+      <div className="flex flex-col gap-4 lg:gap-6">
+        {session.exercises.length > 0 && (
+          <Card hero className="lg:p-6!">
+            {session.exercises.some((e) => e.superset) && (
+              <p className="mb-1 text-[0.6875rem]">
+                🔗 = superset : les deux exercices s’enchaînent sans pause.
+              </p>
+            )}
+            <ol className="divide-line flex flex-col divide-y-2">
+              {session.exercises.map((ex) => (
+                <li
+                  key={ex.id}
+                  className="flex items-baseline justify-between gap-3 py-2.5 text-sm"
+                >
+                  <span className="font-bold">
+                    {ex.superset && (
+                      <span aria-label="En superset" className="mr-1">
+                        🔗
+                      </span>
+                    )}
+                    {ex.name}
+                  </span>
+                  <span className="shrink-0 text-xs">
+                    {ex.sets} × {reps(ex.repsMin, ex.repsMax)}
+                    {ex.timed ? ' s' : ''}
+                    {ex.perSide ? ' /côté' : ''} ·{' '}
+                    {ex.superset === 'a' ? 'sans pause' : `récup ${ex.restSec} s`}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        )}
+
+        <Card>
+          <p className="text-[0.8125rem] font-black">Cardio 🔥</p>
+          <p className="mt-1 text-xs">
+            {session.cardio
+              .map((c) => `${c.minutes} min de ${c.label.toLowerCase()}`)
+              .join(', puis ')}
+          </p>
         </Card>
-      )}
-
-      <Card>
-        <p className="text-[13px] font-black">Cardio 🔥</p>
-        <p className="mt-1 text-xs">
-          {session.cardio
-            .map((c) => `${c.minutes} min de ${c.label.toLowerCase()}`)
-            .join(', puis ')}
-        </p>
-      </Card>
+      </div>
     </div>
   )
 }

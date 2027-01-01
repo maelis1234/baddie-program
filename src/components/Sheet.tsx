@@ -16,7 +16,7 @@ export function Sheet({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
+    <div className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center">
       <button
         type="button"
         aria-label="Fermer"
@@ -27,9 +27,9 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="border-line bg-surface rounded-t-card relative mx-auto max-h-[80vh] w-full max-w-md overflow-y-auto border-t-2 px-5 pt-3 pb-8"
+        className="border-line bg-surface rounded-t-card lg:rounded-card lg:shadow-brutal relative mx-auto max-h-[80vh] w-full max-w-md overflow-y-auto border-t-2 px-5 pt-3 pb-8 lg:max-w-lg lg:border-[3px] lg:px-6 lg:py-6"
       >
-        <div aria-hidden className="bg-line/25 mx-auto mb-3 h-1 w-10 rounded-full" />
+        <div aria-hidden className="bg-line/25 mx-auto mb-3 h-1 w-10 rounded-full lg:hidden" />
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-base">{title}</h2>
           <button

@@ -74,7 +74,7 @@ export function RestStep({
       </Card>
 
       <Card>
-        <p className="text-[11px] font-bold tracking-widest uppercase">Ensuite</p>
+        <p className="text-[0.6875rem] font-bold tracking-widest uppercase">Ensuite</p>
         <div className="mt-2 flex items-center gap-3">
           <ExercisePhoto exerciseId={next.id} name={next.name} />
           <div className="min-w-0">
@@ -89,7 +89,7 @@ export function RestStep({
           <button
             type="button"
             onClick={() => setPanel('guide')}
-            className="border-line/40 bg-surface rounded-full border px-2.5 py-1 text-[11px] font-bold"
+            className="border-line/40 bg-surface rounded-full border px-2.5 py-1 text-[0.6875rem] font-bold"
           >
             📍 Comment se placer
           </button>
@@ -97,7 +97,7 @@ export function RestStep({
             <button
               type="button"
               onClick={() => setPanel('changer')}
-              className="border-line/40 bg-surface rounded-full border px-2.5 py-1 text-[11px] font-bold"
+              className="border-line/40 bg-surface rounded-full border px-2.5 py-1 text-[0.6875rem] font-bold"
             >
               🔀 Machine prise ? Changer d’exercice
             </button>

@@ -38,12 +38,15 @@ export function NouvelleMesurePage() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 px-5 pt-6 pb-6">
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4 px-5 pt-6 pb-6 lg:mx-auto lg:w-full lg:max-w-2xl lg:gap-5"
+    >
       <header className="border-line border-b-4 pb-3">
         <Link to="/mesures" className="text-xs font-bold underline">
           ← Mes mesures
         </Link>
-        <h1 className="mt-1 text-xl">Nouvelle mesure 📏</h1>
+        <h1 className="mt-1 text-xl lg:text-3xl">Nouvelle mesure 📏</h1>
       </header>
 
       <label className="flex flex-col gap-1 text-xs font-bold">

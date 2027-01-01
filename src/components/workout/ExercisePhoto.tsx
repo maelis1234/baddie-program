@@ -68,11 +68,11 @@ function PhotoPanel({
               alt={frame === 0 ? 'Position de départ' : 'Position d’arrivée'}
               className="rounded-card aspect-[4/3] w-full object-cover"
             />
-            <span className="bg-surface/90 absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-bold">
+            <span className="bg-surface/90 absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[0.6875rem] font-bold">
               {frame === 0 ? 'Départ' : 'Arrivée'}
             </span>
           </div>
-          <figcaption className="mt-1 text-[11px] opacity-70">
+          <figcaption className="mt-1 text-[0.6875rem] opacity-70">
             {photoCredit(exerciseId)}. La machine de ta salle peut être un peu différente.
           </figcaption>
         </figure>
@@ -127,7 +127,7 @@ function PhotoPanel({
           Supprimer ma photo
         </button>
       )}
-      <p className="text-center text-[11px] opacity-70">Ta photo reste sur ton téléphone.</p>
+      <p className="text-center text-[0.6875rem] opacity-70">Ta photo reste sur ton téléphone.</p>
     </div>
   )
 }

@@ -10,7 +10,7 @@ export function Sparkline({
 }) {
   if (values.length < 2) {
     return (
-      <span className="text-[10px] font-bold opacity-70" style={{ width }}>
+      <span className="text-[0.625rem] font-bold opacity-70" style={{ width }}>
         1re séance
       </span>
     )

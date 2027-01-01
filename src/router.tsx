@@ -1,5 +1,6 @@
 import { Outlet, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { BottomNav } from './components/BottomNav'
+import { SideNav } from './components/SideNav'
 import { HomePage } from './routes/HomePage'
 import { SeancePage } from './routes/SeancePage'
 import { ReglagesPage } from './routes/ReglagesPage'
@@ -12,11 +13,14 @@ import type { SessionId } from './data/types'
 
 const rootRoute = createRootRoute({
   component: () => (
-    <div className="bg-bg text-ink mx-auto flex min-h-dvh max-w-md flex-col">
-      <main className="flex flex-1 flex-col">
-        <Outlet />
-      </main>
-      <BottomNav />
+    <div className="bg-bg text-ink lg:flex lg:min-h-dvh">
+      <SideNav />
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1">
+        <main className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl lg:px-5 lg:py-4">
+          <Outlet />
+        </main>
+        <BottomNav />
+      </div>
     </div>
   ),
 })
