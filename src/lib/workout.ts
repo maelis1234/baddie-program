@@ -147,6 +147,12 @@ export function repsLabel(exercise: Exercise): string {
   return `${exercise.sets} × ${r}${exercise.timed ? ' s' : ''}${exercise.perSide ? ' par côté' : ''}`
 }
 
+/** « Répétitions / côté », « Secondes »… pour régler une série. */
+export function repsLabelFor(exercise: Exercise) {
+  const unit = exercise.timed ? 'Secondes' : 'Répétitions'
+  return exercise.perSide ? `${unit} / côté` : unit
+}
+
 /** Résultat d'une série : « 40 kg × 10 », « 12 » (poids du corps) ou « 35 s » (gainage). */
 export function formatSetResult(
   exercise: Exercise,

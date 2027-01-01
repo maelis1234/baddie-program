@@ -8,29 +8,26 @@ import { setupOf } from '../../data/setup'
 import { machineAdjustOf } from '../../data/coaching'
 import { needsWarmup, warmupKey, warmupSets } from '../../lib/warmup'
 import { BodyMap, BodyMapLegend } from '../BodyMap'
-import { logSet, removeSet, swapExercise, updateSet, updateWorkout } from '../../db/workouts'
+import { logSet, swapExercise, updateWorkout } from '../../db/workouts'
 import {
   formatKg,
   formatSetResult,
   isExerciseDone,
   repsLabel,
+  repsLabelFor,
   shouldIncrease,
   suggestSet,
   WEIGHT_STEP_KG,
 } from '../../lib/workout'
+import { SetEditor } from '../SetEditor'
 import { Stepper } from '../Stepper'
 import { MachineSettingsEditor } from '../MachineSettingsEditor'
 import { HoldTimer } from '../HoldTimer'
-import { Card, PrimaryButton, SecondaryButton } from '../ui'
+import { Card, PrimaryButton } from '../ui'
 import { Sheet } from '../Sheet'
 import { unlockSound } from '../../lib/sound'
 import { ExercisePhoto } from './ExercisePhoto'
 import { ExerciseGuide } from './ExerciseGuide'
-
-function repsLabelFor(exercise: Exercise) {
-  const unit = exercise.timed ? 'Secondes' : 'Répétitions'
-  return exercise.perSide ? `${unit} / côté` : unit
-}
 
 function shortName(name: string) {
   return name
@@ -544,71 +541,6 @@ function WarmupSets({
       <p className="text-[11px] opacity-80">
         Léger, pour préparer tes muscles. Pas compté dans tes progrès.
       </p>
-    </div>
-  )
-}
-
-/** Corriger ou supprimer une série déjà validée. */
-function SetEditor({
-  exercise,
-  set,
-  index,
-  values,
-  onClose,
-}: {
-  exercise: Exercise
-  set: SetLog
-  index: number
-  values?: number[]
-  onClose: () => void
-}) {
-  const [weightKg, setWeight] = useState(set.weightKg)
-  const [reps, setReps] = useState(set.reps)
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-black">Corriger la série {index + 1} ✏️</p>
-      <div className={`grid ${exercise.bodyweight ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
-        {!exercise.bodyweight && (
-          <Stepper
-            label="Charge (kg)"
-            value={weightKg}
-            step={WEIGHT_STEP_KG}
-            values={values}
-            onChange={setWeight}
-          />
-        )}
-        <Stepper
-          label={repsLabelFor(exercise)}
-          value={reps}
-          step={exercise.timed ? 5 : 1}
-          min={1}
-          onChange={setReps}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <SecondaryButton className="py-1.5! text-xs!" onClick={onClose}>
-          Annuler
-        </SecondaryButton>
-        <PrimaryButton
-          className="py-1.5! text-xs!"
-          onClick={async () => {
-            await updateSet(set.id as number, { weightKg, reps })
-            onClose()
-          }}
-        >
-          Enregistrer
-        </PrimaryButton>
-      </div>
-      <button
-        type="button"
-        onClick={async () => {
-          await removeSet(set)
-          onClose()
-        }}
-        className="self-start text-xs font-bold underline underline-offset-2"
-      >
-        Supprimer cette série 🗑️
-      </button>
     </div>
   )
 }
