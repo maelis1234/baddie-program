@@ -176,7 +176,7 @@ export const EXERCISE_SETUP: Record<string, string[]> = {
   ],
   'step-down': [
     'Debout de côté sur un banc bas ou une marche (20 cm pour commencer), un pied entièrement posé près du bord, l’autre jambe dans le vide à côté.',
-    'Un haltère dans chaque main, bras le long du corps. Commence sans haltère si l’équilibre est difficile.',
+    'Un haltère dans la main du côté de la jambe libre. L’autre main, côté banc, tient un support stable, juste pour l’équilibre.',
     'Poitrine haute, abdos serrés, genou d’appui dans l’axe du pied. Finis un côté avant de changer.',
   ],
   'elevations-laterales-assise': [
