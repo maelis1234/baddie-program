@@ -37,8 +37,8 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   ],
   // Bras
   'curl-biceps': ['Pas de machine : prends deux haltères légers au râtelier.'],
-  'kickback-triceps': ['Banc plat, et deux haltères légers.'],
-  'extension-triceps': ['Banc plat, et deux haltères légers.'],
+  'kickback-triceps': ['Banc plat, et un haltère léger.'],
+  'extension-triceps': ['Banc plat, et un haltère léger.'],
   // Fessiers
   'hip-thrust': [
     'Appui : règle-le pour qu’il tombe sur le pli des hanches.',
