@@ -66,8 +66,10 @@ export interface Measurement {
 /** Photo prise par l'utilisatrice pour reconnaître sa machine. */
 export interface MachinePhoto {
   exerciseId: string
-  /** Image réduite, en data URL JPEG. */
+  /** Image réduite, en data URL JPEG : position de départ. */
   dataUrl: string
+  /** Position d'arrivée, si elle a été ajoutée. */
+  endDataUrl?: string
   updatedAt: number
 }
 

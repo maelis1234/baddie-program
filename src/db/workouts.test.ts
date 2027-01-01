@@ -6,6 +6,7 @@ import {
   getActiveWorkout,
   logSet,
   removeSet,
+  saveMachinePhoto,
   saveMachineSetting,
   saveWorkoutEffort,
   swapExercise,
@@ -176,5 +177,14 @@ describe('séance cardio seule', () => {
   it('démarre directement sur le cardio, sans échauffement ni exercice', async () => {
     const id = await startWorkout(4)
     expect(await db.workouts.get(id)).toMatchObject({ phase: 'cardio' })
+  })
+})
+
+describe('photos de la machine', () => {
+  it('garde une photo de départ et une d’arrivée, remplaçables séparément', async () => {
+    await saveMachinePhoto('hip-thrust', 'a', 'end')
+    await saveMachinePhoto('hip-thrust', 'b', 'end')
+    await saveMachinePhoto('hip-thrust', 'c')
+    expect(await db.photos.get('hip-thrust')).toMatchObject({ dataUrl: 'c', endDataUrl: 'b' })
   })
 })
