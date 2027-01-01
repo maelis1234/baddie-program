@@ -70,14 +70,14 @@ const GAINAGE_LATERAL: Exercise = {
   id: 'gainage-lateral',
   name: 'Gainage latéral',
   sets: 1,
-  repsMin: 60,
-  repsMax: 60,
+  repsMin: 45,
+  repsMax: 45,
   restSec: 45,
   perSide: true,
   bodyweight: true,
   timed: true,
   superset: 'b',
-  tip: 'Enchaîne direct après la planche : 1 min sur le côté gauche, puis tourne-toi sur le côté droit au signal. Coude sous l’épaule, hanches hautes. Pose le genou du bas si c’est trop dur.',
+  tip: 'Enchaîne direct après la planche : 45 s sur le côté gauche, puis tourne-toi sur le côté droit au signal. Coude sous l’épaule, hanches hautes. Pose le genou du bas si c’est trop dur.',
 }
 
 const CARDIO_JAMBES: CardioBlock[] = [{ machine: 'tapis', minutes: 20, label: 'Tapis incliné' }]

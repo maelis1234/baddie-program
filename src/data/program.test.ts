@@ -44,11 +44,11 @@ describe('programme', () => {
     expect(getSession(4).exercises).toEqual([])
   })
 
-  it('finit chaque séance de muscu par 1 min de planche et 1 min de gainage de chaque côté', () => {
+  it('finit chaque séance de muscu par 1 min de planche et 45 s de gainage de chaque côté', () => {
     for (const session of PROGRAM.filter((s) => s.id !== 4)) {
       const [planche, lateral] = session.exercises.slice(-2)
       expect(planche).toMatchObject({ id: 'planche', sets: 1, repsMin: 60 })
-      expect(lateral).toMatchObject({ id: 'gainage-lateral', sets: 1, repsMin: 60, perSide: true })
+      expect(lateral).toMatchObject({ id: 'gainage-lateral', sets: 1, repsMin: 45, perSide: true })
     }
   })
 
