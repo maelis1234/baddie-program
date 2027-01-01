@@ -11,7 +11,14 @@ const fake = vi.hoisted(() => {
       return { error: null }
     },
     select: () => ({
-      order: async () => ({ data: [...rows].reverse(), error: null }),
+      order: async () => ({
+        data: [...rows].reverse().map(({ id, created_at, data }) => ({
+          id,
+          created_at,
+          ...(data as { meta?: object }).meta,
+        })),
+        error: null,
+      }),
       eq: (_: string, id: number) => ({
         single: async () => ({ data: rows.find((r) => r.id === id), error: null }),
       }),
@@ -31,7 +38,14 @@ vi.mock('./supabase', () => ({ supabase: fake.client }))
 
 import { db } from '../db/db'
 import { cancelWorkout, finishWorkout, startWorkout } from '../db/workouts'
-import { copiesToDelete, restoreCopy, saveToCloud, startCloud } from './cloud'
+import {
+  copiesToDelete,
+  deviceName,
+  keepThisDevice,
+  restoreCopy,
+  saveToCloud,
+  startCloud,
+} from './cloud'
 
 startCloud()
 fake.login()
@@ -67,6 +81,49 @@ describe('sauvegarde en ligne', () => {
     await restoreCopy(1)
     expect((await db.workouts.toArray()).map((w) => w.id)).toEqual([id])
     expect((fake.rows[1]!.data as Backup).tables.workouts).toMatchObject([{ id: other }])
+  })
+})
+
+describe('première connexion sur un nouvel appareil', () => {
+  /** Une copie du téléphone en ligne, puis un ordinateur avec ses propres données. */
+  async function newDevice() {
+    const phone = await startWorkout(1)
+    await finishWorkout(phone, 20)
+    await vi.waitFor(() => expect(fake.rows).toHaveLength(1))
+    await vi.waitFor(() => expect(localStorage.length).toBe(1))
+    localStorage.clear()
+    await db.workouts.clear()
+    return { phone, local: await startWorkout(2) }
+  }
+
+  it('n’envoie rien tant qu’elle n’a pas choisi', async () => {
+    await newDevice()
+    await saveToCloud()
+    expect(fake.rows).toHaveLength(1)
+  })
+
+  it('récupère les données du compte, et reconnaît la copie de sécurité', async () => {
+    const { phone } = await newDevice()
+    await restoreCopy(1)
+    expect((await db.workouts.toArray()).map((w) => w.id)).toEqual([phone])
+    expect(fake.rows[1]!.data).toMatchObject({ meta: { safety: true, workouts: 0 } })
+    await saveToCloud()
+    expect(fake.rows).toHaveLength(2)
+  })
+
+  it('garde les données de l’appareil, qui peut ensuite sauvegarder normalement', async () => {
+    const { local } = await newDevice()
+    await keepThisDevice()
+    expect((fake.rows[1]!.data as Backup).tables.workouts).toMatchObject([{ id: local }])
+    await db.kore.add({ date: 1 })
+    await saveToCloud()
+    expect(fake.rows).toHaveLength(3)
+  })
+
+  it('reconnaît l’appareil', () => {
+    expect(deviceName('Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X)')).toBe('iPhone')
+    expect(deviceName('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('Mac')
+    expect(deviceName('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('iPad')
   })
 })
 

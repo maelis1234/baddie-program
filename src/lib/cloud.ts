@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { liveQuery } from 'dexie'
-import { db } from '../db/db'
+import { db, type Workout } from '../db/db'
 import { exportData, importData, type Backup } from '../db/backup'
 import { supabase } from './supabase'
 
@@ -18,6 +18,19 @@ const KEEP_DAYS = 60
 export interface CloudCopy {
   id: number
   created_at: string
+  /** Appareil qui a envoyé la copie (absent sur les toutes premières copies). */
+  device?: string | null
+  /** Nombre de séances terminées dans la copie. */
+  workouts?: number | null
+  /** Copie de sécurité, faite juste avant une restauration. */
+  safety?: boolean | null
+}
+
+/** Premier passage sur cet appareil alors que le compte contient déjà des données. */
+export interface DeviceChoice {
+  copy: CloudCopy
+  /** Nombre de séances terminées sur cet appareil. */
+  localWorkouts: number
 }
 
 export interface CloudState {
@@ -29,6 +42,8 @@ export interface CloudState {
   lastSavedAt?: number
   saving: boolean
   error?: string
+  /** Tant qu'elle n'a pas choisi, rien n'est envoyé depuis cet appareil. */
+  choice?: DeviceChoice
 }
 
 let state: CloudState = { available: !!supabase, ready: !supabase, saving: false }
@@ -95,6 +110,21 @@ function writeSignature(value: string | null) {
   }
 }
 
+/** « iPhone », « Mac »… pour reconnaître d'où vient une copie. */
+export function deviceName(userAgent: string, touchPoints = 0): string {
+  if (/iPhone/.test(userAgent)) return 'iPhone'
+  // Un iPad récent se présente comme un Mac, mais avec un écran tactile.
+  if (/iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) return 'iPad'
+  if (/Android/.test(userAgent)) return 'Android'
+  if (/Macintosh/.test(userAgent)) return 'Mac'
+  if (/Windows/.test(userAgent)) return 'PC Windows'
+  return 'Ordinateur'
+}
+
+function countFinished(backup: Backup): number {
+  return (backup.tables.workouts as Workout[]).filter((w) => !!w.endedAt).length
+}
+
 /** Copies à supprimer : on garde les 10 dernières, puis la dernière de chaque jour pendant 60 jours. */
 export function copiesToDelete(copies: CloudCopy[], now = Date.now()): number[] {
   const sorted = [...copies].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
@@ -115,14 +145,23 @@ export function copiesToDelete(copies: CloudCopy[], now = Date.now()): number[] 
 export async function listCopies(): Promise<CloudCopy[]> {
   const { data, error } = await client()
     .from(TABLE)
-    .select('id, created_at')
+    .select(
+      'id, created_at, device:data->meta->device, workouts:data->meta->workouts, safety:data->meta->safety',
+    )
     .order('created_at', { ascending: false })
   if (error) throw new Error(toMessage(error), { cause: error })
   return data as CloudCopy[]
 }
 
-async function upload(backup: Backup) {
-  const { error } = await client().from(TABLE).insert({ data: backup })
+async function upload(backup: Backup, safety = false) {
+  const meta = {
+    device: deviceName(navigator.userAgent, navigator.maxTouchPoints),
+    workouts: countFinished(backup),
+    safety,
+  }
+  const { error } = await client()
+    .from(TABLE)
+    .insert({ data: { ...backup, meta } })
   if (error) throw new Error(toMessage(error), { cause: error })
   writeSignature(signatureOf(backup))
   setState({ lastSavedAt: Date.now(), error: undefined })
@@ -133,6 +172,26 @@ async function upload(backup: Backup) {
   } catch {
     // on réessaiera à la prochaine copie
   }
+}
+
+/**
+ * Peut-on envoyer les données de cet appareil ? Oui s'il a déjà été relié au compte, ou si le
+ * compte est vide. Sinon on demande d'abord quelles données garder.
+ */
+async function isDeviceLinked(): Promise<boolean> {
+  if (readSignature() !== null) return true
+  const copies = await listCopies()
+  const copy = copies.find((c) => !c.safety) ?? copies[0]
+  if (!copy) return true
+  const localWorkouts = countFinished(await exportData(db))
+  setState({ choice: { copy, localWorkouts }, error: undefined })
+  return false
+}
+
+/** Garde les données de cet appareil : elles deviennent la dernière copie du compte. */
+export async function keepThisDevice(): Promise<void> {
+  await saveToCloud({ force: true })
+  if (!state.error) setState({ choice: undefined })
 }
 
 let running: Promise<void> | undefined
@@ -146,8 +205,9 @@ export async function saveToCloud({ force = false } = {}): Promise<void> {
     if (!force) return
   }
   running = (async () => {
-    setState({ saving: true })
+    setState({ saving: true, error: undefined })
     try {
+      if (!force && !(await isDeviceLinked())) return
       const backup = await exportData(db)
       // Jamais de copie automatique d'une appli vide : elle ne sert à rien.
       const empty = backup.tables.workouts.length === 0
@@ -176,12 +236,13 @@ function autoSave(now = Date.now()) {
 export async function restoreCopy(id: number): Promise<void> {
   const current = await exportData(db)
   if (current.tables.workouts.length > 0 && signatureOf(current) !== readSignature()) {
-    await upload(current)
+    await upload(current, true)
   }
   const { data, error } = await client().from(TABLE).select('data').eq('id', id).single()
   if (error) throw new Error(toMessage(error), { cause: error })
   await importData(db, (data as { data: unknown }).data)
   writeSignature(signatureOf(await exportData(db)))
+  setState({ choice: undefined })
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
@@ -203,7 +264,7 @@ export function startCloud() {
     setState({
       ready: true,
       email,
-      ...(changed ? { lastSavedAt: undefined, error: undefined } : {}),
+      ...(changed ? { lastSavedAt: undefined, error: undefined, choice: undefined } : {}),
     })
     if (!email || !changed) return
     // Supabase demande de ne pas l'appeler directement dans ce callback.
