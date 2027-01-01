@@ -37,7 +37,7 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   ],
   // Bras
   'curl-biceps': ['Pas de machine : prends deux haltères légers au râtelier.'],
-  'kickback-triceps': ['Banc plat, et un haltère léger.'],
+  'kickback-triceps': ['Banc plat, et deux haltères légers.'],
   'extension-triceps': ['Banc plat, et deux haltères légers.'],
   // Fessiers
   'hip-thrust': [
@@ -101,7 +101,7 @@ export const MACHINE_ADJUST: Record<string, string[]> = {
   'gainage-lateral': ['Un tapis de sol.'],
   'gainage-lateral-genou': ['Un tapis de sol.'],
   'step-down': [
-    'Un banc bas ou une marche stable, collé contre un mur ou une machine, et un haltère léger.',
+    'Un banc bas ou une marche stable, collé contre un mur ou une machine, et deux haltères légers.',
   ],
   'elevations-laterales-assise': ['Un banc plat et deux haltères légers.'],
   'curl-marteau': ['Pas de machine : deux haltères légers au râtelier.'],

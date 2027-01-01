@@ -244,13 +244,13 @@ export const PROGRAM: SessionTemplate[] = [
       },
       {
         id: 'step-down',
-        name: 'Step-down sur banc avec haltère',
+        name: 'Step-down latéral haltères',
         sets: 2,
         repsMin: 10,
         repsMax: 12,
         restSec: 60,
         perSide: true,
-        tip: 'Descends lentement en 2–3 s en pliant la jambe d’appui, hanches vers l’arrière, jusqu’à effleurer le sol avec le talon libre, puis remonte en poussant dans le talon. Genou dans l’axe du pied, sans douleur : sinon, prends une marche plus basse.',
+        tip: 'Recule un peu les hanches et descends la jambe libre sur le côté en 2–3 s, jusqu’à effleurer le sol. Remonte en poussant dans le talon posé sur le banc, sans élan. Le genou ne rentre pas vers l’intérieur. Si ça fait mal, prends une marche plus basse.',
       },
       {
         id: 'rowing-penche',
