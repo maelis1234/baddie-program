@@ -83,9 +83,7 @@ const GAINAGE_LATERAL: Exercise = {
 const CARDIO_JAMBES: CardioBlock[] = [{ machine: 'tapis', minutes: 20, label: 'Tapis incliné' }]
 
 /** Séance cardio dédiée : marche inclinée longue, à une allure où tu peux encore parler. */
-const CARDIO_DEDIE: CardioBlock[] = [
-  { machine: 'tapis', minutes: 40, label: 'Marche inclinée (ou stepper)' },
-]
+const CARDIO_DEDIE: CardioBlock[] = [{ machine: 'tapis', minutes: 40, label: 'Marche inclinée' }]
 
 export const PROGRAM: SessionTemplate[] = [
   {

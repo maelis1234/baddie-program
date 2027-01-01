@@ -1,5 +1,6 @@
 import type { SetLog, Workout } from '../db/db'
 import { workoutSession } from '../data/alternatives'
+import { describeCardio } from './cardio'
 import { effortLabel } from './effort'
 import { formatDay, otherExercises, setsByExercise, summarizeSets } from './history'
 import { formatDuration, repsLabel } from './workout'
@@ -22,6 +23,7 @@ export function workoutRecap(workout: Workout, sets: SetLog[]): string {
     ...otherExercises(workout, sets).map(
       ({ exercise, sets: done }) => `- ${exercise.name} : ${summarizeSets(exercise, done)}`,
     ),
+    ...describeCardio(workout).map((line) => `- Cardio : ${line}`),
   ]
   return [
     `Baddie Program · Séance ${session.id} ${session.emoji} ${session.title}`,

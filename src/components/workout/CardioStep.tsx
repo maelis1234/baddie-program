@@ -1,52 +1,49 @@
 import { useNavigate } from '@tanstack/react-router'
-import type { Workout } from '../../db/db'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, type CardioPart, type Workout } from '../../db/db'
 import { getSession } from '../../data/program'
-import { cardioElapsed, finishWorkout, toggleCardio, undoLastSet } from '../../db/workouts'
+import {
+  cardioElapsed,
+  finishWorkout,
+  toggleCardio,
+  undoLastSet,
+  updateWorkout,
+} from '../../db/workouts'
+import { CARDIO_MACHINES, firstCardioPart, lastCardioValues, switchMachine } from '../../lib/cardio'
 import { useFrameNow, vibrate } from '../../lib/hooks'
 import { formatClock } from '../../lib/workout'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { CardioSettings } from '../CardioSettings'
+import { DumbbellLoader } from '../DumbbellLoader'
 import { Card, PrimaryButton, ProgressBar, SecondaryButton, Tip } from '../ui'
 
 /** Après ce temps, le cardio peut s'arrêter sans culpabilité. */
 export const CARDIO_MIN_MINUTES = 15
 
-const TIPS = {
-  stepper: 'Tiens-toi droite, mains posées sur les poignées sans t’appuyer dessus.',
-  tapis: 'Inclinaison entre 8 et 12 %, vitesse 4,5 à 5,5 km/h. Ne te tiens pas aux barres.',
-}
-
 export function CardioStep({ workout }: { workout: Workout }) {
   const session = getSession(workout.sessionId)
   const navigate = useNavigate()
+  const workouts = useLiveQuery(() => db.workouts.toArray())
   const now = useFrameNow(!!workout.cardioResumedAt)
-  const elapsedSec = cardioElapsed(workout, now) / 1000
+  const elapsedMs = cardioElapsed(workout, now)
+  const elapsedSec = elapsedMs / 1000
   const totalMin = session.cardio.reduce((n, b) => n + b.minutes, 0)
   const running = !!workout.cardioResumedAt
-
-  // Bloc en cours : on enlève la durée des blocs déjà terminés.
-  let before = 0
-  let blockIndex = session.cardio.length - 1
-  for (let i = 0; i < session.cardio.length; i++) {
-    const end = before + (session.cardio[i]?.minutes ?? 0) * 60
-    if (elapsedSec < end) {
-      blockIndex = i
-      break
-    }
-    if (i < session.cardio.length - 1) before = end
-  }
-  const block = session.cardio[blockIndex]!
-  const remaining = block.minutes * 60 - (elapsedSec - before)
   const allDone = elapsedSec >= totalMin * 60
   const enough = elapsedSec >= CARDIO_MIN_MINUTES * 60
 
-  // Petite vibration à chaque changement de machine et à la fin.
-  const lastBlock = useRef(blockIndex)
+  // Petite vibration à la fin.
   useEffect(() => {
-    if (blockIndex !== lastBlock.current || allDone) vibrate([250, 120, 250])
-    lastBlock.current = blockIndex
-  }, [blockIndex, allDone])
+    if (allDone) vibrate([250, 120, 250])
+  }, [allDone])
+
+  if (!workouts) return <DumbbellLoader />
+  const parts = workout.cardio?.length ? workout.cardio : [firstCardioPart(workout, workouts)]
+  const part = parts.at(-1)!
+  const save = (cardio: CardioPart[]) => updateWorkout(workout.id as number, { cardio })
 
   const finish = async () => {
+    await save(parts)
     await finishWorkout(workout.id as number, Math.round(elapsedSec / 60))
     await navigate({ to: '/fin', search: { w: workout.id as number } })
   }
@@ -60,38 +57,32 @@ export function CardioStep({ workout }: { workout: Workout }) {
         <h1 className="text-xl">Cardio 🔥</h1>
       </header>
 
-      <div className="flex flex-col gap-2">
-        {session.cardio.map((b, i) => (
-          <div
-            key={i}
-            className={`border-line rounded-card flex items-center justify-between border-2 px-3 py-2 text-sm ${
-              i === blockIndex && !allDone
-                ? 'bg-primary text-on-accent font-black'
-                : i < blockIndex || allDone
-                  ? 'bg-lilac text-on-accent'
-                  : 'bg-surface'
-            }`}
-          >
-            <span>
-              {i < blockIndex || allDone ? '✓ ' : ''}
-              {b.machine === 'stepper' ? `${b.label} 🪜` : `${b.label} 🏃‍♀️`}
-            </span>
-            <span className="text-xs font-bold">{b.minutes} min</span>
-          </div>
-        ))}
-      </div>
+      <CardioSettings
+        part={part}
+        onMachine={(machine) =>
+          void save(
+            switchMachine(
+              parts,
+              machine,
+              lastCardioValues(workouts, machine, workout),
+              cardioElapsed(workout),
+            ),
+          )
+        }
+        onValues={(values) => void save([...parts.slice(0, -1), { ...part, values }])}
+      />
 
-      <Card hero className="flex flex-1 flex-col items-center justify-center gap-1 py-8">
+      <Card hero className="flex flex-1 flex-col items-center justify-center gap-1 py-5">
         <p
           className="font-display text-[clamp(72px,27vw,124px)] leading-none font-black"
           role="timer"
         >
-          {allDone ? 'Fini ✨' : formatClock(remaining)}
+          {allDone ? 'Fini ✨' : formatClock(totalMin * 60 - elapsedSec)}
         </p>
         <p className="text-xs font-bold">
           {allDone
             ? 'bravo, tout le cardio est fait'
-            : `restantes sur ${formatClock(block.minutes * 60)}`}
+            : `restantes sur ${formatClock(totalMin * 60)}`}
         </p>
       </Card>
 
@@ -101,7 +92,7 @@ export function CardioStep({ workout }: { workout: Workout }) {
           continue jusqu’à {totalMin} si tu as l’énergie.
         </Tip>
       ) : (
-        !allDone && <Tip>💡 {TIPS[block.machine]}</Tip>
+        !allDone && <Tip>💡 {CARDIO_MACHINES[part.machine].tip}</Tip>
       )}
 
       <ProgressBar smooth value={elapsedSec / (totalMin * 60)} label="Cardio réalisé" />
@@ -113,7 +104,12 @@ export function CardioStep({ workout }: { workout: Workout }) {
         <PrimaryButton onClick={finish}>Terminer la séance ✅</PrimaryButton>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <PrimaryButton onClick={() => toggleCardio(workout)}>
+          <PrimaryButton
+            onClick={async () => {
+              await save(parts)
+              await toggleCardio(workout)
+            }}
+          >
             {running ? 'Pause ⏸️' : elapsedSec > 0 ? 'Reprendre ▶️' : 'Démarrer ▶️'}
           </PrimaryButton>
           {enough ? (

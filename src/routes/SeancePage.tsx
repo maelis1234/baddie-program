@@ -112,6 +112,7 @@ export function SeancePage() {
             {session.cardio
               .map((c) => `${c.minutes} min de ${c.label.toLowerCase()}`)
               .join(', puis ')}
+            , ou une autre machine au choix
           </p>
         </Card>
       </div>
