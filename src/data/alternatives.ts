@@ -104,7 +104,7 @@ const ALTERNATIVES: Alternative[] = [
   {
     // Autre machine, autre poids à vide : sa progression est suivie à part.
     id: 'hip-thrust-femmes',
-    name: 'Hip thrust · salle femmes',
+    name: 'Hip thrust machine Picasso',
     replaces: ['hip-thrust'],
     tip: 'Menton rentré, pousse dans les talons et serre fort les fesses 1 s en haut, sans creuser le bas du dos.',
   },
