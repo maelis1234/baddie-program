@@ -127,7 +127,9 @@ function PhotoPanel({
           Supprimer ma photo
         </button>
       )}
-      <p className="text-center text-[0.6875rem] opacity-70">Ta photo reste sur ton téléphone.</p>
+      <p className="text-center text-[0.6875rem] opacity-70">
+        Ta photo est gardée avec tes données, visible par toi seule.
+      </p>
     </div>
   )
 }
