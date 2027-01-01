@@ -67,7 +67,7 @@ export function CloudCard() {
         />
       ) : (
         <>
-          <p className="text-[11px]">
+          <p className="text-[0.6875rem]">
             Ton téléphone et ton ordinateur se mettent à jour tout seuls quand tu ouvres l’appli.
             Connectée avec {cloud.email}.
           </p>
@@ -103,7 +103,7 @@ export function CloudCard() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="self-start text-[11px] font-bold underline underline-offset-2"
+            className="self-start text-[0.6875rem] font-bold underline underline-offset-2"
           >
             Me déconnecter
           </button>
@@ -169,16 +169,16 @@ function ChooseData({
         onClick={() => void takeAccountData()}
       >
         {choice.reason === 'conflict' ? 'Celles de l’autre appareil ☁️' : 'Celles de mon compte ☁️'}
-        <span className="block text-[11px] font-bold">
+        <span className="block text-[0.6875rem] font-bold">
           {details && `${details} · `}
           {formatDateTime(choice.copy.created_at)}
         </span>
       </PrimaryButton>
       <SecondaryButton disabled={disabled} onClick={() => void keepThisDevice()}>
         {choice.reason === 'conflict' ? 'Celles de cet appareil' : 'Celles déjà sur cet appareil'}
-        <span className="block text-[11px]">{formatCount(choice.localWorkouts)}</span>
+        <span className="block text-[0.6875rem]">{formatCount(choice.localWorkouts)}</span>
       </SecondaryButton>
-      <p className="text-[11px]">
+      <p className="text-[0.6875rem]">
         {disabled
           ? 'Un instant…'
           : 'Rien n’est perdu : tu pourras changer d’avis avec « Restaurer ».'}
@@ -188,7 +188,7 @@ function ChooseData({
           {failure ?? error}
         </p>
       )}
-      <div className="flex justify-between text-[11px] font-bold">
+      <div className="flex justify-between text-[0.6875rem] font-bold">
         <button type="button" onClick={onOther} className="underline underline-offset-2">
           Choisir une autre copie
         </button>
@@ -224,7 +224,7 @@ function LoginForm() {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-2">
-      <p className="text-[11px]">
+      <p className="text-[0.6875rem]">
         Connecte-toi pour retrouver tes séances sur ton téléphone et ton ordinateur, et garder une
         copie en ligne.
       </p>

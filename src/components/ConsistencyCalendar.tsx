@@ -22,8 +22,8 @@ export function ConsistencyCalendar({
   return (
     <Card className="p-3!">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[13px] font-black">Ma régularité 🗓️</h2>
-        <p className="flex gap-2.5 text-[10px]">
+        <h2 className="text-[0.8125rem] font-black">Ma régularité 🗓️</h2>
+        <p className="flex gap-2.5 text-[0.625rem]">
           <span className="flex items-center gap-1">
             <span className="bg-primary size-2 rounded-[2px]" /> Muscu
           </span>
@@ -32,13 +32,13 @@ export function ConsistencyCalendar({
           </span>
         </p>
       </div>
-      <p className="mt-0.5 text-[11px]">
+      <p className="mt-0.5 text-[0.6875rem]">
         {streak >= 2
           ? `🔥 ${streak} semaines d’affilée avec 3 séances ou plus`
           : `${(sessions / pastWeeks).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} séance par semaine en moyenne`}
       </p>
       <div className="mt-2 flex gap-1.5">
-        <div className="flex flex-col gap-[3px] pt-3.5 text-[8px] font-bold opacity-60">
+        <div className="flex flex-col gap-[3px] pt-3.5 text-[0.5rem] font-bold opacity-60">
           {DAYS.map((d, i) => (
             <span key={i} className="flex h-2.5 items-center">
               {d}
@@ -52,7 +52,7 @@ export function ConsistencyCalendar({
             return [
               <span
                 key={`m${w}`}
-                className="h-2.5 w-0 overflow-visible text-[8px] font-bold whitespace-nowrap opacity-60"
+                className="h-2.5 w-0 overflow-visible text-[0.5rem] font-bold whitespace-nowrap opacity-60"
               >
                 {month !== prev ? MONTH.format(week[0]!.date).replace('.', '') : ''}
               </span>,

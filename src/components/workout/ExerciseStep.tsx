@@ -76,7 +76,7 @@ export function ExerciseStep({
 
       <nav
         aria-label="Exercices de la séance"
-        className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5"
+        className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:flex-wrap"
       >
         {session.exercises.map((e) => {
           const finished = isExerciseDone(e, counts)
@@ -87,7 +87,7 @@ export function ExerciseStep({
               type="button"
               aria-current={current ? 'step' : undefined}
               onClick={() => updateWorkout(workout.id as number, { currentExerciseId: e.id })}
-              className={`border-line shrink-0 rounded-full border-2 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${
+              className={`border-line shrink-0 rounded-full border-2 px-2.5 py-1 text-[0.6875rem] font-bold whitespace-nowrap ${
                 current
                   ? 'bg-primary text-on-accent font-black'
                   : finished
@@ -185,7 +185,7 @@ function ExerciseHeader({
               key={p.id}
               type="button"
               onClick={() => setPanel(p.id)}
-              className="border-line/40 bg-surface max-w-48 shrink-0 truncate rounded-full border px-2.5 py-1 text-[11px] font-bold"
+              className="border-line/40 bg-surface max-w-48 shrink-0 truncate rounded-full border px-2.5 py-1 text-[0.6875rem] font-bold"
             >
               {p.label}
             </button>
@@ -538,7 +538,7 @@ function WarmupSets({
           )
         })}
       </ul>
-      <p className="text-[11px] opacity-80">
+      <p className="text-[0.6875rem] opacity-80">
         Léger, pour préparer tes muscles. Pas compté dans tes progrès.
       </p>
     </div>

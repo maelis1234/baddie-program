@@ -3,14 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { getActiveWorkout } from '../db/workouts'
 import { useUpdateAvailable } from '../lib/pwa'
 import { NavIcon } from './NavIcon'
-
-const TABS = [
-  { to: '/', label: 'Accueil' },
-  { to: '/seance', label: 'Séance' },
-  { to: '/reglages', label: 'Réglages' },
-  { to: '/mesures', label: 'Mesures' },
-  { to: '/progres', label: 'Progrès' },
-] as const
+import { TABS } from './tabs'
 
 /** Barre flottante : des icônes, et le nom de l'onglet actif dans une pastille rose. */
 export function BottomNav() {
@@ -22,7 +15,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="sticky bottom-0 px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]"
+      className="sticky bottom-0 px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden"
     >
       <div className="border-line bg-surface shadow-brutal-sm flex items-center justify-between rounded-full border-2 p-1.5">
         {TABS.map((tab) => {

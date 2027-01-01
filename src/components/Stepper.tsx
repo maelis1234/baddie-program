@@ -39,7 +39,7 @@ export function Stepper({
         lg ? 'flex w-full items-center justify-between gap-2' : 'flex flex-col items-center gap-1.5'
       }
     >
-      <span className={`${lg ? 'text-sm' : 'text-[11px]'} font-bold`}>{label}</span>
+      <span className={`${lg ? 'text-sm' : 'text-[0.6875rem]'} font-bold`}>{label}</span>
       <div className={`flex items-center ${lg ? 'gap-2' : 'gap-1.5'}`}>
         <button
           type="button"

@@ -46,12 +46,12 @@ export function HistoriquePage() {
         <Link to="/progres" className="text-xs font-bold underline">
           ← Mes progrès
         </Link>
-        <h1 className="mt-1 text-xl">Mon historique 📅</h1>
+        <h1 className="mt-1 text-xl lg:text-3xl">Mon historique 📅</h1>
         <p className="mt-1 text-xs">
           {seances} séance{seances > 1 ? 's' : ''} de muscu · {kore} cours Kore
         </p>
         {data.length > 0 && (
-          <p className="mt-1 text-[11px] opacity-70">
+          <p className="mt-1 text-[0.6875rem] opacity-70 lg:hidden">
             Glisse une ligne vers la gauche pour la supprimer.
           </p>
         )}
@@ -73,7 +73,7 @@ export function HistoriquePage() {
       {groups.map((group) => (
         <section key={group.weekStart} className="flex flex-col gap-2">
           <h2 className="text-sm">{formatWeek(group.weekStart)}</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-3">
             {group.entries.map((entry) => {
               if (entry.kind === 'kore') {
                 return (
@@ -141,11 +141,11 @@ function KoreItem({ id, date }: { id: number; date: number }) {
             <strong className="block text-sm">Cours Kore 🧘‍♀️</strong>
             {formatDay(date)}
           </span>
-          <span className="font-bold">Lagree</span>
+          <span className="font-bold lg:ml-auto">Lagree</span>
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="sr-only focus:not-sr-only"
+            className="sr-only focus:not-sr-only lg:not-sr-only lg:underline lg:opacity-70"
           >
             Supprimer ce cours
           </button>
@@ -175,7 +175,11 @@ function SeanceItem({
   const session = getSession(entry.workout.sessionId)
   const duration = (entry.workout.endedAt ?? entry.date) - entry.workout.startedAt
   return (
-    <li className="border-line bg-surface rounded-card overflow-hidden border-2 text-xs">
+    <li
+      className={`border-line bg-surface rounded-card overflow-hidden border-2 text-xs ${
+        open ? 'lg:col-span-2' : ''
+      }`}
+    >
       <SwipeRow actionLabel="Supprimer" onAction={() => setConfirming(true)}>
         <button
           type="button"
@@ -203,7 +207,9 @@ function SeanceItem({
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="sr-only focus:not-sr-only"
+        className={`sr-only focus:not-sr-only ${
+          open ? 'lg:not-sr-only lg:mx-5! lg:mb-3! lg:font-bold lg:underline' : ''
+        }`}
       >
         Supprimer cette séance
       </button>
@@ -215,8 +221,8 @@ function SeanceItem({
         />
       )}
       {open && (
-        <ul className="border-line flex flex-col gap-2 border-t-2 px-3 py-2.5">
-          <li className="opacity-70">Touche une série pour la corriger ✏️</li>
+        <ul className="border-line flex flex-col gap-2 border-t-2 px-3 py-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-5 lg:p-5">
+          <li className="opacity-70 lg:col-span-2">Touche une série pour la corriger ✏️</li>
           {[
             ...setsByExercise(entry.workout, entry.sets),
             ...otherExercises(entry.workout, entry.sets),
@@ -229,7 +235,7 @@ function SeanceItem({
               doneIds={entry.sets.map((s) => s.exerciseId)}
             />
           ))}
-          <li>
+          <li className="lg:col-span-2">
             <CopyRecapButton workout={entry.workout} sets={entry.sets} />
           </li>
         </ul>
