@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import type { MachineSetting } from '../db/db'
 import type { Exercise } from '../data/types'
-import { saveMachineSetting } from '../db/workouts'
+import { patchMachineSetting, saveMachineSetting } from '../db/workouts'
 import { WEIGHT_STEP_KG } from '../lib/workout'
 import { startingWeight } from '../data/startingWeights'
 import { formatWeights, parseWeights, weightRange } from '../lib/weights'
@@ -32,10 +32,20 @@ export function MachineSettingsEditor({
   const [draft, setDraft] = useState('')
   const [generating, setGenerating] = useState(false)
   const [range, setRange] = useState({ from: 5, to: 50, step: 5 })
+  const withDraft = () => {
+    const added = parseWeights(draft)
+    return added.length ? parseWeights(formatWeights([...available, ...added])) : available
+  }
+  // Les poids sont gardés tout de suite : fermer le panneau ne les fait pas perdre.
+  const changeAvailable = (weights: number[]) => {
+    setAvailable(weights)
+    void patchMachineSetting(exercise.id, {
+      availableWeights: weights.length ? weights : undefined,
+    })
+  }
   // Ajoute le poids tapé (ou plusieurs, s'ils sont collés avec des espaces).
   const addDraft = () => {
-    const added = parseWeights(draft)
-    if (added.length) setAvailable(parseWeights(formatWeights([...available, ...added])))
+    if (parseWeights(draft).length) changeAvailable(withDraft())
     setDraft('')
   }
 
@@ -52,7 +62,7 @@ export function MachineSettingsEditor({
               ? weight
               : setting?.currentWeightKg,
           note,
-          availableWeights: exercise.bodyweight ? undefined : available,
+          availableWeights: exercise.bodyweight ? undefined : withDraft(),
         })
         onSaved?.()
       }}
@@ -63,7 +73,10 @@ export function MachineSettingsEditor({
           id={`${id}-s`}
           className={field}
           value={settings}
-          onChange={(e) => setSettings(e.target.value)}
+          onChange={(e) => {
+            setSettings(e.target.value)
+            void patchMachineSetting(exercise.id, { settings: e.target.value.trim() })
+          }}
           placeholder="Ex. : siège 4 · dossier 2 · pieds au milieu"
           autoComplete="off"
         />
@@ -79,6 +92,7 @@ export function MachineSettingsEditor({
               className={field}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
+              onBlur={addDraft}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault()
@@ -105,7 +119,7 @@ export function MachineSettingsEditor({
                 <li key={w}>
                   <button
                     type="button"
-                    onClick={() => setAvailable(available.filter((v) => v !== w))}
+                    onClick={() => changeAvailable(available.filter((v) => v !== w))}
                     aria-label={`Retirer ${formatWeights([w])} kg`}
                     className="border-line bg-primary-light text-on-accent rounded-full border-2 px-2 py-0.5 text-[0.6875rem] font-bold"
                   >
@@ -117,7 +131,7 @@ export function MachineSettingsEditor({
           )}
           <p className="text-[0.6875rem]">
             {available.length > 0
-              ? `${available.length} poids : le + et le − sauteront de l’un à l’autre.`
+              ? `${available.length} poids enregistrés ✨ Le + et le − sauteront de l’un à l’autre.`
               : 'Ajoute-les un par un. Sans liste, le + et le − avancent de 1 kg.'}{' '}
             <button
               type="button"
@@ -156,7 +170,7 @@ export function MachineSettingsEditor({
               <button
                 type="button"
                 onClick={() => {
-                  setAvailable(weightRange(range.from, range.to, range.step))
+                  changeAvailable(weightRange(range.from, range.to, range.step))
                   setGenerating(false)
                 }}
                 className="border-line bg-surface rounded-button border-2 py-1 text-xs font-bold"
@@ -182,7 +196,10 @@ export function MachineSettingsEditor({
           id={`${id}-n`}
           className={`${field} min-h-16 resize-none`}
           value={note}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => {
+            setNote(e.target.value)
+            void patchMachineSetting(exercise.id, { note: e.target.value.trim() || undefined })
+          }}
           placeholder="Ex. : machine du fond, près des miroirs"
         />
       </label>

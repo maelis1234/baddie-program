@@ -1,4 +1,4 @@
-import { db, type Measurement, type SetLog, type Workout } from './db'
+import { db, type MachineSetting, type Measurement, type SetLog, type Workout } from './db'
 import type { SessionId } from '../data/types'
 import { getSession } from '../data/program'
 import { workoutSession } from '../data/alternatives'
@@ -99,6 +99,23 @@ export async function toggleCardio(workout: Workout) {
       ? { cardioElapsedMs: cardioElapsed(workout, now), cardioResumedAt: undefined }
       : { cardioResumedAt: now },
   )
+}
+
+/** Modifie une partie des réglages d'une machine, sans toucher au reste. */
+export async function patchMachineSetting(
+  exerciseId: string,
+  changes: Partial<Omit<MachineSetting, 'exerciseId' | 'updatedAt'>>,
+) {
+  await db.transaction('rw', db.machineSettings, async () => {
+    const saved = await db.machineSettings.get(exerciseId)
+    await db.machineSettings.put({
+      settings: '',
+      ...saved,
+      ...changes,
+      exerciseId,
+      updatedAt: Date.now(),
+    })
+  })
 }
 
 /** Enregistre les réglages machine d'un exercice (texte libre, charge, note). */
