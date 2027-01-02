@@ -32,7 +32,9 @@ export function CardioStep({ workout }: { workout: Workout }) {
   const allDone = elapsedSec >= totalMin * 60
   const enough = elapsedSec >= CARDIO_MIN_MINUTES * 60
 
-  // Petite vibration à la fin.
+  const bonusSec = Math.max(0, elapsedSec - totalMin * 60)
+
+  // Petite vibration quand l'objectif est atteint (le chrono continue ensuite).
   useEffect(() => {
     if (allDone) vibrate([250, 120, 250])
   }, [allDone])
@@ -77,11 +79,11 @@ export function CardioStep({ workout }: { workout: Workout }) {
           className="font-display text-[clamp(72px,27vw,124px)] leading-none font-black"
           role="timer"
         >
-          {allDone ? 'Fini ✨' : formatClock(totalMin * 60 - elapsedSec)}
+          {allDone ? `+${formatClock(bonusSec)}` : formatClock(totalMin * 60 - elapsedSec)}
         </p>
         <p className="text-xs font-bold">
           {allDone
-            ? 'bravo, tout le cardio est fait'
+            ? `objectif de ${totalMin} min atteint ✨ tout ce que tu ajoutes compte`
             : `restantes sur ${formatClock(totalMin * 60)}`}
         </p>
       </Card>
@@ -97,11 +99,21 @@ export function CardioStep({ workout }: { workout: Workout }) {
 
       <ProgressBar smooth value={elapsedSec / (totalMin * 60)} label="Cardio réalisé" />
       <p className="-mt-2 text-center text-xs">
-        Total : {Math.floor(elapsedSec / 60)} min sur {totalMin} 🔥
+        Total : {Math.floor(elapsedSec / 60)} min{allDone ? '' : ` sur ${totalMin}`} 🔥
       </p>
 
       {allDone ? (
-        <PrimaryButton onClick={finish}>Terminer la séance ✅</PrimaryButton>
+        <div className="grid grid-cols-2 gap-3">
+          <SecondaryButton
+            onClick={async () => {
+              await save(parts)
+              await toggleCardio(workout)
+            }}
+          >
+            {running ? 'Pause ⏸️' : 'Reprendre ▶️'}
+          </SecondaryButton>
+          <PrimaryButton onClick={finish}>Terminer ✅</PrimaryButton>
+        </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <PrimaryButton
